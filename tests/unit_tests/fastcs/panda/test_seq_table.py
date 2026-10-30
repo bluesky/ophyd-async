@@ -41,28 +41,28 @@ def test_seq_table_validation_errors():
         )
 
     large_seq_table = SeqTable(
-        repeats=np.zeros(4096, dtype=np.uint16),
-        trigger=[SeqTrigger.IMMEDIATE] * 4096,
-        position=np.zeros(4096, dtype=np.int32),
-        time1=np.zeros(4096, dtype=np.uint32),
-        outa1=np.zeros(4096, dtype=np.bool_),
-        outb1=np.zeros(4096, dtype=np.bool_),
-        outc1=np.zeros(4096, dtype=np.bool_),
-        outd1=np.zeros(4096, dtype=np.bool_),
-        oute1=np.zeros(4096, dtype=np.bool_),
-        outf1=np.zeros(4096, dtype=np.bool_),
-        time2=np.zeros(4096, dtype=np.uint32),
-        outa2=np.zeros(4096, dtype=np.bool_),
-        outb2=np.zeros(4096, dtype=np.bool_),
-        outc2=np.zeros(4096, dtype=np.bool_),
-        outd2=np.zeros(4096, dtype=np.bool_),
-        oute2=np.zeros(4096, dtype=np.bool_),
-        outf2=np.zeros(4096, dtype=np.bool_),
+        repeats=np.zeros(62500, dtype=np.uint16),
+        trigger=[SeqTrigger.IMMEDIATE] * 62500,
+        position=np.zeros(62500, dtype=np.int32),
+        time1=np.zeros(62500, dtype=np.uint32),
+        outa1=np.zeros(62500, dtype=np.bool_),
+        outb1=np.zeros(62500, dtype=np.bool_),
+        outc1=np.zeros(62500, dtype=np.bool_),
+        outd1=np.zeros(62500, dtype=np.bool_),
+        oute1=np.zeros(62500, dtype=np.bool_),
+        outf1=np.zeros(62500, dtype=np.bool_),
+        time2=np.zeros(62500, dtype=np.uint32),
+        outa2=np.zeros(62500, dtype=np.bool_),
+        outb2=np.zeros(62500, dtype=np.bool_),
+        outc2=np.zeros(62500, dtype=np.bool_),
+        outd2=np.zeros(62500, dtype=np.bool_),
+        oute2=np.zeros(62500, dtype=np.bool_),
+        outf2=np.zeros(62500, dtype=np.bool_),
     )
     with pytest.raises(
         ValidationError,
         match=(
-            "1 validation error for SeqTable\n  Value error, Length 4097 is too long."
+            "1 validation error for SeqTable\n  Value error, Length 62501 is too long."
         ),
     ):
         large_seq_table + SeqTable.row()
