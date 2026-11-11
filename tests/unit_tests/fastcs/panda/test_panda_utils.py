@@ -173,5 +173,6 @@ async def test_apply_panda_settings_sets_pulse_units_before_times(RE: RunEngine)
         ),
         callback_on_mock_put(pulse.delay, lambda value: puts.append(("delay", value))),
     ):
-        RE(apply_panda_settings(settings))
+        # The mock Panda is not an HDFPanda, but only its blocks are used
+        RE(apply_panda_settings(settings))  # pyright: ignore[reportArgumentType]
     assert puts == [("delay_units", PandaTimeUnits.S), ("delay", 1.5)]
