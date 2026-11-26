@@ -239,6 +239,7 @@ def test_software_triggering(
                 }
             },
             object_keys={"adsim": ["adsim"]},
+            object_classes={"adsim": "ophyd_async.epics.adsimdetector.SimDetector"},
             run_start=ANY,
             hints={"adsim": {"fields": ["adsim"]}},
         ),

@@ -579,6 +579,18 @@ async def test_command_get_config(tango_test_device):
 
 # --------------------------------------------------------------------
 @pytest.mark.asyncio
+async def test_command_proxy_cannot_be_read(tango_test_device):
+    device_proxy = await DeviceProxy(tango_test_device)
+    cmd_proxy = CommandProxy(device_proxy, "clear")
+    with pytest.raises(NotImplementedError, match="value of a command"):
+        await cmd_proxy.get()
+    with pytest.raises(NotImplementedError, match="reading from a command"):
+        await cmd_proxy.get_reading()
+    assert not cmd_proxy.has_subscription()
+
+
+# --------------------------------------------------------------------
+@pytest.mark.asyncio
 async def test_command_set_polling(tango_test_device):
     device_proxy = await DeviceProxy(tango_test_device)
     cmd_proxy = CommandProxy(device_proxy, "clear")
@@ -847,10 +859,8 @@ async def test_type_mismatch_array(tango_test_device):
     with pytest.raises(TypeError) as exc:
         await transport.connect(1)
     val = str(exc.value)
-    assert "has type numpy.ndarray" in val
-    assert "numpy.dtype" in val
-    assert "float" in val
-    assert "int" in val
+    assert f"has type {npt.NDArray[float]!r}" in val
+    assert f"expected {npt.NDArray[int]!r}" in val
 
 
 @pytest.mark.asyncio

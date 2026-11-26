@@ -66,6 +66,7 @@ from ophyd_async.testing import (
     assert_reading,
     assert_value,
     partial_reading,
+    wait_for_pending_wakeups,
 )
 
 _array_vals = {
@@ -464,20 +465,8 @@ async def test_partial_matcher_still_gives_timeout_error():
 
 
 async def test_set_and_wait_for_other_value_gives_helpful_error_with_no_first_value():
-    """`set_and_wait_for_other_value` races two independent `asyncio.timeout`
-    clocks of the same duration: an outer one guarding the wait for a first
-    value from match_signal, and an inner one (wait_task's own) that
-    produces a nicely formatted error. When match_signal never produces a
-    value at all before `timeout` elapses, the *outer* one always wins this
-    particular race - its clock starts ticking at (or fractionally before)
-    wait_task's, since wait_task needs a trip through the event loop before
-    it can start its own timer. This test pins down that the outer path
-    raises its own distinct, helpful TimeoutError - "didn't provide an
-    initial value" - rather than reusing the inner path's "didn't match"
-    message (which would be misleading here, since no value was ever seen),
-    and not the bare, message-less one asyncio.timeout() raises by default
-    (see PR #1342 / the flaky windows CI failure that motivated this).
-    """
+    """A match_signal that gives no value within `timeout` raises a TimeoutError
+    that says so. observe_value is patched to never yield, so no value arrives."""
     set_signal = epics_signal_rw(int, "pva://signal", name="s")
     match_signal = epics_signal_rw(int, "pva://match_signal", name="m")
     await set_signal.connect(mock=True)
@@ -1392,3 +1381,25 @@ async def test_repeated_mock_connects_leave_one_live_subscription():
     set_mock_value(dev.sig, 5.0)
     await asyncio.sleep(0)
     assert dev.seen == [5.0]
+
+
+async def test_set_and_wait_for_other_value_cancelled_before_first_value():
+    set_signal = epics_signal_rw(int, "pva://signal", name="s")
+    match_signal = epics_signal_rw(int, "pva://match_signal", name="m")
+    await set_signal.connect(mock=True)
+    await match_signal.connect(mock=True)
+
+    async def never_yields(signal):
+        await asyncio.sleep(1000)
+        yield  # pragma: no cover - unreachable, just makes this a generator
+
+    with patch("ophyd_async.core._signal.observe_value", never_yields):
+        task = asyncio.create_task(
+            set_and_wait_for_other_value(set_signal, 1, match_signal, 20, timeout=None)
+        )
+        await wait_for_pending_wakeups()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    # The match wait it started must not outlive it
+    assert asyncio.all_tasks() == {asyncio.current_task()}
