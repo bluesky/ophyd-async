@@ -1142,7 +1142,7 @@ Bases: {py:obj}`typing.Protocol`\[{py:obj}`bluesky.protocols.T_co`\]
 ```{autodoc2-docstring} ophyd_async.core._protocol.AsyncMovable
 ```
 
-````{py:method} set(value: ~bluesky.protocols.T_co) -> ~ophyd_async.core._status.AsyncStatusBase
+````{py:method} set(value: ~bluesky.protocols.T_co, /) -> ~ophyd_async.core._status.AsyncStatusBase
 :canonical: ophyd_async.core._protocol.AsyncMovable.set
 :abstractmethod:
 
