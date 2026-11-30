@@ -96,7 +96,7 @@ class MovableFlyableLogic(MovableLogic[float], FlyableLogic[float, float]):
             await asyncio.sleep(0)
 
     async def prepare_to_fly(
-        self, name: str, value: float, previous_ctx: None
+        self, name: str, value: float, previous_ctx: float | None
     ) -> AsyncGenerator[float | WatcherUpdate, None]:
         yield value
         async with AsyncStatus(self._step_to(value)) as status:
@@ -632,7 +632,7 @@ async def test_a_failed_prepare_needs_unstage_and_its_retry_is_a_first_prepare(
         if fail:
             raise ValueError("bad start")
 
-    logic.prepare_to_fly = prepare_to_fly  # type: ignore
+    logic.prepare_to_fly = prepare_to_fly
     if failing == "later":
         fail = False
         await flyer.prepare(1)
