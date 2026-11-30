@@ -1,8 +1,7 @@
 import asyncio
 import contextlib
 import re
-import sys
-from unittest.mock import AsyncMock, MagicMock, call
+from unittest.mock import AsyncMock, MagicMock, call, patch
 
 import pytest
 
@@ -348,23 +347,23 @@ async def test_set_mock_values_exhausted_passes(mock_signals):
     assert calls == 6
 
 
-async def test_set_mock_values_exhausted_fails(mock_signals, monkeypatch):
+async def test_set_mock_values_exhausted_fails(mock_signals):
     signal1, _ = mock_signals
-    unraisable: list[sys.UnraisableHookArgs] = []
-    monkeypatch.setattr(sys, "unraisablehook", unraisable.append)
 
-    for value_set in (
-        iterator := set_mock_values(
-            signal1, ["second_value", "third_value"], require_all_consumed=True
-        )
-    ):
-        assert await signal1.get_value() == value_set
-        break
+    with patch("sys.unraisablehook") as hook:
+        for value_set in (
+            iterator := set_mock_values(
+                signal1, ["second_value", "third_value"], require_all_consumed=True
+            )
+        ):
+            assert await signal1.get_value() == value_set
+            break
 
-    # Deleting the iterator before it is exhausted fails in __del__
-    del iterator
+        # Deleting the iterator before it is exhausted fails in __del__
+        del iterator
 
-    assert [type(u.exc_value) for u in unraisable] == [AssertionError]
+    hook.assert_called_once()
+    assert isinstance(hook.call_args.args[0].exc_value, AssertionError)
 
 
 async def test_reset_mock_put_calls(mock_signals):

@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from bluesky.protocols import HasHints
@@ -15,6 +15,7 @@ from ophyd_async.core import (
     MockSignalBackend,
     SignalR,
     StandardReadable,
+    set_mock_attr,
     soft_signal_r_and_setter,
     soft_signal_rw,
 )
@@ -311,10 +312,12 @@ def test_standard_readable_hinted_signal():
 async def test_standard_readable_uncached_signal(format, hints):
     sr = StandardReadable()
     signal = soft_signal_rw(int, initial_value=5, name="sig")
+    read = set_mock_attr(signal, "read", AsyncMock(wraps=signal.read))
     sr.add_readables([signal], format)
     assert sr.hints == hints
     assert list(await sr.describe()) == ["sig"]
     assert (await sr.read())["sig"]["value"] == 5
+    read.assert_awaited_once_with(cached=False)
 
 
 def test_standard_readable_add_children_multi_nested():
