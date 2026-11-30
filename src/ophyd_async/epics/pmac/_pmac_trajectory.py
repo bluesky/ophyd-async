@@ -74,7 +74,7 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacFlyCtx]):
         self._turnaround_time: float | None = None
         # The CS and motors of the last prepare, so stop() can halt them. Set
         # before any motion starts as the device only keeps ctx once prepare ends.
-        self._cs_number: int | None = None
+        self._coord: PmacCoordIO | None = None
         self._motors: list[Motor] = []
 
     async def on_prepare(self, value: PmacScanInfo) -> PmacFlyCtx:
@@ -85,10 +85,9 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacFlyCtx]):
         path = Path(spec.calculate())
         slice = path.consume(SLICE_SIZE)
         path_length = len(path)
-        motors = slice.axes()
-        motor_info = await _PmacMotorInfo.from_motors(self.pmac, motors)
-        self._cs_number = motor_info.cs_number
-        self._motors = list(motor_info.motor_cs_index)
+        self._motors = slice.axes()
+        motor_info = await _PmacMotorInfo.from_motors(self.pmac, self._motors)
+        self._coord = self.pmac.coord[motor_info.cs_number]
         ramp_up_pos, ramp_up_time = calculate_ramp_position_and_duration(
             slice, motor_info, True, value.ramp_time
         )
@@ -131,8 +130,8 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacFlyCtx]):
         ):
             await self.pmac.trajectory.abort_profile.trigger()
 
-        if self._cs_number is not None:
-            await self._stop_motors(self.pmac.coord[self._cs_number])
+        if self._coord is not None:
+            await self._stop_motors(self._coord)
 
     async def _stop_motors(self, coord: PmacCoordIO) -> None:
         # Release held moves first: Abort does not clear them, so a later

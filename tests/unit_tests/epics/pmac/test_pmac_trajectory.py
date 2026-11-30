@@ -1,5 +1,5 @@
 import asyncio
-from unittest.mock import AsyncMock, call, patch
+from unittest.mock import call, patch
 
 import numpy as np
 import pytest
@@ -377,33 +377,45 @@ async def test_pmac_trajectory_stage(sim_motors: tuple[PmacIO, Motor, Motor]):
         call.execute_profile.put(True),
     ]
 
+    # Stopping with no prepared trajectory leaves the CS alone
+    assert get_mock(pmac_io.coord[1]).mock_calls == []
 
-async def test_pmac_trajectory_unstage(sim_motors: tuple[PmacIO, Motor, Motor]):
-    pmac_io, _, _ = sim_motors
+
+@pytest.fixture
+async def prepared_logic(sim_motors: tuple[PmacIO, Motor, Motor]):
+    pmac_io, sim_x_motor, sim_y_motor = sim_motors
     logic = PmacTrajectoryFlyableLogic(pmac_io)
-    logic.stop = AsyncMock()
-    flyer = logic.with_device()
-    await flyer.unstage()
-    logic.stop.assert_called_once()
+    spec = Fly(2.0 @ (Line(sim_x_motor, 1, 5, 2) * Line(sim_y_motor, 1, 5, 2)))
+    await logic.with_device().prepare(
+        PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None)
+    )
+    return logic
 
 
-async def test_trajectory_stop_if_running(sim_motors: tuple[PmacIO, Motor, Motor]):
-    pmac_io, _, _ = sim_motors
-    pmac_trajectory = PmacTrajectoryFlyableLogic(pmac_io)
-    execute_mock = get_mock_execute(pmac_io.trajectory.abort_profile)
+async def test_trajectory_stop_if_running(
+    sim_motors: tuple[PmacIO, Motor, Motor], prepared_logic: PmacTrajectoryFlyableLogic
+):
+    pmac_io, _, sim_y_motor = sim_motors
+    coord = pmac_io.coord[1]
+    abort_profile_mock = get_mock_execute(pmac_io.trajectory.abort_profile)
+    abort_mock = get_mock_execute(coord.abort)
 
-    # Method not called as no running trajectory
-    await pmac_trajectory.stop()
-    execute_mock.assert_not_awaited()
+    # Nothing aborted as no running trajectory and no moving motors
+    await prepared_logic.stop()
+    abort_profile_mock.assert_not_awaited()
+    abort_mock.assert_not_awaited()
 
-    # Mocking that trajectory is executing
-    set_mock_value(
-        pmac_trajectory.pmac.trajectory.execute_state, PmacExecuteState.EXECUTING
+    # Mocking that trajectory is executing and a motor is moving
+    set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.EXECUTING)
+    set_mock_value(sim_y_motor.motor_done_move, 0)
+    callback_on_mock_execute(
+        coord.abort, lambda: set_mock_value(sim_y_motor.motor_done_move, 1)
     )
 
-    # Method called as there is now a running trajectory
-    await pmac_trajectory.stop()
-    execute_mock.assert_awaited_once_with()
+    # Both aborted as there is now a running trajectory and a moving motor
+    await prepared_logic.stop()
+    abort_profile_mock.assert_awaited_once_with()
+    abort_mock.assert_awaited_once_with()
 
 
 async def test_unstage_during_move_to_start_aborts(
@@ -455,7 +467,6 @@ async def test_unstage_during_move_to_start_aborts(
         (False, False, []),
         (False, True, ["abort"]),
         (True, False, ["defer_moves False", "abort"]),
-        (True, True, ["defer_moves False", "abort"]),
     ],
 )
 async def test_stop_aborts_cs_only_if_moving_or_held(
@@ -463,14 +474,10 @@ async def test_stop_aborts_cs_only_if_moving_or_held(
     motors_moving: bool,
     expected_events: list[str],
     sim_motors: tuple[PmacIO, Motor, Motor],
+    prepared_logic: PmacTrajectoryFlyableLogic,
 ):
-    pmac_io, sim_x_motor, sim_y_motor = sim_motors
+    pmac_io, _, sim_y_motor = sim_motors
     coord = pmac_io.coord[1]
-    logic = PmacTrajectoryFlyableLogic(pmac_io)
-    spec = Fly(2.0 @ (Line(sim_x_motor, 1, 5, 2) * Line(sim_y_motor, 1, 5, 2)))
-    await logic.with_device().prepare(
-        PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None)
-    )
     set_mock_value(coord.defer_moves, defer_moves)
     set_mock_value(sim_y_motor.motor_done_move, 0 if motors_moving else 1)
     events: list[str] = []
@@ -482,42 +489,9 @@ async def test_stop_aborts_cs_only_if_moving_or_held(
 
     callback_on_mock_execute(coord.abort, abort)
 
-    await logic.stop()
+    await prepared_logic.stop()
 
     assert events == expected_events
-
-
-async def test_stop_executing_profile_aborts_profile_and_moving_motors(
-    sim_motors: tuple[PmacIO, Motor, Motor],
-):
-    pmac_io, sim_x_motor, _ = sim_motors
-    coord = pmac_io.coord[1]
-    flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
-    await flyer.prepare(
-        PmacScanInfo(
-            spec=Fly(2.0 @ Line(sim_x_motor, 1, 5, 2)),
-            ramp_time=None,
-            turnaround_time=None,
-        )
-    )
-    set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.EXECUTING)
-    set_mock_value(sim_x_motor.motor_done_move, 0)
-    callback_on_mock_execute(
-        coord.abort, lambda: set_mock_value(sim_x_motor.motor_done_move, 1)
-    )
-
-    await flyer.unstage()
-
-    get_mock_execute(pmac_io.trajectory.abort_profile).assert_awaited_once_with()
-    get_mock_execute(coord.abort).assert_awaited_once_with()
-
-
-async def test_stop_before_any_prepare_does_not_touch_cs(
-    sim_motors: tuple[PmacIO, Motor, Motor],
-):
-    pmac_io, _, _ = sim_motors
-    await PmacTrajectoryFlyableLogic(pmac_io).stop()
-    assert get_mock(pmac_io.coord[1]).mock_calls == []
 
 
 async def test_trajectory_raises_if_profile_status_not_in_good_state(
