@@ -19,11 +19,15 @@ async def _prepare_detector(
     livetime: float = 0.0,
     deadtime: float = _MIN_DEADTIME,
 ):
-    coros = [
-        detector.trigger_mode.set(trigger_mode),
-        detector.nimages.set(num_images),
-        detector.ntrigger.set(num_triggers),
-    ]
+    # GATE mode rejects nimages != 1, so nimages must be 1 before entering GATE,
+    # and trigger_mode must leave GATE before nimages can be set to anything else
+    if trigger_mode == EigerTriggerMode.GATE:
+        await detector.nimages.set(num_images)
+        await detector.trigger_mode.set(trigger_mode)
+    else:
+        await detector.trigger_mode.set(trigger_mode)
+        await detector.nimages.set(num_images)
+    coros = [detector.ntrigger.set(num_triggers)]
     if livetime:
         coros += [
             detector.count_time.set(livetime),

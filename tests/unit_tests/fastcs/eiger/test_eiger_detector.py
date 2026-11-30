@@ -52,8 +52,8 @@ def detector(RE, tmp_path):
         (
             DetectorTrigger.EXTERNAL_LEVEL,
             [
-                call.detector.trigger_mode.put(EigerTriggerMode.GATE),
                 call.detector.nimages.put(1),
+                call.detector.trigger_mode.put(EigerTriggerMode.GATE),
                 call.detector.ntrigger.put(10),
             ],
         ),
