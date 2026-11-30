@@ -47,6 +47,10 @@
   - ```{autodoc2-docstring} ophyd_async.core._movable.MovableLogic
     :summary:
     ```
+* - {py:obj}`Logic <ophyd_async.core._standard_base.Logic>`
+  - ```{autodoc2-docstring} ophyd_async.core._standard_base.Logic
+    :summary:
+    ```
 * - {py:obj}`StandardMovable <ophyd_async.core._movable.StandardMovable>`
   - ```{autodoc2-docstring} ophyd_async.core._movable.StandardMovable
     :summary:
@@ -347,6 +351,10 @@
   - ```{autodoc2-docstring} ophyd_async.core._device.print_connection_status
     :summary:
     ```
+* - {py:obj}`watch_readback <ophyd_async.core._movable.watch_readback>`
+  - ```{autodoc2-docstring} ophyd_async.core._movable.watch_readback
+    :summary:
+    ```
 * - {py:obj}`completed_status <ophyd_async.core._status.completed_status>`
   - ```{autodoc2-docstring} ophyd_async.core._status.completed_status
     :summary:
@@ -569,6 +577,10 @@
     ```
 * - {py:obj}`LazyMock <ophyd_async.core._device.LazyMock>`
   - ```{autodoc2-docstring} ophyd_async.core._device.LazyMock
+    :summary:
+    ```
+* - {py:obj}`KICKED_OFF <ophyd_async.core._flyable.KICKED_OFF>`
+  - ```{autodoc2-docstring} ophyd_async.core._flyable.KICKED_OFF
     :summary:
     ```
 * - {py:obj}`logger <ophyd_async.core._log.logger>`
@@ -862,7 +874,7 @@ Bases: {py:obj}`collections.abc.MutableMapping`\[{py:obj}`int`\, {py:obj}`ophyd_
 `````{py:class} MovableLogic
 :canonical: ophyd_async.core._movable.MovableLogic
 
-Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\]
+Bases: {py:obj}`ophyd_async.core._standard_base.Logic`, {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\]
 
 ```{autodoc2-docstring} ophyd_async.core._movable.MovableLogic
 ```
@@ -885,15 +897,6 @@ Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._signal_backend.Signa
    None
 
 ```{autodoc2-docstring} ophyd_async.core._movable.MovableLogic.readback
-```
-
-````
-
-````{py:method} stop() -> None
-:canonical: ophyd_async.core._movable.MovableLogic.stop
-:async:
-
-```{autodoc2-docstring} ophyd_async.core._movable.MovableLogic.stop
 ```
 
 ````
@@ -936,19 +939,49 @@ Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._signal_backend.Signa
 
 `````
 
+````{py:exception} StoppedError()
+:canonical: ophyd_async.core._standard_base.StoppedError
+
+Bases: {py:obj}`RuntimeError`
+
+```{autodoc2-docstring} ophyd_async.core._standard_base.StoppedError
+```
+
+````
+
+`````{py:class} Logic
+:canonical: ophyd_async.core._standard_base.Logic
+
+Bases: {py:obj}`abc.ABC`
+
+```{autodoc2-docstring} ophyd_async.core._standard_base.Logic
+```
+
+````{py:method} ensure_stopped() -> None
+:canonical: ophyd_async.core._standard_base.Logic.ensure_stopped
+:abstractmethod:
+:async:
+
+```{autodoc2-docstring} ophyd_async.core._standard_base.Logic.ensure_stopped
+```
+
+````
+
+`````
+
 `````{py:class} StandardMovable(name: str = '', connector: ~ophyd_async.core._device.DeviceConnector | None = None)
 :canonical: ophyd_async.core._movable.StandardMovable
 
-Bases: {py:obj}`ophyd_async.core._device.Device`, {py:obj}`bluesky.protocols.Locatable`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\], {py:obj}`bluesky.protocols.Checkable`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\], {py:obj}`bluesky.protocols.Stoppable`, {py:obj}`bluesky.protocols.Subscribable`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\], {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\]
+Bases: {py:obj}`ophyd_async.core._standard_base._StandardBase`, {py:obj}`bluesky.protocols.Locatable`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\], {py:obj}`bluesky.protocols.Checkable`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\], {py:obj}`bluesky.protocols.Stoppable`, {py:obj}`bluesky.protocols.Subscribable`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\], {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._signal_backend.SignalDatatypeT`\]
 
 ```{autodoc2-docstring} ophyd_async.core._movable.StandardMovable
 ```
 
-````{py:method} movable_logic() -> ~ophyd_async.core._movable.MovableLogic
-:canonical: ophyd_async.core._movable.StandardMovable.movable_logic
+````{py:method} logic() -> ~ophyd_async.core._movable.MovableLogic[~ophyd_async.core._signal_backend.SignalDatatypeT]
+:canonical: ophyd_async.core._movable.StandardMovable.logic
 :abstractmethod:
 
-```{autodoc2-docstring} ophyd_async.core._movable.StandardMovable.movable_logic
+```{autodoc2-docstring} ophyd_async.core._movable.StandardMovable.logic
 ```
 
 ````
@@ -962,16 +995,15 @@ Bases: {py:obj}`ophyd_async.core._device.Device`, {py:obj}`bluesky.protocols.Loc
 
 ````
 
-````{py:method} set(new_position: ~ophyd_async.core._signal_backend.SignalDatatypeT, timeout: ~ophyd_async.core._utils.CalculatableTimeout = CALCULATE_TIMEOUT)
+````{py:method} set(new_position: ~ophyd_async.core._signal_backend.SignalDatatypeT, timeout: ~ophyd_async.core._utils.CalculatableTimeout = CALCULATE_TIMEOUT) -> ~ophyd_async.core._status.WatchableAsyncStatus[~ophyd_async.core._signal_backend.SignalDatatypeT]
 :canonical: ophyd_async.core._movable.StandardMovable.set
-:async:
 
 ```{autodoc2-docstring} ophyd_async.core._movable.StandardMovable.set
 ```
 
 ````
 
-````{py:method} stop(*, success: bool = False)
+````{py:method} stop(*, success: bool = False) -> None
 :canonical: ophyd_async.core._movable.StandardMovable.stop
 :async:
 
@@ -1052,6 +1084,14 @@ Bases: {py:obj}`ophyd_async.core._device.DeviceMock`\[{py:obj}`StandardMovable`\
 ```{autodoc2-docstring} ophyd_async.core._movable.TimeoutCalculator
 ```
 
+````
+
+````{py:function} watch_readback(logic: ~ophyd_async.core._movable.MovableLogic[~ophyd_async.core._signal_backend.SignalDatatypeT], status: ~ophyd_async.core._status.AsyncStatus, target: ~ophyd_async.core._signal_backend.SignalDatatypeT, initial: ~ophyd_async.core._signal_backend.SignalDatatypeT | None = None) -> ~collections.abc.AsyncGenerator[~ophyd_async.core._utils.WatcherUpdate[~ophyd_async.core._signal_backend.SignalDatatypeT], None]
+:canonical: ophyd_async.core._movable.watch_readback
+:async:
+
+```{autodoc2-docstring} ophyd_async.core._movable.watch_readback
+```
 ````
 
 `````{py:class} AsyncReadable
@@ -1240,7 +1280,7 @@ Bases: {py:obj}`ophyd_async.core._status.AsyncStatusBase`\[{py:obj}`ophyd_async.
 
 `````
 
-`````{py:class} WatchableAsyncStatus(iterator: ~collections.abc.AsyncGenerator[~ophyd_async.core._utils.WatcherUpdate[~ophyd_async.core._utils.T], None], name: str | None = None)
+`````{py:class} WatchableAsyncStatus(iterator: ~collections.abc.AsyncGenerator[~ophyd_async.core._utils.WatcherUpdate[~ophyd_async.core._utils.T], None], name: str | None = None, *, stop: ~asyncio.Future[Exception | None] | None = None)
 :canonical: ophyd_async.core._status.WatchableAsyncStatus
 
 Bases: {py:obj}`ophyd_async.core._status.AsyncStatusBase`\[{py:obj}`None`\], {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._utils.T`\]
@@ -1771,6 +1811,16 @@ Bases: {py:obj}`ophyd_async.core._utils.ConfinedModel`
 ````
 
 `````
+
+````{py:exception} TransitionError()
+:canonical: ophyd_async.core._standard_base.TransitionError
+
+Bases: {py:obj}`RuntimeError`
+
+```{autodoc2-docstring} ophyd_async.core._standard_base.TransitionError
+```
+
+````
 
 `````{py:class} SignalMetadata()
 :canonical: ophyd_async.core._signal_backend.SignalMetadata
@@ -3311,11 +3361,11 @@ Bases: {py:obj}`ophyd_async.core._standard_base._StandardBase`, {py:obj}`bluesky
 ```{autodoc2-docstring} ophyd_async.core._flyable.StandardFlyable
 ```
 
-````{py:method} flyable_logic() -> ~ophyd_async.core._flyable.FlyableLogic[~ophyd_async.core._flyable.PrepareT, ~ophyd_async.core._flyable.CtxT]
-:canonical: ophyd_async.core._flyable.StandardFlyable.flyable_logic
+````{py:method} logic() -> ~ophyd_async.core._flyable.FlyableLogic[~ophyd_async.core._flyable.PrepareT, ~ophyd_async.core._flyable.CtxT]
+:canonical: ophyd_async.core._flyable.StandardFlyable.logic
 :abstractmethod:
 
-```{autodoc2-docstring} ophyd_async.core._flyable.StandardFlyable.flyable_logic
+```{autodoc2-docstring} ophyd_async.core._flyable.StandardFlyable.logic
 ```
 
 ````
@@ -3338,9 +3388,8 @@ Bases: {py:obj}`ophyd_async.core._standard_base._StandardBase`, {py:obj}`bluesky
 
 ````
 
-````{py:method} complete() -> ~collections.abc.AsyncGenerator[~ophyd_async.core._utils.WatcherUpdate, None]
+````{py:method} complete() -> ~ophyd_async.core._status.WatchableAsyncStatus[~typing.Any]
 :canonical: ophyd_async.core._flyable.StandardFlyable.complete
-:async:
 
 ```{autodoc2-docstring} ophyd_async.core._flyable.StandardFlyable.complete
 ```
@@ -3431,69 +3480,39 @@ Bases: {py:obj}`ophyd_async.core._utils.ConfinedModel`
 `````{py:class} FlyableLogic
 :canonical: ophyd_async.core._flyable.FlyableLogic
 
-Bases: {py:obj}`abc.ABC`, {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._flyable.PrepareT`\, {py:obj}`ophyd_async.core._flyable.CtxT`\]
+Bases: {py:obj}`ophyd_async.core._standard_base.Logic`, {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._flyable.PrepareT`\, {py:obj}`ophyd_async.core._flyable.CtxT`\]
 
 ```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic
 ```
 
-````{py:method} on_prepare(value: ~ophyd_async.core._flyable.PrepareT) -> ~ophyd_async.core._flyable.CtxT
-:canonical: ophyd_async.core._flyable.FlyableLogic.on_prepare
+````{py:method} ensure_ready() -> None
+:canonical: ophyd_async.core._flyable.FlyableLogic.ensure_ready
+:async:
+
+```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.ensure_ready
+```
+
+````
+
+````{py:method} prepare_to_fly(name: str, value: ~ophyd_async.core._flyable.PrepareT, previous_ctx: ~ophyd_async.core._flyable.CtxT | None) -> ~collections.abc.AsyncGenerator[~ophyd_async.core._flyable.CtxT | ~ophyd_async.core._utils.WatcherUpdate, None]
+:canonical: ophyd_async.core._flyable.FlyableLogic.prepare_to_fly
 :abstractmethod:
-:async:
 
-```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.on_prepare
+```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.prepare_to_fly
 ```
 
 ````
 
-````{py:method} on_kickoff(ctx: ~ophyd_async.core._flyable.CtxT) -> ~ophyd_async.core._flyable.CtxT
-:canonical: ophyd_async.core._flyable.FlyableLogic.on_kickoff
+````{py:method} fly(ctx: ~ophyd_async.core._flyable.CtxT) -> ~collections.abc.AsyncGenerator[~ophyd_async.core._flyable.KICKED_OFF | ~ophyd_async.core._utils.WatcherUpdate, None]
+:canonical: ophyd_async.core._flyable.FlyableLogic.fly
 :abstractmethod:
-:async:
 
-```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.on_kickoff
+```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.fly
 ```
 
 ````
 
-````{py:method} on_complete(ctx: ~ophyd_async.core._flyable.CtxT) -> None
-:canonical: ophyd_async.core._flyable.FlyableLogic.on_complete
-:abstractmethod:
-:async:
-
-```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.on_complete
-```
-
-````
-
-````{py:method} stop() -> None
-:canonical: ophyd_async.core._flyable.FlyableLogic.stop
-:async:
-
-```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.stop
-```
-
-````
-
-````{py:method} on_stage() -> None
-:canonical: ophyd_async.core._flyable.FlyableLogic.on_stage
-:async:
-
-```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.on_stage
-```
-
-````
-
-````{py:method} on_unstage() -> None
-:canonical: ophyd_async.core._flyable.FlyableLogic.on_unstage
-:async:
-
-```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.on_unstage
-```
-
-````
-
-````{py:method} with_device(name: str = '') -> ~ophyd_async.core._flyable.StandardFlyable
+````{py:method} with_device(name: str = '') -> StandardFlyable[Any, Any]
 :canonical: ophyd_async.core._flyable.FlyableLogic.with_device
 
 ```{autodoc2-docstring} ophyd_async.core._flyable.FlyableLogic.with_device
@@ -3502,6 +3521,16 @@ Bases: {py:obj}`abc.ABC`, {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._f
 ````
 
 `````
+
+````{py:data} KICKED_OFF
+:canonical: ophyd_async.core._flyable.KICKED_OFF
+:value: >
+   'Sentinel(...)'
+
+```{autodoc2-docstring} ophyd_async.core._flyable.KICKED_OFF
+```
+
+````
 
 `````{py:class} Settings(device: ~ophyd_async.core._device.DeviceT, settings: ~collections.abc.MutableMapping[~ophyd_async.core._signal.SignalRW, ~typing.Any] | None = None)
 :canonical: ophyd_async.core._settings.Settings

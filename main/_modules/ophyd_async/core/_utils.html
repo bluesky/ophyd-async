@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.core._utils &#8212; ophyd-async 0.21.7.dev1+g0237aa24a documentation</title>
+    <title>ophyd_async.core._utils &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=56d785aa"></script>
+    <script src="../../../_static/documentation_options.js?v=781d0fb3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
   
   
 </a></div>
@@ -1236,9 +1236,20 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    combined_read = await merge_gathered_dicts(s.read() for s in signals)</span>
 <span class="sd">    ```</span>
 <span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">merge_dicts</span><span class="p">(</span><span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">coros</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">merge_dicts</span><span class="p">(</span><span class="n">dicts</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Merge dictionaries, raising if any key appears in more than one.</span>
+
+<span class="sd">    :example:</span>
+<span class="sd">    ```python</span>
+<span class="sd">    merged = merge_dicts([{"a": 1}, {"b": 2}])</span>
+<span class="sd">    ```</span>
+<span class="sd">    """</span>
     <span class="n">ret</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">duplicates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">coros</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">dicts</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">result</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">ret</span><span class="p">:</span>
                 <span class="n">duplicates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
@@ -1352,6 +1363,25 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="abstract_cached_property">
+<a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.abstract_cached_property">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">abstract_cached_property</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">T</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">cached_property</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""A `cached_property` that `ABCMeta` treats as abstract.</span>
+
+<span class="sd">    Stack it on `@abstractmethod`. pyright reads the `@abstractmethod`, but</span>
+<span class="sd">    `functools.cached_property` does not forward its `__isabstractmethod__`, so at</span>
+<span class="sd">    runtime the class would stay instantiable. Setting the flag on the descriptor</span>
+<span class="sd">    makes the metaclass collect it, so a subclass that does not implement it</span>
+<span class="sd">    raises `TypeError` at instantiation.</span>
+
+<span class="sd">    :param func: The abstract property body.</span>
+<span class="sd">    """</span>
+    <span class="n">prop</span> <span class="o">=</span> <span class="n">cached_property</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+    <span class="n">prop</span><span class="o">.</span><span class="n">__isabstractmethod__</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># type: ignore[attr-defined]</span>
+    <span class="k">return</span> <span class="n">prop</span></div>
+
+
+
 <div class="viewcode-block" id="cancel_and_wait">
 <a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.cancel_and_wait">[docs]</a>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">cancel_and_wait</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Task</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1382,23 +1412,18 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="abstract_cached_property">
-<a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.abstract_cached_property">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">abstract_cached_property</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">T</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">cached_property</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""A `cached_property` that `ABCMeta` treats as abstract.</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_gather_or_cancel_all</span><span class="p">(</span><span class="n">waits</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Awaitable</span><span class="p">[</span><span class="n">Any</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Await `waits` in parallel.</span>
 
-<span class="sd">    Stack it on `@abstractmethod`. pyright reads the `@abstractmethod`, but</span>
-<span class="sd">    `functools.cached_property` does not forward its `__isabstractmethod__`, so at</span>
-<span class="sd">    runtime the class would stay instantiable. Setting the flag on the descriptor</span>
-<span class="sd">    makes the metaclass collect it, so a subclass that does not implement it</span>
-<span class="sd">    raises `TypeError` at instantiation.</span>
-
-<span class="sd">    :param func: The abstract property body.</span>
+<span class="sd">    If one raises, or this is cancelled, the rest are cancelled and waited for</span>
+<span class="sd">    before the error propagates, so no wait outlives the call.</span>
 <span class="sd">    """</span>
-    <span class="n">prop</span> <span class="o">=</span> <span class="n">cached_property</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
-    <span class="n">prop</span><span class="o">.</span><span class="n">__isabstractmethod__</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># type: ignore[attr-defined]</span>
-    <span class="k">return</span> <span class="n">prop</span></div>
-
+    <span class="n">tasks</span> <span class="o">=</span> <span class="p">[</span><span class="n">asyncio</span><span class="o">.</span><span class="n">ensure_future</span><span class="p">(</span><span class="n">wait</span><span class="p">)</span> <span class="k">for</span> <span class="n">wait</span> <span class="ow">in</span> <span class="n">waits</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">cancel_and_wait</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_wait_for</span><span class="p">(</span><span class="n">coro</span><span class="p">:</span> <span class="n">Awaitable</span><span class="p">[</span><span class="n">T</span><span class="p">],</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span>

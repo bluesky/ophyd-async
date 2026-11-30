@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>ophyd_async.sim &#8212; ophyd-async 0.21.7.dev1+g0237aa24a documentation</title>
+    <title>ophyd_async.sim &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=56d785aa"></script>
+    <script src="../../_static/documentation_options.js?v=781d0fb3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
-    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
+    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
   
   
 </a></div>
@@ -621,34 +621,20 @@ in the keyword argument list.  For example:  dict(one=1, two=2)</p></td>
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.sim.SimMotor">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.sim.</span></span><span class="sig-name descname"><span class="pre">SimMotor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instant</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">units</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'mm'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/sim/_motor.html#SimMotor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.sim.SimMotor" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.StandardReadable" title="ophyd_async.core.StandardReadable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.StandardReadable</span></code></a>, <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.StandardMovable" title="ophyd_async.core.StandardMovable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.StandardMovable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float</span></code></a>]</p>
+<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.StandardReadable" title="ophyd_async.core.StandardReadable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.StandardReadable</span></code></a>, <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.StandardMovable" title="ophyd_async.core.StandardMovable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.StandardMovable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">float</span></code></a>], <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.StandardFlyable" title="ophyd_async.core.StandardFlyable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.StandardFlyable</span></code></a>[<a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyMotorInfo" title="ophyd_async.core.FlyMotorInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyMotorInfo</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.sim._motor.SimMotorPrepareCtx</span></code>]</p>
 <p>For usage when simulating a motor.</p>
+<p><code class="docutils literal notranslate"><span class="pre">stage()</span></code> calls the logic’s <code class="docutils literal notranslate"><span class="pre">ensure_ready</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> and so
+stops the simulated motion and sets the setpoint to the current readback.
+<code class="docutils literal notranslate"><span class="pre">unstage()</span></code> cancels a fly in progress, then calls <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> too.</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.sim.SimMotor.movable_logic">
-<span class="sig-name descname"><span class="pre">movable_logic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ophyd_async.sim.SimMotor.movable_logic" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="ophyd_async.sim.SimMotor.logic">
+<span class="sig-name descname"><span class="pre">logic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">SimMotorLogic</span></span></span><a class="headerlink" href="#ophyd_async.sim.SimMotor.logic" title="Link to this definition">#</a></dt>
 <dd><p>The logic object that describes how this device moves.</p>
-<p>This is intentionally public so that mock helpers (e.g.
-<code class="docutils literal notranslate"><span class="pre">InstantMovableMock</span></code>) and subclasses can access the <code class="docutils literal notranslate"><span class="pre">setpoint</span></code> and
-<code class="docutils literal notranslate"><span class="pre">readback</span></code> signals directly. Subclasses must implement this as a
-<code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code> that returns a <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> instance.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.sim.SimMotor.prepare">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyMotorInfo" title="ophyd_async.core.FlyMotorInfo"><span class="pre">FlyMotorInfo</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/sim/_motor.html#SimMotor.prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.sim.SimMotor.prepare" title="Link to this definition">#</a></dt>
-<dd><p>Calculate run-up and move there, setting fly velocity when there.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.sim.SimMotor.kickoff">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">kickoff</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/sim/_motor.html#SimMotor.kickoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.sim.SimMotor.kickoff" title="Link to this definition">#</a></dt>
-<dd><p>Begin moving motor from prepared position to final position.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.sim.SimMotor.complete">
-<span class="sig-name descname"><span class="pre">complete</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.WatchableAsyncStatus" title="ophyd_async.core.WatchableAsyncStatus"><span class="pre">WatchableAsyncStatus</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/sim/_motor.html#SimMotor.complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.sim.SimMotor.complete" title="Link to this definition">#</a></dt>
-<dd><p>Mark as complete once motor reaches completed position.</p>
+<p>Subclasses must implement this as a <code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code> returning a
+<code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code>.</p>
+<p>A Device that is movable <em>and</em> flyable (e.g. <code class="docutils literal notranslate"><span class="pre">Motor</span></code>) implements this
+once with a logic object that inherits both <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> and
+<code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -962,10 +948,7 @@ in the keyword argument list.  For example:  dict(one=1, two=2)</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#classes">Classes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#api">API</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimMotor"><code class="docutils literal notranslate"><span class="pre">SimMotor</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimMotor.movable_logic"><code class="docutils literal notranslate"><span class="pre">SimMotor.movable_logic()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimMotor.prepare"><code class="docutils literal notranslate"><span class="pre">SimMotor.prepare()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimMotor.kickoff"><code class="docutils literal notranslate"><span class="pre">SimMotor.kickoff()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimMotor.complete"><code class="docutils literal notranslate"><span class="pre">SimMotor.complete()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimMotor.logic"><code class="docutils literal notranslate"><span class="pre">SimMotor.logic()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.sim.SimStage"><code class="docutils literal notranslate"><span class="pre">SimStage</span></code></a><ul class="nav section-nav flex-column">

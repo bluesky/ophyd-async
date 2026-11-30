@@ -1357,7 +1357,7 @@ Bases: {py:obj}`ophyd_async.core.ConfinedModel`
 `````{py:class} StaticPcompFlyableLogic
 :canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic
 
-Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.panda._fly_logic.PcompInfo`\, {py:obj}`None`\]
+Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.panda._fly_logic.PcompInfo`\]
 
 ```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic
 ```
@@ -1373,38 +1373,29 @@ Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.pand
 
 ````
 
-````{py:method} on_prepare(value: ~ophyd_async.fastcs.panda._fly_logic.PcompInfo)
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.on_prepare
+````{py:method} prepare_to_fly(name: str, value: ~ophyd_async.fastcs.panda._fly_logic.PcompInfo, previous_ctx: None) -> ~collections.abc.AsyncGenerator[None, None]
+:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.prepare_to_fly
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.on_prepare
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.prepare_to_fly
 ```
 
 ````
 
-````{py:method} on_kickoff(ctx: None) -> None
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.on_kickoff
+````{py:method} fly(ctx: None) -> ~collections.abc.AsyncGenerator[~ophyd_async.core.KICKED_OFF, None]
+:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.fly
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.on_kickoff
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.fly
 ```
 
 ````
 
-````{py:method} on_complete(ctx: None) -> None
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.on_complete
+````{py:method} ensure_stopped() -> None
+:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.ensure_stopped
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.on_complete
-```
-
-````
-
-````{py:method} stop()
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.stop
-:async:
-
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.stop
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticPcompFlyableLogic.ensure_stopped
 ```
 
 ````
@@ -1414,7 +1405,7 @@ Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.pand
 `````{py:class} StaticSeqTableFlyableLogic
 :canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic
 
-Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.panda._fly_logic.SeqTableInfo`\, {py:obj}`None`\]
+Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.panda._fly_logic.SeqTableInfo`\]
 
 ```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic
 ```
@@ -1430,38 +1421,29 @@ Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.pand
 
 ````
 
-````{py:method} on_prepare(value: ~ophyd_async.fastcs.panda._fly_logic.SeqTableInfo)
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.on_prepare
+````{py:method} prepare_to_fly(name: str, value: ~ophyd_async.fastcs.panda._fly_logic.SeqTableInfo, previous_ctx: None) -> ~collections.abc.AsyncGenerator[None, None]
+:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.prepare_to_fly
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.on_prepare
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.prepare_to_fly
 ```
 
 ````
 
-````{py:method} on_kickoff(ctx: None) -> None
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.on_kickoff
+````{py:method} fly(ctx: None) -> ~collections.abc.AsyncGenerator[~ophyd_async.core.KICKED_OFF, None]
+:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.fly
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.on_kickoff
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.fly
 ```
 
 ````
 
-````{py:method} on_complete(ctx: None) -> None
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.on_complete
+````{py:method} ensure_stopped() -> None
+:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.ensure_stopped
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.on_complete
-```
-
-````
-
-````{py:method} stop()
-:canonical: ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.stop
-:async:
-
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.stop
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.StaticSeqTableFlyableLogic.ensure_stopped
 ```
 
 ````
@@ -1503,7 +1485,7 @@ Bases: {py:obj}`ophyd_async.core.ConfinedModel`
 `````{py:class} ScanSpecSeqTableFlyableLogic
 :canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic
 
-Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo`\, {py:obj}`None`\]
+Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo`\]
 
 ```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic
 ```
@@ -1530,38 +1512,29 @@ Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.fastcs.pand
 
 ````
 
-````{py:method} on_prepare(value: ~ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo)
-:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.on_prepare
+````{py:method} prepare_to_fly(name: str, value: ~ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo, previous_ctx: None) -> ~collections.abc.AsyncGenerator[None, None]
+:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.prepare_to_fly
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.on_prepare
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.prepare_to_fly
 ```
 
 ````
 
-````{py:method} on_kickoff(ctx: None) -> None
-:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.on_kickoff
+````{py:method} fly(ctx: None) -> ~collections.abc.AsyncGenerator[~ophyd_async.core.KICKED_OFF, None]
+:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.fly
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.on_kickoff
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.fly
 ```
 
 ````
 
-````{py:method} on_complete(ctx: None) -> None
-:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.on_complete
+````{py:method} ensure_stopped() -> None
+:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.ensure_stopped
 :async:
 
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.on_complete
-```
-
-````
-
-````{py:method} stop()
-:canonical: ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.stop
-:async:
-
-```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.stop
+```{autodoc2-docstring} ophyd_async.fastcs.panda._fly_logic.ScanSpecSeqTableFlyableLogic.ensure_stopped
 ```
 
 ````

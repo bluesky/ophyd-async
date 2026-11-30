@@ -62,23 +62,15 @@ Bases: {py:obj}`Exception`
 `````{py:class} Motor(prefix: str, name='')
 :canonical: ophyd_async.epics.motor.Motor
 
-Bases: {py:obj}`ophyd_async.core.StandardMovable`\[{py:obj}`float`\], {py:obj}`ophyd_async.core.StandardFlyable`\[{py:obj}`ophyd_async.core.FlyMotorInfo`\, {py:obj}`ophyd_async.epics.motor.MotorFlyCtx`\], {py:obj}`ophyd_async.core.StandardReadable`
+Bases: {py:obj}`ophyd_async.core.StandardMovable`\[{py:obj}`float`\], {py:obj}`ophyd_async.core.StandardFlyable`\[{py:obj}`ophyd_async.core.FlyMotorInfo`\, {py:obj}`ophyd_async.epics.motor.MotorPrepareCtx`\], {py:obj}`ophyd_async.core.StandardReadable`
 
 ```{autodoc2-docstring} ophyd_async.epics.motor.Motor
 ```
 
-````{py:method} movable_logic() -> ~ophyd_async.epics.motor.MotorFlyableMovableLogic
-:canonical: ophyd_async.epics.motor.Motor.movable_logic
+````{py:method} logic() -> ~ophyd_async.epics.motor.MotorFlyableMovableLogic
+:canonical: ophyd_async.epics.motor.Motor.logic
 
-```{autodoc2-docstring} ophyd_async.epics.motor.Motor.movable_logic
-```
-
-````
-
-````{py:method} flyable_logic() -> ~ophyd_async.epics.motor.MotorFlyableMovableLogic
-:canonical: ophyd_async.epics.motor.Motor.flyable_logic
-
-```{autodoc2-docstring} ophyd_async.epics.motor.Motor.flyable_logic
+```{autodoc2-docstring} ophyd_async.epics.motor.Motor.logic
 ```
 
 ````

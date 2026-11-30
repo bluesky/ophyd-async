@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.motor &#8212; ophyd-async 0.21.7.dev1+g0237aa24a documentation</title>
+    <title>ophyd_async.epics.motor &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=56d785aa"></script>
+    <script src="../../../_static/documentation_options.js?v=781d0fb3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
   
   
 </a></div>
@@ -838,13 +838,16 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncGenerator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CALCULATE_TIMEOUT</span><span class="p">,</span>
     <span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
+    <span class="n">KICKED_OFF</span><span class="p">,</span>
     <span class="n">AsyncStatus</span><span class="p">,</span>
+    <span class="n">CalculatableTimeout</span><span class="p">,</span>
     <span class="n">DeviceMock</span><span class="p">,</span>
     <span class="n">FlyableLogic</span><span class="p">,</span>
     <span class="n">FlyMotorInfo</span><span class="p">,</span>
@@ -857,11 +860,13 @@ window.runMermaid = runMermaid;</script>
     <span class="n">StandardReadable</span><span class="p">,</span>
     <span class="n">StrictEnum</span><span class="p">,</span>
     <span class="n">TimeoutCalculator</span><span class="p">,</span>
+    <span class="n">WatcherUpdate</span><span class="p">,</span>
     <span class="n">callback_on_mock_put</span><span class="p">,</span>
     <span class="n">default_mock_class</span><span class="p">,</span>
-    <span class="n">error_if_none</span><span class="p">,</span>
     <span class="n">set_mock_value</span><span class="p">,</span>
     <span class="n">simulate_move</span><span class="p">,</span>
+    <span class="n">wait_for_value</span><span class="p">,</span>
+    <span class="n">watch_readback</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardReadableFormat</span> <span class="k">as</span> <span class="n">Format</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">epics_signal_r</span><span class="p">,</span> <span class="n">epics_signal_rw</span><span class="p">,</span> <span class="n">epics_signal_w</span>
@@ -936,26 +941,30 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">MotorFlyCtx</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""State threaded through a motor fly scan (prepare -&gt; kickoff -&gt; complete)."""</span>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MotorPrepareCtx</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a motor fly scan needs after `prepare_to_fly` has worked it out."""</span>
 
-    <span class="c1">#: The info the scan was prepared with, produced by `on_prepare`.</span>
-    <span class="n">fly_info</span><span class="p">:</span> <span class="n">FlyMotorInfo</span>
-    <span class="c1">#: The move to the end position, produced by `on_kickoff`.</span>
-    <span class="n">status</span><span class="p">:</span> <span class="n">AsyncStatus</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: Where to start from: the start position with the run-up distance added.</span>
+    <span class="n">start</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Where to end: the end position with the run-down distance added.</span>
+    <span class="n">end</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: How long the motor takes to get up to speed.</span>
+    <span class="n">acceleration_time</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Maximum time for the move from start to end.</span>
+    <span class="n">timeout</span><span class="p">:</span> <span class="n">CalculatableTimeout</span>
 
 
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MotorFlyableMovableLogic</span><span class="p">(</span>
-    <span class="n">MovableLogic</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">FlyableLogic</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">MotorFlyCtx</span><span class="p">]</span>
+    <span class="n">MovableLogic</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">FlyableLogic</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">MotorPrepareCtx</span><span class="p">]</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Combined move + fly logic for a motor record.</span>
 
-<span class="sd">    A single logic object backs a `Motor`'s `movable_logic` and `flyable_logic`:</span>
+<span class="sd">    A single logic object backs a `Motor`'s `logic`:</span>
 <span class="sd">    it implements `MovableLogic` (the motor-record move, limit and timeout logic)</span>
 <span class="sd">    and `FlyableLogic` (the fly hooks, which reuse `move`/`check_move` and carry</span>
-<span class="sd">    all per-scan state in a `MotorFlyCtx` rather than on the logic).</span>
+<span class="sd">    all per-scan state in a `MotorPrepareCtx` rather than on the logic).</span>
 <span class="sd">    """</span>
 
     <span class="n">motor_stop</span><span class="p">:</span> <span class="n">SignalW</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
@@ -969,16 +978,19 @@ window.runMermaid = runMermaid;</script>
     <span class="n">max_velocity</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
     <span class="n">motor_egu</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Request to stop moving, but only if the motor is currently moving.</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Stop the motor and wait until it is done moving.</span>
 
-<span class="sd">        This makes stop idempotent when the motor is already stopped, so a motor</span>
-<span class="sd">        that is both moved and staged in a run (e.g. `bp.scan`) is not stopped</span>
-<span class="sd">        twice -- once by the RunEngine (it stops everything it set) and once by</span>
-<span class="sd">        `unstage`.</span>
+<span class="sd">        This stops a fly too. The stop is sent even if the motor looks stopped:</span>
+<span class="sd">        DMOV can still read 1 just after a move is requested, and flickers at</span>
+<span class="sd">        standstill on some motors.</span>
+
+<span class="sd">        The wait allows the acceleration time to decelerate, plus `DEFAULT_TIMEOUT`.</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">motor_done_move</span><span class="o">.</span><span class="n">get_value</span><span class="p">():</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">motor_stop</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">motor_stop</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="c1"># ACCL is the time to go between rest and VELO, so no stop takes longer</span>
+        <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span> <span class="o">+</span> <span class="n">DEFAULT_TIMEOUT</span>
+        <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">check_move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_position</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Check the positions are within limits.</span>
@@ -1044,8 +1056,8 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_position</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="n">TimeoutCalculator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Move by setting the setpoint and waiting for put completion.</span>
 
-<span class="sd">        Raises `MotorAlarmError` if the readback has an alarm severity set once</span>
-<span class="sd">        the put has completed.</span>
+<span class="sd">        The put completes early if the motor is stopped. Raises `MotorAlarmError`</span>
+<span class="sd">        if the readback has an alarm severity set once the put has completed.</span>
 <span class="sd">        """</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">setpoint</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">new_position</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">())</span>
         <span class="n">reading</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
@@ -1056,8 +1068,13 @@ window.runMermaid = runMermaid;</script>
                 <span class="sa">f</span><span class="s2">"after a move to </span><span class="si">{</span><span class="n">new_position</span><span class="si">}</span><span class="s2">."</span>
             <span class="p">)</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyCtx</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Move to the beginning of a run-up distance ready for a fly scan."""</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="n">MotorPrepareCtx</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">MotorPrepareCtx</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Check the scan is possible, then move to the beginning of the run-up.</span>
+
+<span class="sd">        Progress of the move is reported.</span>
+<span class="sd">        """</span>
         <span class="c1"># Velocity at which the motor travels from start to end, in motor egu/s.</span>
         <span class="n">max_speed</span><span class="p">,</span> <span class="n">egu</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">max_velocity</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">motor_egu</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
@@ -1069,43 +1086,50 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
         <span class="c1"># Check the run-up and run-down positions are within limits</span>
         <span class="n">acceleration_time</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-        <span class="n">ramp_up_start_pos</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_up_start_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
-        <span class="n">ramp_down_end_pos</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_down_end_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
-        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">check_move</span><span class="p">(</span><span class="n">ramp_up_start_pos</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_move</span><span class="p">(</span><span class="n">ramp_down_end_pos</span><span class="p">)</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_up_start_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_down_end_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">check_move</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_move</span><span class="p">(</span><span class="n">end</span><span class="p">))</span>
+        <span class="k">yield</span> <span class="n">MotorPrepareCtx</span><span class="p">(</span>
+            <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span>
+            <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="p">,</span>
+            <span class="n">acceleration_time</span><span class="o">=</span><span class="n">acceleration_time</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">value</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="c1"># Move to the run-up start at maximum velocity</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">velocity</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">max_speed</span><span class="p">))</span>
         <span class="n">old_position</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-        <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_timeout</span><span class="p">(</span><span class="n">old_position</span><span class="p">,</span> <span class="n">ramp_up_start_pos</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">ramp_up_start_pos</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">timeout</span><span class="p">)</span>
+        <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_timeout</span><span class="p">(</span><span class="n">old_position</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">timeout</span><span class="p">))</span> <span class="k">as</span> <span class="n">status</span><span class="p">:</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">watch_readback</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">old_position</span>
+            <span class="p">):</span>
+                <span class="k">yield</span> <span class="n">update</span>
         <span class="c1"># Set the velocity we will use for the fly scan</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">velocity</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">speed</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">MotorFlyCtx</span><span class="p">(</span><span class="n">fly_info</span><span class="o">=</span><span class="n">value</span><span class="p">)</span>
 
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_kickoff</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">MotorFlyCtx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyCtx</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Begin moving the motor from the prepared position to the final position."""</span>
-        <span class="n">acceleration_time</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-        <span class="n">target</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">fly_info</span><span class="o">.</span><span class="n">ramp_down_end_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">fly_info</span><span class="o">.</span><span class="n">timeout</span> <span class="o">==</span> <span class="n">CALCULATE_TIMEOUT</span><span class="p">:</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">MotorPrepareCtx</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">KICKED_OFF</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Move from the run-up start to the run-down end, reporting progress.</span>
+
+<span class="sd">        Kicked off once the run-up is done and the motor is at constant velocity.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">timeout</span> <span class="o">==</span> <span class="n">CALCULATE_TIMEOUT</span><span class="p">:</span>
             <span class="n">initial</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-            <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_timeout</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span>
+            <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_timeout</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">timeout</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">fly_info</span><span class="o">.</span><span class="n">timeout</span>
-        <span class="n">ctx</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">timeout</span><span class="p">))</span>
-        <span class="c1"># Wait out the run-up so the motor is at constant velocity before</span>
-        <span class="c1"># kickoff() returns. A plan can then kickoff the motor and afterwards</span>
-        <span class="c1"># kickoff internally-triggered detectors, which is more accurate for</span>
-        <span class="c1"># long acceleration times.</span>
-        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">ctx</span>
-
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">MotorFlyCtx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Block until the motor reaches the fly-scan end position."""</span>
-        <span class="n">status</span> <span class="o">=</span> <span class="n">error_if_none</span><span class="p">(</span>
-            <span class="n">ctx</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"kickoff for motor </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> not called."</span>
-        <span class="p">)</span>
-        <span class="k">await</span> <span class="n">status</span>
+            <span class="n">timeout</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">timeout</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">timeout</span><span class="p">))</span> <span class="k">as</span> <span class="n">status</span><span class="p">:</span>
+            <span class="c1"># Wait out the run-up so the motor is at constant velocity before</span>
+            <span class="c1"># kickoff() returns. A plan can then kickoff the motor and afterwards</span>
+            <span class="c1"># kickoff internally-triggered detectors, which is more accurate for</span>
+            <span class="c1"># long acceleration times.</span>
+            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">acceleration_time</span><span class="p">)</span>
+            <span class="k">yield</span> <span class="n">KICKED_OFF</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">watch_readback</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">start</span>
+            <span class="p">):</span>
+                <span class="k">yield</span> <span class="n">update</span>
 
 
 <div class="viewcode-block" id="InstantMotorMock">
@@ -1130,7 +1154,11 @@ window.runMermaid = runMermaid;</script>
             <span class="n">set_mock_value</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">user_readback</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>  <span class="c1"># Arrive instantly</span>
             <span class="n">set_mock_value</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Done</span>
 
-        <span class="n">callback_on_mock_put</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">user_setpoint</span><span class="p">,</span> <span class="n">_instant_move</span><span class="p">)</span></div>
+        <span class="n">callback_on_mock_put</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">user_setpoint</span><span class="p">,</span> <span class="n">_instant_move</span><span class="p">)</span>
+        <span class="c1"># A STOP finishes any move the test has started</span>
+        <span class="n">callback_on_mock_put</span><span class="p">(</span>
+            <span class="n">device</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">_</span><span class="p">:</span> <span class="n">set_mock_value</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span></div>
 </div>
 
 
@@ -1178,7 +1206,9 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.epics.motor.html#ophyd_async.epics.motor.Motor">[docs]</a>
 <span class="nd">@default_mock_class</span><span class="p">(</span><span class="n">InstantMotorMock</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Motor</span><span class="p">(</span>
-    <span class="n">StandardMovable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">StandardFlyable</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">MotorFlyCtx</span><span class="p">],</span> <span class="n">StandardReadable</span>
+    <span class="n">StandardMovable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
+    <span class="n">StandardFlyable</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">MotorPrepareCtx</span><span class="p">],</span>
+    <span class="n">StandardReadable</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Device that moves a motor record."""</span>
 
@@ -1222,8 +1252,8 @@ window.runMermaid = runMermaid;</script>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
     <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The combined move + fly logic, shared by movable_logic and flyable_logic."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The combined move + fly logic, satisfying both mix-ins at once."""</span>
         <span class="k">return</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">(</span>
             <span class="n">readback</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">user_readback</span><span class="p">,</span>
             <span class="n">setpoint</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">user_setpoint</span><span class="p">,</span>
@@ -1237,15 +1267,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">motor_done_move</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span>
             <span class="n">max_velocity</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">max_velocity</span><span class="p">,</span>
             <span class="n">motor_egu</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_egu</span><span class="p">,</span>
-        <span class="p">)</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">movable_logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_logic</span>
-
-    <span class="nd">@cached_property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">flyable_logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">:</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_logic</span></div>
+        <span class="p">)</span></div>
 
 </pre></div>
 

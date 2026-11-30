@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>ophyd_async.fastcs.panda &#8212; ophyd-async 0.21.7.dev1+g0237aa24a documentation</title>
+    <title>ophyd_async.fastcs.panda &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=56d785aa"></script>
+    <script src="../../_static/documentation_options.js?v=781d0fb3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
-    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
+    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
   
   
 </a></div>
@@ -1394,7 +1394,7 @@ PandABlocks-FPGA/modules/pulse/pulse.block.ini</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.fastcs.panda.</span></span><span class="sig-name descname"><span class="pre">StaticPcompFlyableLogic</span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyableLogic</span></code></a>[<a class="reference internal" href="#ophyd_async.fastcs.panda.PcompInfo" title="ophyd_async.fastcs.panda._fly_logic.PcompInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda._fly_logic.PcompInfo</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>]</p>
+<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyableLogic</span></code></a>[<a class="reference internal" href="#ophyd_async.fastcs.panda.PcompInfo" title="ophyd_async.fastcs.panda._fly_logic.PcompInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda._fly_logic.PcompInfo</span></code></a>]</p>
 <p>For controlling the PandA <code class="docutils literal notranslate"><span class="pre">PcompBlock</span></code> when fly scanning.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.pcomp">
@@ -1403,45 +1403,21 @@ PandABlocks-FPGA/modules/pulse/pulse.block.ini</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_prepare">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.fastcs.panda.PcompInfo" title="ophyd_async.fastcs.panda._fly_logic.PcompInfo"><span class="pre">PcompInfo</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.on_prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_prepare" title="Link to this definition">#</a></dt>
-<dd><p>Move to the start of the fly scan, set it up, and return its context.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> – the per-scan info for this fly scan.</p>
-</dd>
-</dl>
-</dd></dl>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.prepare_to_fly">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare_to_fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.fastcs.panda.PcompInfo" title="ophyd_async.fastcs.panda._fly_logic.PcompInfo"><span class="pre">PcompInfo</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous_ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.prepare_to_fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.prepare_to_fly" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_kickoff">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_kickoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.on_kickoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_kickoff" title="Link to this definition">#</a></dt>
-<dd><p>Start the fly scan.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code>.</p>
-</dd>
-</dl>
-<p>Return the (possibly updated) context to be passed to <code class="docutils literal notranslate"><span class="pre">on_complete</span></code>.</p>
-</dd></dl>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.fly">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.KICKED_OFF" title="ophyd_async.core.KICKED_OFF"><span class="pre">KICKED_OFF</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.fly" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_complete">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.on_complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_complete" title="Link to this definition">#</a></dt>
-<dd><p>Block until the fly scan is done.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_kickoff</span></code>.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.stop">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.stop" title="Link to this definition">#</a></dt>
-<dd><p>Stop/disarm the flyer and wait for everything to be stopped.</p>
-<p>Called by <code class="docutils literal notranslate"><span class="pre">on_stage</span></code> and <code class="docutils literal notranslate"><span class="pre">on_unstage</span></code> by default; override those instead
-if stage and unstage need to differ.</p>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticPcompFlyableLogic.ensure_stopped">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ensure_stopped</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticPcompFlyableLogic.ensure_stopped"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.ensure_stopped" title="Link to this definition">#</a></dt>
+<dd><p>Stop the hardware and wait until it has stopped.</p>
+<p>Called by <code class="docutils literal notranslate"><span class="pre">StandardMovable.stop()</span></code>, which bluesky calls on pause and at
+the end of a run, and by <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1449,7 +1425,7 @@ if stage and unstage need to differ.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.fastcs.panda.</span></span><span class="sig-name descname"><span class="pre">StaticSeqTableFlyableLogic</span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyableLogic</span></code></a>[<a class="reference internal" href="#ophyd_async.fastcs.panda.SeqTableInfo" title="ophyd_async.fastcs.panda._fly_logic.SeqTableInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda._fly_logic.SeqTableInfo</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>]</p>
+<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyableLogic</span></code></a>[<a class="reference internal" href="#ophyd_async.fastcs.panda.SeqTableInfo" title="ophyd_async.fastcs.panda._fly_logic.SeqTableInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda._fly_logic.SeqTableInfo</span></code></a>]</p>
 <p>For controlling the PandA <code class="docutils literal notranslate"><span class="pre">SeqTable</span></code> when fly scanning.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.seq">
@@ -1458,45 +1434,21 @@ if stage and unstage need to differ.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_prepare">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.fastcs.panda.SeqTableInfo" title="ophyd_async.fastcs.panda._fly_logic.SeqTableInfo"><span class="pre">SeqTableInfo</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.on_prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_prepare" title="Link to this definition">#</a></dt>
-<dd><p>Move to the start of the fly scan, set it up, and return its context.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> – the per-scan info for this fly scan.</p>
-</dd>
-</dl>
-</dd></dl>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.prepare_to_fly">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare_to_fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.fastcs.panda.SeqTableInfo" title="ophyd_async.fastcs.panda._fly_logic.SeqTableInfo"><span class="pre">SeqTableInfo</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous_ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.prepare_to_fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.prepare_to_fly" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_kickoff">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_kickoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.on_kickoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_kickoff" title="Link to this definition">#</a></dt>
-<dd><p>Start the fly scan.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code>.</p>
-</dd>
-</dl>
-<p>Return the (possibly updated) context to be passed to <code class="docutils literal notranslate"><span class="pre">on_complete</span></code>.</p>
-</dd></dl>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.fly">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.KICKED_OFF" title="ophyd_async.core.KICKED_OFF"><span class="pre">KICKED_OFF</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.fly" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_complete">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.on_complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_complete" title="Link to this definition">#</a></dt>
-<dd><p>Block until the fly scan is done.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_kickoff</span></code>.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.stop">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.stop" title="Link to this definition">#</a></dt>
-<dd><p>Stop/disarm the flyer and wait for everything to be stopped.</p>
-<p>Called by <code class="docutils literal notranslate"><span class="pre">on_stage</span></code> and <code class="docutils literal notranslate"><span class="pre">on_unstage</span></code> by default; override those instead
-if stage and unstage need to differ.</p>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.ensure_stopped">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ensure_stopped</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#StaticSeqTableFlyableLogic.ensure_stopped"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.ensure_stopped" title="Link to this definition">#</a></dt>
+<dd><p>Stop the hardware and wait until it has stopped.</p>
+<p>Called by <code class="docutils literal notranslate"><span class="pre">StandardMovable.stop()</span></code>, which bluesky calls on pause and at
+the end of a run, and by <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1523,18 +1475,18 @@ if stage and unstage need to differ.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.fastcs.panda.</span></span><span class="sig-name descname"><span class="pre">ScanSpecSeqTableFlyableLogic</span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyableLogic</span></code></a>[<a class="reference internal" href="#ophyd_async.fastcs.panda.ScanSpecInfo" title="ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>]</p>
+<dd><p>Bases: <a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core.FlyableLogic</span></code></a>[<a class="reference internal" href="#ophyd_async.fastcs.panda.ScanSpecInfo" title="ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo</span></code></a>]</p>
 <p>Minimum logic needed for controlling a <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>.</p>
 <p>Inherit and fill in the hooks for a particular flyable (e.g. a motion or
 trigger system). This base holds no state; concrete subclasses are typically
 <code class="docutils literal notranslate"><span class="pre">&#64;dataclass</span></code>es that hold whatever signals or sub-devices they need as fields.</p>
-<p>State that must be carried between stages is threaded through an explicit
-context object rather than stored on the logic: <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code> returns it,
-<code class="docutils literal notranslate"><span class="pre">on_kickoff</span></code> receives and returns it, and <code class="docutils literal notranslate"><span class="pre">on_complete</span></code> receives it.
-<code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> owns that context and enforces the call ordering, so
-subclasses do not need to guard against being called out of order. A flyer
-with no cross-stage state uses <code class="docutils literal notranslate"><span class="pre">None</span></code> for the context (see the PandA trigger
-logics).</p>
+<p>What a scan needs is carried by a context object: <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> yields it,
+and it is passed to <code class="docutils literal notranslate"><span class="pre">fly</span></code> and to the next <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code>. <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>
+holds it from a finished <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> until the next <code class="docutils literal notranslate"><span class="pre">stage()</span></code> and enforces the
+call ordering, so subclasses do not need to guard against being called out of
+order.</p>
+<p>The type parameters are the per-scan info <code class="docutils literal notranslate"><span class="pre">PrepareT</span></code> and the context <code class="docutils literal notranslate"><span class="pre">CtxT</span></code>,
+which defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>, so <code class="docutils literal notranslate"><span class="pre">FlyableLogic[PrepareT]</span></code> is a logic without one.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.seq">
 <span class="sig-name descname"><span class="pre">seq</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#ophyd_async.fastcs.panda.SeqBlock" title="ophyd_async.fastcs.panda._block.SeqBlock"><span class="pre">SeqBlock</span></a></span><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.seq" title="Link to this definition">#</a></dt>
@@ -1548,45 +1500,21 @@ logics).</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_prepare">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.fastcs.panda.ScanSpecInfo" title="ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo"><span class="pre">ScanSpecInfo</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.on_prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_prepare" title="Link to this definition">#</a></dt>
-<dd><p>Move to the start of the fly scan, set it up, and return its context.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> – the per-scan info for this fly scan.</p>
-</dd>
-</dl>
-</dd></dl>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.prepare_to_fly">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare_to_fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.fastcs.panda.ScanSpecInfo" title="ophyd_async.fastcs.panda._fly_logic.ScanSpecInfo"><span class="pre">ScanSpecInfo</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous_ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.prepare_to_fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.prepare_to_fly" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_kickoff">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_kickoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.on_kickoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_kickoff" title="Link to this definition">#</a></dt>
-<dd><p>Start the fly scan.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code>.</p>
-</dd>
-</dl>
-<p>Return the (possibly updated) context to be passed to <code class="docutils literal notranslate"><span class="pre">on_complete</span></code>.</p>
-</dd></dl>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.fly">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ophyd_async.core.html#ophyd_async.core.KICKED_OFF" title="ophyd_async.core.KICKED_OFF"><span class="pre">KICKED_OFF</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.fly" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_complete">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.on_complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_complete" title="Link to this definition">#</a></dt>
-<dd><p>Block until the fly scan is done.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_kickoff</span></code>.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.stop">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.stop" title="Link to this definition">#</a></dt>
-<dd><p>Stop/disarm the flyer and wait for everything to be stopped.</p>
-<p>Called by <code class="docutils literal notranslate"><span class="pre">on_stage</span></code> and <code class="docutils literal notranslate"><span class="pre">on_unstage</span></code> by default; override those instead
-if stage and unstage need to differ.</p>
+<dt class="sig sig-object py" id="ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.ensure_stopped">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ensure_stopped</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/fastcs/panda/_fly_logic.html#ScanSpecSeqTableFlyableLogic.ensure_stopped"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.ensure_stopped" title="Link to this definition">#</a></dt>
+<dd><p>Stop the hardware and wait until it has stopped.</p>
+<p>Called by <code class="docutils literal notranslate"><span class="pre">StandardMovable.stop()</span></code>, which bluesky calls on pause and at
+the end of a run, and by <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -1834,18 +1762,16 @@ if stage and unstage need to differ.</p>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.pcomp"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.pcomp</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_prepare"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.on_prepare()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_kickoff"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.on_kickoff()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.on_complete"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.on_complete()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.stop"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.stop()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.prepare_to_fly"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.prepare_to_fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.fly"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticPcompFlyableLogic.ensure_stopped"><code class="docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic.ensure_stopped()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.seq"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.seq</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_prepare"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.on_prepare()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_kickoff"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.on_kickoff()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.on_complete"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.on_complete()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.stop"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.stop()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.prepare_to_fly"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.prepare_to_fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.fly"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic.ensure_stopped"><code class="docutils literal notranslate"><span class="pre">StaticSeqTableFlyableLogic.ensure_stopped()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecInfo"><code class="docutils literal notranslate"><span class="pre">ScanSpecInfo</span></code></a><ul class="nav section-nav flex-column">
@@ -1856,10 +1782,9 @@ if stage and unstage need to differ.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.seq"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.seq</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.motor_pos_outs"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.motor_pos_outs</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_prepare"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.on_prepare()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_kickoff"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.on_kickoff()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.on_complete"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.on_complete()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.stop"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.stop()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.prepare_to_fly"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.prepare_to_fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.fly"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.ScanSpecSeqTableFlyableLogic.ensure_stopped"><code class="docutils literal notranslate"><span class="pre">ScanSpecSeqTableFlyableLogic.ensure_stopped()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.fastcs.panda.PosOutScaleOffset"><code class="docutils literal notranslate"><span class="pre">PosOutScaleOffset</span></code></a><ul class="nav section-nav flex-column">

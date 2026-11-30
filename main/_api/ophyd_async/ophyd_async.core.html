@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>ophyd_async.core &#8212; ophyd-async 0.21.7.dev1+g0237aa24a documentation</title>
+    <title>ophyd_async.core &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=56d785aa"></script>
+    <script src="../../_static/documentation_options.js?v=781d0fb3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
-    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
+    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
   
   
 </a></div>
@@ -579,88 +579,91 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.MovableLogic" title="ophyd_async.core._movable.MovableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MovableLogic</span></code></a></p></td>
 <td><p>Minimum logic needed for controlling a <code class="docutils literal notranslate"><span class="pre">StandardMovable</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StandardMovable" title="ophyd_async.core._movable.StandardMovable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardMovable</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Logic" title="ophyd_async.core._standard_base.Logic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Logic</span></code></a></p></td>
+<td><p>Base of <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> and <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>: stopping.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StandardMovable" title="ophyd_async.core._movable.StandardMovable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardMovable</span></code></a></p></td>
 <td><p>Device that provides standard logic for moving.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.InstantMovableMock" title="ophyd_async.core._movable.InstantMovableMock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InstantMovableMock</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.InstantMovableMock" title="ophyd_async.core._movable.InstantMovableMock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InstantMovableMock</span></code></a></p></td>
 <td><p>Mock behaviour that instantly moves readback to setpoint.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncReadable" title="ophyd_async.core._protocol.AsyncReadable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncReadable</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncReadable" title="ophyd_async.core._protocol.AsyncReadable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncReadable</span></code></a></p></td>
 <td><p>Async implementations of the sync <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Readable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Readable</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncConfigurable" title="ophyd_async.core._protocol.AsyncConfigurable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncConfigurable</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncConfigurable" title="ophyd_async.core._protocol.AsyncConfigurable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncConfigurable</span></code></a></p></td>
 <td><p>Async implementation of the sync <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Configurable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Configurable</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncLocatable" title="ophyd_async.core._protocol.AsyncLocatable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncLocatable</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncLocatable" title="ophyd_async.core._protocol.AsyncLocatable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncLocatable</span></code></a></p></td>
 <td><p>Base class for protocol classes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncMovable" title="ophyd_async.core._protocol.AsyncMovable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncMovable</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncMovable" title="ophyd_async.core._protocol.AsyncMovable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncMovable</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncPausable" title="ophyd_async.core._protocol.AsyncPausable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncPausable</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncPausable" title="ophyd_async.core._protocol.AsyncPausable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncPausable</span></code></a></p></td>
 <td><p>Async implementation of the sync <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Pausable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Pausable</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncStageable" title="ophyd_async.core._protocol.AsyncStageable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncStageable</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncStageable" title="ophyd_async.core._protocol.AsyncStageable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncStageable</span></code></a></p></td>
 <td><p>Async implementation of the sync <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Stageable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Stageable</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Watcher" title="ophyd_async.core._protocol.Watcher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Watcher</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Watcher" title="ophyd_async.core._protocol.Watcher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Watcher</span></code></a></p></td>
 <td><p>Protocol for watching changes in values.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncStatus" title="ophyd_async.core._status.AsyncStatus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncStatus</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AsyncStatus" title="ophyd_async.core._status.AsyncStatus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AsyncStatus</span></code></a></p></td>
 <td><p>Convert an asyncio awaitable to bluesky Status interface.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.WatchableAsyncStatus" title="ophyd_async.core._status.WatchableAsyncStatus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WatchableAsyncStatus</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.WatchableAsyncStatus" title="ophyd_async.core._status.WatchableAsyncStatus"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WatchableAsyncStatus</span></code></a></p></td>
 <td><p>Convert an asyncio async iterable to bluesky Status and Watcher interface.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WatcherUpdate</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WatcherUpdate</span></code></a></p></td>
 <td><p>A dataclass such that, when expanded, it provides the kwargs for a watcher.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Signal" title="ophyd_async.core._signal.Signal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Signal</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Signal" title="ophyd_async.core._signal.Signal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Signal</span></code></a></p></td>
 <td><p>A Device with the concept of a value, with R, RW, W and X flavours.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalR" title="ophyd_async.core._signal.SignalR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalR</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalR" title="ophyd_async.core._signal.SignalR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalR</span></code></a></p></td>
 <td><p>Signal that can be read from and monitored.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalW" title="ophyd_async.core._signal.SignalW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalW</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalW" title="ophyd_async.core._signal.SignalW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalW</span></code></a></p></td>
 <td><p>Signal that can be set.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalRW" title="ophyd_async.core._signal.SignalRW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalRW</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalRW" title="ophyd_async.core._signal.SignalRW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalRW</span></code></a></p></td>
 <td><p>Signal that can be both read and set.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalX" title="ophyd_async.core._signal.SignalX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalX</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalX" title="ophyd_async.core._signal.SignalX"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalX</span></code></a></p></td>
 <td><p>Signal that puts the default value.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalBackend" title="ophyd_async.core._signal_backend.SignalBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalBackend</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalBackend" title="ophyd_async.core._signal_backend.SignalBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalBackend</span></code></a></p></td>
 <td><p>A read/write/monitor backend for a Signals.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StrictEnum" title="ophyd_async.core._utils.StrictEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StrictEnum</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StrictEnum" title="ophyd_async.core._utils.StrictEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StrictEnum</span></code></a></p></td>
 <td><p>All members should exist in the Backend, and there will be no extras.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SubsetEnum" title="ophyd_async.core._utils.SubsetEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubsetEnum</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SubsetEnum" title="ophyd_async.core._utils.SubsetEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SubsetEnum</span></code></a></p></td>
 <td><p>All members should exist in the Backend, but there may be extras.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SupersetEnum" title="ophyd_async.core._utils.SupersetEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SupersetEnum</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SupersetEnum" title="ophyd_async.core._utils.SupersetEnum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SupersetEnum</span></code></a></p></td>
 <td><p>Some members should exist in the Backend, and there should be no extras.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Table" title="ophyd_async.core._datatypes.Table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Table</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Table" title="ophyd_async.core._datatypes.Table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Table</span></code></a></p></td>
 <td><p>An abstraction of a Table where each field is a column.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalMetadata" title="ophyd_async.core._signal_backend.SignalMetadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalMetadata</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalMetadata" title="ophyd_async.core._signal_backend.SignalMetadata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalMetadata</span></code></a></p></td>
 <td><p>Metadata for a signal. No field is required.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SoftSignalBackend" title="ophyd_async.core._soft_signal_backend.SoftSignalBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoftSignalBackend</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SoftSignalBackend" title="ophyd_async.core._soft_signal_backend.SoftSignalBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoftSignalBackend</span></code></a></p></td>
 <td><p>An backend to a soft Signal, for test signals see <a class="reference internal" href="#ophyd_async.core.MockSignalBackend" title="ophyd_async.core.MockSignalBackend"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">MockSignalBackend</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DeviceMock" title="ophyd_async.core._device.DeviceMock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeviceMock</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DeviceMock" title="ophyd_async.core._device.DeviceMock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeviceMock</span></code></a></p></td>
 <td><p>A lazily created Mock to be used when connecting in mock mode.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.MockSignalBackend" title="ophyd_async.core._mock_signal_backend.MockSignalBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MockSignalBackend</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.MockSignalBackend" title="ophyd_async.core._mock_signal_backend.MockSignalBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MockSignalBackend</span></code></a></p></td>
 <td><p>Signal backend for testing, created by <code class="docutils literal notranslate"><span class="pre">Device.connect(mock=True)</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.MockPutHandle" title="ophyd_async.core._mock_signal_utils.MockPutHandle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MockPutHandle</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.MockPutHandle" title="ophyd_async.core._mock_signal_utils.MockPutHandle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MockPutHandle</span></code></a></p></td>
 <td><p>The callback set by <code class="docutils literal notranslate"><span class="pre">callback_on_mock_put</span></code>, which can cancel running puts.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalDict" title="ophyd_async.core._signal.SignalDict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalDict</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalDict" title="ophyd_async.core._signal.SignalDict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalDict</span></code></a></p></td>
 <td><p>dict() -&gt; new empty dictionary
 dict(mapping) -&gt; new dictionary initialized from a mapping object’s
 (key, value) pairs
@@ -671,136 +674,136 @@ d[k] = v
 dict(**kwargs) -&gt; new dictionary initialized with the name=value pairs
 in the keyword argument list.  For example:  dict(one=1, two=2)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StandardReadable" title="ophyd_async.core._readable.StandardReadable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardReadable</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StandardReadable" title="ophyd_async.core._readable.StandardReadable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardReadable</span></code></a></p></td>
 <td><p>Device that provides selected child Device values in <code class="docutils literal notranslate"><span class="pre">read()</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StandardReadableFormat" title="ophyd_async.core._readable.StandardReadableFormat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardReadableFormat</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StandardReadableFormat" title="ophyd_async.core._readable.StandardReadableFormat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardReadableFormat</span></code></a></p></td>
 <td><p>Declare how a <code class="docutils literal notranslate"><span class="pre">Device</span></code> should contribute to the <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> verbs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorTrigger" title="ophyd_async.core._detector.DetectorTrigger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorTrigger</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorTrigger" title="ophyd_async.core._detector.DetectorTrigger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorTrigger</span></code></a></p></td>
 <td><p>Type of mechanism for triggering a detector to take exposures.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.TriggerInfo" title="ophyd_async.core._detector.TriggerInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TriggerInfo</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.TriggerInfo" title="ophyd_async.core._detector.TriggerInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TriggerInfo</span></code></a></p></td>
 <td><p>Information required to setup <code class="docutils literal notranslate"><span class="pre">trigger</span></code> or <code class="docutils literal notranslate"><span class="pre">kickoff</span></code> on a <code class="docutils literal notranslate"><span class="pre">StandardDetector</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorTriggerLogic" title="ophyd_async.core._detector.DetectorTriggerLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorTriggerLogic</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorTriggerLogic" title="ophyd_async.core._detector.DetectorTriggerLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorTriggerLogic</span></code></a></p></td>
 <td><p>Logic for configuring detector triggering modes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorAcquireLogic" title="ophyd_async.core._detector.DetectorAcquireLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorAcquireLogic</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorAcquireLogic" title="ophyd_async.core._detector.DetectorAcquireLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorAcquireLogic</span></code></a></p></td>
 <td><p>Abstract base class for detector acquisition lifecycle hooks.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorDataLogic" title="ophyd_async.core._detector.DetectorDataLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorDataLogic</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DetectorDataLogic" title="ophyd_async.core._detector.DetectorDataLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DetectorDataLogic</span></code></a></p></td>
 <td><p>Abstract base class for detector data logic and handling.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StandardDetector" title="ophyd_async.core._detector.StandardDetector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardDetector</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StandardDetector" title="ophyd_async.core._detector.StandardDetector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardDetector</span></code></a></p></td>
 <td><p>Detector base class for step and fly scanning detectors.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.PathInfo" title="ophyd_async.core._path_providers.PathInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PathInfo</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.PathInfo" title="ophyd_async.core._path_providers.PathInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PathInfo</span></code></a></p></td>
 <td><p>Information about where and how to write a file.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.PathProvider" title="ophyd_async.core._path_providers.PathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PathProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.PathProvider" title="ophyd_async.core._path_providers.PathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PathProvider</span></code></a></p></td>
 <td><p>Abstract class that tells a detector where to write its data.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StaticPathProvider" title="ophyd_async.core._path_providers.StaticPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StaticPathProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StaticPathProvider" title="ophyd_async.core._path_providers.StaticPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StaticPathProvider</span></code></a></p></td>
 <td><p>All files will be within a static directory.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AutoIncrementingPathProvider" title="ophyd_async.core._path_providers.AutoIncrementingPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AutoIncrementingPathProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AutoIncrementingPathProvider" title="ophyd_async.core._path_providers.AutoIncrementingPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AutoIncrementingPathProvider</span></code></a></p></td>
 <td><p>Provides a new numerically incremented path on each call.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.YMDPathProvider" title="ophyd_async.core._path_providers.YMDPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YMDPathProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.YMDPathProvider" title="ophyd_async.core._path_providers.YMDPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YMDPathProvider</span></code></a></p></td>
 <td><p>Provides a path with the date included in the directory name.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.FilenameProvider" title="ophyd_async.core._path_providers.FilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FilenameProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.FilenameProvider" title="ophyd_async.core._path_providers.FilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FilenameProvider</span></code></a></p></td>
 <td><p>Base class for callable classes providing filenames.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StaticFilenameProvider" title="ophyd_async.core._path_providers.StaticFilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StaticFilenameProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StaticFilenameProvider" title="ophyd_async.core._path_providers.StaticFilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StaticFilenameProvider</span></code></a></p></td>
 <td><p>Provides a constant filename on every call.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AutoIncrementFilenameProvider" title="ophyd_async.core._path_providers.AutoIncrementFilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AutoIncrementFilenameProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AutoIncrementFilenameProvider" title="ophyd_async.core._path_providers.AutoIncrementFilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AutoIncrementFilenameProvider</span></code></a></p></td>
 <td><p>Provides a new numerically incremented filename on each call.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.AutoMaxIncrementingPathProvider" title="ophyd_async.core._path_providers.AutoMaxIncrementingPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AutoMaxIncrementingPathProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.AutoMaxIncrementingPathProvider" title="ophyd_async.core._path_providers.AutoMaxIncrementingPathProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AutoMaxIncrementingPathProvider</span></code></a></p></td>
 <td><p>Increment directory name on each call by checking existing directories.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.UUIDFilenameProvider" title="ophyd_async.core._path_providers.UUIDFilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UUIDFilenameProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.UUIDFilenameProvider" title="ophyd_async.core._path_providers.UUIDFilenameProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UUIDFilenameProvider</span></code></a></p></td>
 <td><p>Files will have a UUID as a filename.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.ReadableDataProvider" title="ophyd_async.core._data_providers.ReadableDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReadableDataProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.ReadableDataProvider" title="ophyd_async.core._data_providers.ReadableDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ReadableDataProvider</span></code></a></p></td>
 <td><p>Helper class that provides a standard way to create an ABC using
 inheritance.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StreamableDataProvider" title="ophyd_async.core._data_providers.StreamableDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamableDataProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StreamableDataProvider" title="ophyd_async.core._data_providers.StreamableDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamableDataProvider</span></code></a></p></td>
 <td><p>Helper class that provides a standard way to create an ABC using
 inheritance.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SignalDataProvider" title="ophyd_async.core._data_providers.SignalDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalDataProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SignalDataProvider" title="ophyd_async.core._data_providers.SignalDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SignalDataProvider</span></code></a></p></td>
 <td><p>Helper class that provides a standard way to create an ABC using
 inheritance.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StreamResourceInfo" title="ophyd_async.core._data_providers.StreamResourceInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamResourceInfo</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StreamResourceInfo" title="ophyd_async.core._data_providers.StreamResourceInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamResourceInfo</span></code></a></p></td>
 <td><p>A description of a single StreamResource that should be emitted.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StreamResourceDataProvider" title="ophyd_async.core._data_providers.StreamResourceDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamResourceDataProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StreamResourceDataProvider" title="ophyd_async.core._data_providers.StreamResourceDataProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StreamResourceDataProvider</span></code></a></p></td>
 <td><p>A helper class to make stream resource and datums for HDF datasets.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.StandardFlyable" title="ophyd_async.core._flyable.StandardFlyable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardFlyable</span></code></a></p></td>
-<td><p>Device that provides standard logic for flying.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.StandardFlyable" title="ophyd_async.core._flyable.StandardFlyable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StandardFlyable</span></code></a></p></td>
+<td><p>Device that flies with a <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.FlyMotorInfo" title="ophyd_async.core._flyable.FlyMotorInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FlyMotorInfo</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.FlyMotorInfo" title="ophyd_async.core._flyable.FlyMotorInfo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FlyMotorInfo</span></code></a></p></td>
 <td><p>Minimal set of information required to fly a motor.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.FlyableLogic" title="ophyd_async.core._flyable.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FlyableLogic</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.FlyableLogic" title="ophyd_async.core._flyable.FlyableLogic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FlyableLogic</span></code></a></p></td>
 <td><p>Minimum logic needed for controlling a <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Settings" title="ophyd_async.core._settings.Settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Settings</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Settings" title="ophyd_async.core._settings.Settings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Settings</span></code></a></p></td>
 <td><p>Used for supplying settings to signals.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SettingsProvider" title="ophyd_async.core._settings.SettingsProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SettingsProvider</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SettingsProvider" title="ophyd_async.core._settings.SettingsProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SettingsProvider</span></code></a></p></td>
 <td><p>Base class for providing settings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.YamlSettingsProvider" title="ophyd_async.core._yaml_settings.YamlSettingsProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YamlSettingsProvider</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.YamlSettingsProvider" title="ophyd_async.core._yaml_settings.YamlSettingsProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YamlSettingsProvider</span></code></a></p></td>
 <td><p>For providing settings from yaml to signals.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.ConfinedModel" title="ophyd_async.core._utils.ConfinedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConfinedModel</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.ConfinedModel" title="ophyd_async.core._utils.ConfinedModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConfinedModel</span></code></a></p></td>
 <td><p>A base class confined to explicitly defined fields in the model schema.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Reference" title="ophyd_async.core._utils.Reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Reference</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Reference" title="ophyd_async.core._utils.Reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Reference</span></code></a></p></td>
 <td><p>Hide an object behind a reference.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Ignore" title="ophyd_async.core._signal.Ignore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Ignore</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Ignore" title="ophyd_async.core._signal.Ignore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Ignore</span></code></a></p></td>
 <td><p>Annotation to ignore a signal when connecting a device.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Transform" title="ophyd_async.core._derived_signal_backend.Transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Transform" title="ophyd_async.core._derived_signal_backend.Transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform</span></code></a></p></td>
 <td><p>Baseclass for bidirectional transforms for Derived Signals.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DerivedSignalFactory" title="ophyd_async.core._derived_signal.DerivedSignalFactory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DerivedSignalFactory</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DerivedSignalFactory" title="ophyd_async.core._derived_signal.DerivedSignalFactory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DerivedSignalFactory</span></code></a></p></td>
 <td><p>A factory that makes Derived Signals using a many-many Transform.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.EnabledDisabled" title="ophyd_async.core._enums.EnabledDisabled"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnabledDisabled</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.EnabledDisabled" title="ophyd_async.core._enums.EnabledDisabled"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnabledDisabled</span></code></a></p></td>
 <td><p>All members should exist in the Backend, and there will be no extras.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.EnableDisable" title="ophyd_async.core._enums.EnableDisable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnableDisable</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.EnableDisable" title="ophyd_async.core._enums.EnableDisable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EnableDisable</span></code></a></p></td>
 <td><p>All members should exist in the Backend, and there will be no extras.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.InOut" title="ophyd_async.core._enums.InOut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InOut</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.InOut" title="ophyd_async.core._enums.InOut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InOut</span></code></a></p></td>
 <td><p>All members should exist in the Backend, and there will be no extras.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.OnOff" title="ophyd_async.core._enums.OnOff"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OnOff</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.OnOff" title="ophyd_async.core._enums.OnOff"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OnOff</span></code></a></p></td>
 <td><p>All members should exist in the Backend, and there will be no extras.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.YesNo" title="ophyd_async.core._enums.YesNo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YesNo</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.YesNo" title="ophyd_async.core._enums.YesNo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">YesNo</span></code></a></p></td>
 <td><p>All members should exist in the Backend, and there will be no extras.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Command" title="ophyd_async.core._command.Command"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Command</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Command" title="ophyd_async.core._command.Command"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Command</span></code></a></p></td>
 <td><p>A Device that can execute a typed remote-procedure command.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.CommandBackend" title="ophyd_async.core._command.CommandBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CommandBackend</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.CommandBackend" title="ophyd_async.core._command.CommandBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CommandBackend</span></code></a></p></td>
 <td><p>A backend for a Command.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.SoftCommandBackend" title="ophyd_async.core._command.SoftCommandBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoftCommandBackend</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.SoftCommandBackend" title="ophyd_async.core._command.SoftCommandBackend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SoftCommandBackend</span></code></a></p></td>
 <td><p>A backend for a Command that uses a Python callback.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.TriggerableCommand" title="ophyd_async.core._command.TriggerableCommand"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TriggerableCommand</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.TriggerableCommand" title="ophyd_async.core._command.TriggerableCommand"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TriggerableCommand</span></code></a></p></td>
 <td><p>A Command that can be triggered without arguments and returns nothing.</p></td>
 </tr>
 </tbody>
@@ -817,142 +820,145 @@ inheritance.</p></td>
 <tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.print_connection_status" title="ophyd_async.core._device.print_connection_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">print_connection_status</span></code></a></p></td>
 <td><p>Print a coloured connection status line, for use as <code class="docutils literal notranslate"><span class="pre">on_connect_hook</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.completed_status" title="ophyd_async.core._status.completed_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">completed_status</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.watch_readback" title="ophyd_async.core._movable.watch_readback"><code class="xref py py-obj docutils literal notranslate"><span class="pre">watch_readback</span></code></a></p></td>
+<td><p>Report the progress of a move by watching the readback of a logic.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.completed_status" title="ophyd_async.core._status.completed_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">completed_status</span></code></a></p></td>
 <td><p>Return a completed AsyncStatus.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.forward_watcher_updates" title="ophyd_async.core._status.forward_watcher_updates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forward_watcher_updates</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.forward_watcher_updates" title="ophyd_async.core._status.forward_watcher_updates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forward_watcher_updates</span></code></a></p></td>
 <td><p>Forward watcher updates from several watchable moves.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.soft_signal_r_and_setter" title="ophyd_async.core._signal.soft_signal_r_and_setter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">soft_signal_r_and_setter</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.soft_signal_r_and_setter" title="ophyd_async.core._signal.soft_signal_r_and_setter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">soft_signal_r_and_setter</span></code></a></p></td>
 <td><p>Create a read-only Signal with a <a class="reference internal" href="#ophyd_async.core.SoftSignalBackend" title="ophyd_async.core.SoftSignalBackend"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">SoftSignalBackend</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.soft_signal_rw" title="ophyd_async.core._signal.soft_signal_rw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">soft_signal_rw</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.soft_signal_rw" title="ophyd_async.core._signal.soft_signal_rw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">soft_signal_rw</span></code></a></p></td>
 <td><p>Create a read-writable Signal with a <a class="reference internal" href="#ophyd_async.core.SoftSignalBackend" title="ophyd_async.core.SoftSignalBackend"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">SoftSignalBackend</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.default_mock_class" title="ophyd_async.core._device.default_mock_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_mock_class</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.default_mock_class" title="ophyd_async.core._device.default_mock_class"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_mock_class</span></code></a></p></td>
 <td><p>Register a DeviceMock subclass as the default mock for a Device class.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_mock" title="ophyd_async.core._mock_signal_utils.get_mock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_mock</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_mock" title="ophyd_async.core._mock_signal_utils.get_mock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_mock</span></code></a></p></td>
 <td><p>Return the mock (which may have child mocks attached) for a Device.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_attr" title="ophyd_async.core._mock_signal_utils.set_mock_attr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_attr</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_attr" title="ophyd_async.core._mock_signal_utils.set_mock_attr"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_attr</span></code></a></p></td>
 <td><p>Override a Device attribute in a test, bypassing the reserved-name check.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_value" title="ophyd_async.core._mock_signal_utils.set_mock_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_value</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_value" title="ophyd_async.core._mock_signal_utils.set_mock_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_value</span></code></a></p></td>
 <td><p>Set the value of a signal that is in mock mode.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_values" title="ophyd_async.core._mock_signal_utils.set_mock_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_values</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_values" title="ophyd_async.core._mock_signal_utils.set_mock_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_values</span></code></a></p></td>
 <td><p>Set a signal to a sequence of values, optionally repeating.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_mock_put" title="ophyd_async.core._mock_signal_utils.get_mock_put"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_mock_put</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_mock_put" title="ophyd_async.core._mock_signal_utils.get_mock_put"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_mock_put</span></code></a></p></td>
 <td><p>Get the mock associated with the put call on the signal.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_mock_execute" title="ophyd_async.core._mock_signal_utils.get_mock_execute"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_mock_execute</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_mock_execute" title="ophyd_async.core._mock_signal_utils.get_mock_execute"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_mock_execute</span></code></a></p></td>
 <td><p>Get the mock associated with the execute call on a command.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.callback_on_mock_put" title="ophyd_async.core._mock_signal_utils.callback_on_mock_put"><code class="xref py py-obj docutils literal notranslate"><span class="pre">callback_on_mock_put</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.callback_on_mock_put" title="ophyd_async.core._mock_signal_utils.callback_on_mock_put"><code class="xref py py-obj docutils literal notranslate"><span class="pre">callback_on_mock_put</span></code></a></p></td>
 <td><p>For setting a callback when a backend is put to.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.callback_on_mock_execute" title="ophyd_async.core._mock_signal_utils.callback_on_mock_execute"><code class="xref py py-obj docutils literal notranslate"><span class="pre">callback_on_mock_execute</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.callback_on_mock_execute" title="ophyd_async.core._mock_signal_utils.callback_on_mock_execute"><code class="xref py py-obj docutils literal notranslate"><span class="pre">callback_on_mock_execute</span></code></a></p></td>
 <td><p>Set a callback to be called whenever a Command is executed in mock mode.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.mock_puts_blocked" title="ophyd_async.core._mock_signal_utils.mock_puts_blocked"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mock_puts_blocked</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.mock_puts_blocked" title="ophyd_async.core._mock_signal_utils.mock_puts_blocked"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mock_puts_blocked</span></code></a></p></td>
 <td><p>Context manager to block puts at the start and unblock at the end.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_put_proceeds" title="ophyd_async.core._mock_signal_utils.set_mock_put_proceeds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_put_proceeds</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_put_proceeds" title="ophyd_async.core._mock_signal_utils.set_mock_put_proceeds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_put_proceeds</span></code></a></p></td>
 <td><p>Allow or block a put with wait=True from proceeding.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_callback_filter" title="ophyd_async.core._mock_signal_utils.set_callback_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_callback_filter</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_callback_filter" title="ophyd_async.core._mock_signal_utils.set_callback_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_callback_filter</span></code></a></p></td>
 <td><p>Modify or veto values on their way to subscribers of a mock signal.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_units" title="ophyd_async.core._mock_signal_utils.set_mock_units"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_units</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_units" title="ophyd_async.core._mock_signal_utils.set_mock_units"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_units</span></code></a></p></td>
 <td><p>Set the units to be read back from a signal in mock mode.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_precision" title="ophyd_async.core._mock_signal_utils.set_mock_precision"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_precision</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_mock_precision" title="ophyd_async.core._mock_signal_utils.set_mock_precision"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_mock_precision</span></code></a></p></td>
 <td><p>Set the precision to be read back from a signal in mock mode.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.observe_value" title="ophyd_async.core._signal.observe_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observe_value</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.observe_value" title="ophyd_async.core._signal.observe_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observe_value</span></code></a></p></td>
 <td><p>Subscribe to the value of a signal so it can be iterated from.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.observe_signals_value" title="ophyd_async.core._signal.observe_signals_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observe_signals_value</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.observe_signals_value" title="ophyd_async.core._signal.observe_signals_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observe_signals_value</span></code></a></p></td>
 <td><p>Subscribe to a set of signals so they can be iterated from.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.wait_for_value" title="ophyd_async.core._signal.wait_for_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wait_for_value</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.wait_for_value" title="ophyd_async.core._signal.wait_for_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wait_for_value</span></code></a></p></td>
 <td><p>Wait for a signal to have a matching value.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_and_wait_for_value" title="ophyd_async.core._signal.set_and_wait_for_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_and_wait_for_value</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_and_wait_for_value" title="ophyd_async.core._signal.set_and_wait_for_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_and_wait_for_value</span></code></a></p></td>
 <td><p>Set a signal and monitor that same signal until it has the specified value.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.set_and_wait_for_other_value" title="ophyd_async.core._signal.set_and_wait_for_other_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_and_wait_for_other_value</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.set_and_wait_for_other_value" title="ophyd_async.core._signal.set_and_wait_for_other_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_and_wait_for_other_value</span></code></a></p></td>
 <td><p>Set a signal and monitor another signal until it has the specified value.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.walk_rw_signals" title="ophyd_async.core._signal.walk_rw_signals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_rw_signals</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.walk_rw_signals" title="ophyd_async.core._signal.walk_rw_signals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_rw_signals</span></code></a></p></td>
 <td><p>Retrieve all SignalRWs from a device.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.walk_config_signals" title="ophyd_async.core._signal.walk_config_signals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_config_signals</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.walk_config_signals" title="ophyd_async.core._signal.walk_config_signals"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_config_signals</span></code></a></p></td>
 <td><p>Retrieve all configuration signals from a device.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.walk_devices" title="ophyd_async.core._signal.walk_devices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_devices</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.walk_devices" title="ophyd_async.core._signal.walk_devices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_devices</span></code></a></p></td>
 <td><p>Recursively retrieve all Devices from a device tree.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.walk_signal_sources" title="ophyd_async.core._signal.walk_signal_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_signal_sources</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.walk_signal_sources" title="ophyd_async.core._signal.walk_signal_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">walk_signal_sources</span></code></a></p></td>
 <td><p>Recursively gather the <code class="docutils literal notranslate"><span class="pre">source</span></code> field from every Signal in a device tree.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.config_ophyd_async_logging" title="ophyd_async.core._log.config_ophyd_async_logging"><code class="xref py py-obj docutils literal notranslate"><span class="pre">config_ophyd_async_logging</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.config_ophyd_async_logging" title="ophyd_async.core._log.config_ophyd_async_logging"><code class="xref py py-obj docutils literal notranslate"><span class="pre">config_ophyd_async_logging</span></code></a></p></td>
 <td><p>Set a new handler on the <code class="docutils literal notranslate"><span class="pre">logging.getLogger('ophyd_async')</span></code> logger.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.cancel_and_wait" title="ophyd_async.core._utils.cancel_and_wait"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cancel_and_wait</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.cancel_and_wait" title="ophyd_async.core._utils.cancel_and_wait"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cancel_and_wait</span></code></a></p></td>
 <td><p>Cancel <code class="docutils literal notranslate"><span class="pre">tasks</span></code>, wait for all of them to end, then raise the first error.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.error_if_none" title="ophyd_async.core._utils.error_if_none"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error_if_none</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.error_if_none" title="ophyd_async.core._utils.error_if_none"><code class="xref py py-obj docutils literal notranslate"><span class="pre">error_if_none</span></code></a></p></td>
 <td><p>Check and return the value if not None.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.gather_dict" title="ophyd_async.core._utils.gather_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gather_dict</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.gather_dict" title="ophyd_async.core._utils.gather_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gather_dict</span></code></a></p></td>
 <td><p>Await the values of a dictionary in parallel, keeping the keys.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_unaliased_origin" title="ophyd_async.core._utils.get_unaliased_origin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_unaliased_origin</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_unaliased_origin" title="ophyd_async.core._utils.get_unaliased_origin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_unaliased_origin</span></code></a></p></td>
 <td><p>Get the origin of a type, looking through a <code class="docutils literal notranslate"><span class="pre">type</span></code> alias to what it stands for.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_dtype" title="ophyd_async.core._utils.get_dtype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_dtype</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_dtype" title="ophyd_async.core._utils.get_dtype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_dtype</span></code></a></p></td>
 <td><p>Get the runtime dtype from a numpy ndarray type annotation.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_enum_cls" title="ophyd_async.core._utils.get_enum_cls"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_enum_cls</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_enum_cls" title="ophyd_async.core._utils.get_enum_cls"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_enum_cls</span></code></a></p></td>
 <td><p>Get the enum class from a datatype.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_ndim" title="ophyd_async.core._utils.get_ndim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ndim</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_ndim" title="ophyd_async.core._utils.get_ndim"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_ndim</span></code></a></p></td>
 <td><p>Get the number of dimensions from a numpy ndarray type annotation.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.get_unique" title="ophyd_async.core._utils.get_unique"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_unique</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.get_unique" title="ophyd_async.core._utils.get_unique"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_unique</span></code></a></p></td>
 <td><p>If all values are the same, return that value, otherwise raise TypeError.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.in_micros" title="ophyd_async.core._utils.in_micros"><code class="xref py py-obj docutils literal notranslate"><span class="pre">in_micros</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.in_micros" title="ophyd_async.core._utils.in_micros"><code class="xref py py-obj docutils literal notranslate"><span class="pre">in_micros</span></code></a></p></td>
 <td><p>Convert between a seconds and microseconds.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.make_datakey" title="ophyd_async.core._signal_backend.make_datakey"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_datakey</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.make_datakey" title="ophyd_async.core._signal_backend.make_datakey"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_datakey</span></code></a></p></td>
 <td><p>Make a DataKey for a given datatype.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.wait_for_connection" title="ophyd_async.core._utils.wait_for_connection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wait_for_connection</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.wait_for_connection" title="ophyd_async.core._utils.wait_for_connection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wait_for_connection</span></code></a></p></td>
 <td><p>Call many underlying signals, accumulating exceptions and returning them.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.abstract_cached_property" title="ophyd_async.core._utils.abstract_cached_property"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abstract_cached_property</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.abstract_cached_property" title="ophyd_async.core._utils.abstract_cached_property"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abstract_cached_property</span></code></a></p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">cached_property</span></code> that <code class="docutils literal notranslate"><span class="pre">ABCMeta</span></code> treats as abstract.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.non_zero" title="ophyd_async.core._utils.non_zero"><code class="xref py py-obj docutils literal notranslate"><span class="pre">non_zero</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.non_zero" title="ophyd_async.core._utils.non_zero"><code class="xref py py-obj docutils literal notranslate"><span class="pre">non_zero</span></code></a></p></td>
 <td><p>Return True if the value cast to an int is not zero.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.simulate_move" title="ophyd_async.core._utils.simulate_move"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate_move</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.simulate_move" title="ophyd_async.core._utils.simulate_move"><code class="xref py py-obj docutils literal notranslate"><span class="pre">simulate_move</span></code></a></p></td>
 <td><p>Yield positions at 10Hz along a trapezoidal velocity profile.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.derived_signal_r" title="ophyd_async.core._derived_signal.derived_signal_r"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_signal_r</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.derived_signal_r" title="ophyd_async.core._derived_signal.derived_signal_r"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_signal_r</span></code></a></p></td>
 <td><p>Create a read only derived signal.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.derived_signal_rw" title="ophyd_async.core._derived_signal.derived_signal_rw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_signal_rw</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.derived_signal_rw" title="ophyd_async.core._derived_signal.derived_signal_rw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_signal_rw</span></code></a></p></td>
 <td><p>Create a read-write derived signal.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.derived_signal_w" title="ophyd_async.core._derived_signal.derived_signal_w"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_signal_w</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.derived_signal_w" title="ophyd_async.core._derived_signal.derived_signal_w"><code class="xref py py-obj docutils literal notranslate"><span class="pre">derived_signal_w</span></code></a></p></td>
 <td><p>Create a write only derived signal.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.soft_command" title="ophyd_async.core._command.soft_command"><code class="xref py py-obj docutils literal notranslate"><span class="pre">soft_command</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.soft_command" title="ophyd_async.core._command.soft_command"><code class="xref py py-obj docutils literal notranslate"><span class="pre">soft_command</span></code></a></p></td>
 <td><p>Create a <a class="reference internal" href="#ophyd_async.core.Command" title="ophyd_async.core.Command"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">Command</span></code></a> backed by a Python callable.</p></td>
 </tr>
 </tbody>
@@ -987,31 +993,34 @@ inheritance.</p></td>
 <tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.LazyMock" title="ophyd_async.core._device.LazyMock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LazyMock</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.logger" title="ophyd_async.core._log.logger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logger</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.KICKED_OFF" title="ophyd_async.core._flyable.KICKED_OFF"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KICKED_OFF</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.CALCULATE_TIMEOUT" title="ophyd_async.core._utils.CALCULATE_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CALCULATE_TIMEOUT</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.logger" title="ophyd_async.core._log.logger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">logger</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.CALCULATE_TIMEOUT" title="ophyd_async.core._utils.CALCULATE_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CALCULATE_TIMEOUT</span></code></a></p></td>
 <td><p>Sentinel used to implement <code class="docutils literal notranslate"><span class="pre">myfunc(timeout=CalculateTimeout)</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.CalculatableTimeout" title="ophyd_async.core._utils.CalculatableTimeout"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CalculatableTimeout</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.CalculatableTimeout" title="ophyd_async.core._utils.CalculatableTimeout"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CalculatableTimeout</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.DEFAULT_TIMEOUT" title="ophyd_async.core._utils.DEFAULT_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_TIMEOUT</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.DEFAULT_TIMEOUT" title="ophyd_async.core._utils.DEFAULT_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_TIMEOUT</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.Callback" title="ophyd_async.core._utils.Callback"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Callback</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.Callback" title="ophyd_async.core._utils.Callback"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Callback</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.ConfigSignal" title="ophyd_async.core._readable.ConfigSignal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConfigSignal</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.ConfigSignal" title="ophyd_async.core._readable.ConfigSignal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConfigSignal</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.HintedSignal" title="ophyd_async.core._readable.HintedSignal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HintedSignal</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.HintedSignal" title="ophyd_async.core._readable.HintedSignal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HintedSignal</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.TableSubclass" title="ophyd_async.core._datatypes.TableSubclass"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TableSubclass</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.TableSubclass" title="ophyd_async.core._datatypes.TableSubclass"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TableSubclass</span></code></a></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ophyd_async.core.NO_ARG_VOID_SIGNATURE" title="ophyd_async.core._command.NO_ARG_VOID_SIGNATURE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NO_ARG_VOID_SIGNATURE</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ophyd_async.core.NO_ARG_VOID_SIGNATURE" title="ophyd_async.core._command.NO_ARG_VOID_SIGNATURE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NO_ARG_VOID_SIGNATURE</span></code></a></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -1465,12 +1474,11 @@ for an example.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.core.MovableLogic">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">MovableLogic</span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#MovableLogic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.MovableLogic" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>]</p>
+<dd><p>Bases: <a class="reference internal" href="#ophyd_async.core.Logic" title="ophyd_async.core._standard_base.Logic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._standard_base.Logic</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>]</p>
 <p>Minimum logic needed for controlling a <code class="docutils literal notranslate"><span class="pre">StandardMovable</span></code>.</p>
-<p>Can be inherited to add specialised logic for stop, checking if a move is valid,
-calculate a valid timeout for a move, and add units and precision. Sub classes can
-also override the <code class="docutils literal notranslate"><span class="pre">get_move_status</span></code> and <code class="docutils literal notranslate"><span class="pre">move</span></code> methods if more control is needed
-to provide a custom AsyncStatus and to handle the move logic.</p>
+<p>Inherit it to say how to stop the motion, and optionally to check a move is
+valid, calculate a timeout for a move, and add units and precision. Subclasses
+can also override <code class="docutils literal notranslate"><span class="pre">move</span></code> if more control is needed over the move itself.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="ophyd_async.core.MovableLogic.setpoint">
 <span class="sig-name descname"><span class="pre">setpoint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#ophyd_async.core.SignalRW" title="ophyd_async.core._signal.SignalRW"><span class="pre">SignalRW</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#ophyd_async.core.MovableLogic.setpoint" title="Link to this definition">#</a></dt>
@@ -1481,12 +1489,6 @@ to provide a custom AsyncStatus and to handle the move logic.</p>
 <dt class="sig sig-object py" id="ophyd_async.core.MovableLogic.readback">
 <span class="sig-name descname"><span class="pre">readback</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#ophyd_async.core.SignalR" title="ophyd_async.core._signal.SignalR"><span class="pre">SignalR</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#ophyd_async.core.MovableLogic.readback" title="Link to this definition">#</a></dt>
 <dd><p>None</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.MovableLogic.stop">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#MovableLogic.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.MovableLogic.stop" title="Link to this definition">#</a></dt>
-<dd><p>Optional hook to add logic on how to stop the motion.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1524,21 +1526,55 @@ check (e.g. <code class="docutils literal notranslate"><span class="pre">np.iscl
 
 </dd></dl>
 
+<dl class="py exception">
+<dt class="sig sig-object py" id="ophyd_async.core.StoppedError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">StoppedError</span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_standard_base.html#StoppedError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StoppedError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
+<p>Raised by <code class="docutils literal notranslate"><span class="pre">StandardMovable.set()</span></code> when <code class="docutils literal notranslate"><span class="pre">stop()</span></code> or a new <code class="docutils literal notranslate"><span class="pre">set()</span></code> ends it.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ophyd_async.core.Logic">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">Logic</span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_standard_base.html#Logic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.Logic" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abc.ABC</span></code></a></p>
+<p>Base of <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> and <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>: stopping.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="ophyd_async.core.Logic.ensure_stopped">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ensure_stopped</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_standard_base.html#Logic.ensure_stopped"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.Logic.ensure_stopped" title="Link to this definition">#</a></dt>
+<dd><p>Stop the hardware and wait until it has stopped.</p>
+<p>Called by <code class="docutils literal notranslate"><span class="pre">StandardMovable.stop()</span></code>, which bluesky calls on pause and at
+the end of a run, and by <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.core.StandardMovable">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">StandardMovable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.DeviceConnector" title="ophyd_async.core._device.DeviceConnector"><span class="pre">DeviceConnector</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#StandardMovable"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardMovable" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#ophyd_async.core.Device" title="ophyd_async.core._device.Device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._device.Device</span></code></a>, <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Locatable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Locatable</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>], <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Checkable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Checkable</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>], <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Stoppable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Stoppable</span></code></a>, <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Subscribable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Subscribable</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>]</p>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._standard_base._StandardBase</span></code>, <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Locatable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Locatable</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>], <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Checkable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Checkable</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>], <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Stoppable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Stoppable</span></code></a>, <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Subscribable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Subscribable</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._signal_backend.SignalDatatypeT</span></code></a>]</p>
 <p>Device that provides standard logic for moving.</p>
-<p>This class must be inherited and have a <code class="docutils literal notranslate"><span class="pre">movable_logic</span></code> &#64;cached_property.
-If stop is called while moving, it will raise a RuntimeError.</p>
+<p>Provide <code class="docutils literal notranslate"><span class="pre">logic</span></code> as a <code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">set()</span></code> moves to a value. Only one runs at a time: a new <code class="docutils literal notranslate"><span class="pre">set()</span></code> ends the
+one in progress, which raises <code class="docutils literal notranslate"><span class="pre">StoppedError</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">stop()</span></code> ends the <code class="docutils literal notranslate"><span class="pre">set()</span></code> in progress, which raises <code class="docutils literal notranslate"><span class="pre">StoppedError</span></code>, or
+finishes normally if called with <code class="docutils literal notranslate"><span class="pre">success=True</span></code>. It then calls
+<code class="docutils literal notranslate"><span class="pre">logic.ensure_stopped()</span></code> to halt the hardware, without waiting for the
+<code class="docutils literal notranslate"><span class="pre">set()</span></code> to finish.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">StandardMovable</span></code> does nothing on <code class="docutils literal notranslate"><span class="pre">stage()</span></code> or <code class="docutils literal notranslate"><span class="pre">unstage()</span></code> by itself.
+Combined with <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>, those run the logic’s
+<code class="docutils literal notranslate"><span class="pre">ensure_ready</span></code> and <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code>, which also halt a <code class="docutils literal notranslate"><span class="pre">set()</span></code> in progress.
+<code class="docutils literal notranslate"><span class="pre">stop()</span></code> does not end a <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or fly, only <code class="docutils literal notranslate"><span class="pre">unstage()</span></code> does, but it
+still halts the hardware, so a <code class="docutils literal notranslate"><span class="pre">stop()</span></code> during the run-up can leave
+<code class="docutils literal notranslate"><span class="pre">prepare()</span></code> finishing short of the start.</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.StandardMovable.movable_logic">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">movable_logic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.MovableLogic" title="ophyd_async.core._movable.MovableLogic"><span class="pre">MovableLogic</span></a></span></span><a class="headerlink" href="#ophyd_async.core.StandardMovable.movable_logic" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="ophyd_async.core.StandardMovable.logic">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">logic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.MovableLogic" title="ophyd_async.core._movable.MovableLogic"><span class="pre">MovableLogic</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ophyd_async.core.StandardMovable.logic" title="Link to this definition">#</a></dt>
 <dd><p>The logic object that describes how this device moves.</p>
-<p>This is intentionally public so that mock helpers (e.g.
-<code class="docutils literal notranslate"><span class="pre">InstantMovableMock</span></code>) and subclasses can access the <code class="docutils literal notranslate"><span class="pre">setpoint</span></code> and
-<code class="docutils literal notranslate"><span class="pre">readback</span></code> signals directly. Subclasses must implement this as a
-<code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code> that returns a <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> instance.</p>
+<p>Subclasses must implement this as a <code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code> returning a
+<code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code>.</p>
+<p>A Device that is movable <em>and</em> flyable (e.g. <code class="docutils literal notranslate"><span class="pre">Motor</span></code>) implements this
+once with a logic object that inherits both <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> and
+<code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1549,14 +1585,18 @@ If stop is called while moving, it will raise a RuntimeError.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ophyd_async.core.StandardMovable.set">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.CalculatableTimeout" title="ophyd_async.core._utils.CalculatableTimeout"><span class="pre">CalculatableTimeout</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CALCULATE_TIMEOUT</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#StandardMovable.set"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardMovable.set" title="Link to this definition">#</a></dt>
-<dd><p>Move to the given value.</p>
+<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.CalculatableTimeout" title="ophyd_async.core._utils.CalculatableTimeout"><span class="pre">CalculatableTimeout</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CALCULATE_TIMEOUT</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.WatchableAsyncStatus" title="ophyd_async.core._status.WatchableAsyncStatus"><span class="pre">WatchableAsyncStatus</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#StandardMovable.set"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardMovable.set" title="Link to this definition">#</a></dt>
+<dd><p>Move to the given value, ending any <code class="docutils literal notranslate"><span class="pre">set()</span></code> in progress.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ophyd_async.core.StandardMovable.stop">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#StandardMovable.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardMovable.stop" title="Link to this definition">#</a></dt>
-<dd><p>Request to stop moving and return immediately.</p>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">success</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#StandardMovable.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardMovable.stop" title="Link to this definition">#</a></dt>
+<dd><p>End any <code class="docutils literal notranslate"><span class="pre">set()</span></code> in progress, then run <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code>.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">set()</span></code> raises <code class="docutils literal notranslate"><span class="pre">StoppedError</span></code>, or finishes if <code class="docutils literal notranslate"><span class="pre">success</span></code>, whether or not
+<code class="docutils literal notranslate"><span class="pre">move()</span></code> returned early. A <code class="docutils literal notranslate"><span class="pre">set()</span></code> stopped before its move started leaves the
+hardware alone, and a second <code class="docutils literal notranslate"><span class="pre">stop()</span></code> only runs <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> again. A
+<code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or fly of a <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> is not ended, only halted.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1617,6 +1657,27 @@ same names as the equivalent ophyd sync device.</p></li>
 <dt class="sig sig-object py" id="ophyd_async.core.TimeoutCalculator">
 <span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">TimeoutCalculator</span></span><a class="headerlink" href="#ophyd_async.core.TimeoutCalculator" title="Link to this definition">#</a></dt>
 <dd><p>None</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ophyd_async.core.watch_readback">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">watch_readback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.MovableLogic" title="ophyd_async.core._movable.MovableLogic"><span class="pre">MovableLogic</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.AsyncStatus" title="ophyd_async.core._status.AsyncStatus"><span class="pre">AsyncStatus</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.SignalDatatypeT" title="ophyd_async.core._signal_backend.SignalDatatypeT"><span class="pre">SignalDatatypeT</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_movable.html#watch_readback"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.watch_readback" title="Link to this definition">#</a></dt>
+<dd><p>Report the progress of a move by watching the readback of a logic.</p>
+<p>Yields a <code class="docutils literal notranslate"><span class="pre">WatcherUpdate</span></code> for each readback value until the status is done,
+then re-raises any error the status raised. Use it from a <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>
+hook that moves the logic’s device, returning it from the hook as its
+progress.</p>
+<dl class="myst field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>logic</strong> – the logic whose readback is watched, and which supplies the
+units and precision.</p></li>
+<li><p><strong>status</strong> – the status of the move, which is left running.</p></li>
+<li><p><strong>target</strong> – the value the move is going to.</p></li>
+<li><p><strong>initial</strong> – where the move started from. Defaults to the readback now.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py class">
@@ -1842,7 +1903,7 @@ if the status raised an exception it will be re-raised by the iterator:</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.core.WatchableAsyncStatus">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">WatchableAsyncStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/core/_status.html#WatchableAsyncStatus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.WatchableAsyncStatus" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">WatchableAsyncStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">[</span></span><span class="pre">T</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">stop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/asyncio-future.html#asyncio.Future" title="(in Python v3.15)"><span class="pre">Future</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><span class="pre">Exception</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/core/_status.html#WatchableAsyncStatus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.WatchableAsyncStatus" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._status.AsyncStatusBase</span></code>[<a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>], <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._utils.T</span></code>]</p>
 <p>Convert an asyncio async iterable to bluesky Status and Watcher interface.</p>
 <dl class="myst field-list simple">
@@ -2339,6 +2400,13 @@ accepts.</p>
 <dd><p>Return a numpy array of the whole table.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="ophyd_async.core.TransitionError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">TransitionError</span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_standard_base.html#TransitionError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.TransitionError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RuntimeError</span></code></a></p>
+<p>A verb was called in a state that does not allow it.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -4139,45 +4207,47 @@ to emit actual StreamAsset documents.</p>
 <dt class="sig sig-object py" id="ophyd_async.core.StandardFlyable">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">StandardFlyable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#StandardFlyable"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardFlyable" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._standard_base._StandardBase</span></code>, <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Preparable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Preparable</span></code></a>, <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Flyable" title="(in bluesky v1.16.1.dev17+gb24e0537a)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bluesky.protocols.Flyable</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._flyable.PrepareT</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._flyable.CtxT</span></code>]</p>
-<p>Device that provides standard logic for flying.</p>
-<p>This class must be inherited and have a <code class="docutils literal notranslate"><span class="pre">flyable_logic</span></code> &#64;cached_property.
-For an ephemeral flyer in a plan, call <code class="docutils literal notranslate"><span class="pre">FlyableLogic.with_device</span></code> instead of
-inheriting. It owns the context threaded between the logic’s stages and
-enforces prepare -&gt; kickoff -&gt; complete ordering. <code class="docutils literal notranslate"><span class="pre">stage()</span></code>/<code class="docutils literal notranslate"><span class="pre">unstage()</span></code> run
-the logic’s <code class="docutils literal notranslate"><span class="pre">on_stage</span></code>/<code class="docutils literal notranslate"><span class="pre">on_unstage</span></code> (which default to <code class="docutils literal notranslate"><span class="pre">stop</span></code>) and reset the
-context.</p>
+<p>Device that flies with a <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>.</p>
+<p>Provide <code class="docutils literal notranslate"><span class="pre">logic</span></code> as a <code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code>, or call <code class="docutils literal notranslate"><span class="pre">FlyableLogic.with_device</span></code> for an
+ephemeral flyer. Call <code class="docutils literal notranslate"><span class="pre">stage()</span></code>, <code class="docutils literal notranslate"><span class="pre">prepare()</span></code>, <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> and <code class="docutils literal notranslate"><span class="pre">complete()</span></code> in that
+order, otherwise they raise <code class="docutils literal notranslate"><span class="pre">TransitionError</span></code>; prepare again once complete.</p>
+<p><code class="docutils literal notranslate"><span class="pre">stage()</span></code> runs <code class="docutils literal notranslate"><span class="pre">logic.ensure_ready</span></code>, <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> runs <code class="docutils literal notranslate"><span class="pre">logic.prepare_to_fly</span></code>,
+<code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> starts <code class="docutils literal notranslate"><span class="pre">logic.fly</span></code> and returns at <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>, and <code class="docutils literal notranslate"><span class="pre">complete()</span></code>
+returns the status of that fly. If any of them fails, every verb but <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>
+raises until it is called. <code class="docutils literal notranslate"><span class="pre">unstage()</span></code> cancels a running <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or fly, then
+runs <code class="docutils literal notranslate"><span class="pre">logic.ensure_stopped</span></code>.</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.StandardFlyable.flyable_logic">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">flyable_logic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.FlyableLogic" title="ophyd_async.core._flyable.FlyableLogic"><span class="pre">FlyableLogic</span></a><span class="p"><span class="pre">[</span></span><span class="pre">PrepareT</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">CtxT</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ophyd_async.core.StandardFlyable.flyable_logic" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="ophyd_async.core.StandardFlyable.logic">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">logic</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.FlyableLogic" title="ophyd_async.core._flyable.FlyableLogic"><span class="pre">FlyableLogic</span></a><span class="p"><span class="pre">[</span></span><span class="pre">PrepareT</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">CtxT</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ophyd_async.core.StandardFlyable.logic" title="Link to this definition">#</a></dt>
 <dd><p>The logic object that describes how this device flies.</p>
 <p>A static flyer (e.g. <code class="docutils literal notranslate"><span class="pre">Motor</span></code>) provides this as a <code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code> that
 builds a <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code> from its signals. An ephemeral flyer created by
-<code class="docutils literal notranslate"><span class="pre">FlyableLogic.with_device</span></code> has it set directly on the instance.</p>
+<code class="docutils literal notranslate"><span class="pre">FlyableLogic.with_device</span></code> returns the logic it was created with.</p>
+<p>A Device that is flyable <em>and</em> movable implements this once with a logic
+object inheriting both <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code> and <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ophyd_async.core.StandardFlyable.prepare">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PrepareT</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#StandardFlyable.prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardFlyable.prepare" title="Link to this definition">#</a></dt>
-<dd><p>Move to the start and set up the fly scan.</p>
-<p>If the logic is also a <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> (e.g. a flying <code class="docutils literal notranslate"><span class="pre">Motor</span></code>), report
-progress of the move to the start to watchers by observing its readback,
-starting once <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code> writes the setpoint it is moving to.</p>
+<dd><p>Set up the fly scan and move to its start.</p>
+<p>Reports the progress the logic’s <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> yields after the
+context.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ophyd_async.core.StandardFlyable.kickoff">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">kickoff</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#StandardFlyable.kickoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardFlyable.kickoff" title="Link to this definition">#</a></dt>
-<dd><p>Start the fly scan.</p>
+<dd><p>Start the logic’s <code class="docutils literal notranslate"><span class="pre">fly</span></code>, returning once it has yielded <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ophyd_async.core.StandardFlyable.complete">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">complete</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#StandardFlyable.complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardFlyable.complete" title="Link to this definition">#</a></dt>
-<dd><p>Block until the fly scan is done.</p>
-<p>If the logic is also a <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> (e.g. a flying <code class="docutils literal notranslate"><span class="pre">Motor</span></code>), report
-progress to watchers by observing its readback while the fly scan runs,
-reusing the same watcher-update stream as <code class="docutils literal notranslate"><span class="pre">StandardMovable.set</span></code>. Flyers
-whose logic is not movable simply block with no progress updates.</p>
+<span class="sig-name descname"><span class="pre">complete</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.WatchableAsyncStatus" title="ophyd_async.core._status.WatchableAsyncStatus"><span class="pre">WatchableAsyncStatus</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#StandardFlyable.complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.StandardFlyable.complete" title="Link to this definition">#</a></dt>
+<dd><p>Return the status of the fly the last <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> started.</p>
+<p>It reports the progress <code class="docutils literal notranslate"><span class="pre">fly</span></code> yields after <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>, starting with the
+latest, and finishes when <code class="docutils literal notranslate"><span class="pre">fly</span></code> does. Cancelling it cancels the fly. A failed
+fly’s status is returned until the next <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or <code class="docutils literal notranslate"><span class="pre">stage()</span></code>.</p>
 </dd></dl>
 
 </dd></dl>
@@ -4242,78 +4312,93 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">time_fo
 <dl class="py class">
 <dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">FlyableLogic</span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/abc.html#abc.ABC" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abc.ABC</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._flyable.PrepareT</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._flyable.CtxT</span></code>]</p>
+<dd><p>Bases: <a class="reference internal" href="#ophyd_async.core.Logic" title="ophyd_async.core._standard_base.Logic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._standard_base.Logic</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">typing.Generic</span></code></a>[<code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._flyable.PrepareT</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">ophyd_async.core._flyable.CtxT</span></code>]</p>
 <p>Minimum logic needed for controlling a <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>.</p>
 <p>Inherit and fill in the hooks for a particular flyable (e.g. a motion or
 trigger system). This base holds no state; concrete subclasses are typically
 <code class="docutils literal notranslate"><span class="pre">&#64;dataclass</span></code>es that hold whatever signals or sub-devices they need as fields.</p>
-<p>State that must be carried between stages is threaded through an explicit
-context object rather than stored on the logic: <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code> returns it,
-<code class="docutils literal notranslate"><span class="pre">on_kickoff</span></code> receives and returns it, and <code class="docutils literal notranslate"><span class="pre">on_complete</span></code> receives it.
-<code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> owns that context and enforces the call ordering, so
-subclasses do not need to guard against being called out of order. A flyer
-with no cross-stage state uses <code class="docutils literal notranslate"><span class="pre">None</span></code> for the context (see the PandA trigger
-logics).</p>
+<p>What a scan needs is carried by a context object: <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> yields it,
+and it is passed to <code class="docutils literal notranslate"><span class="pre">fly</span></code> and to the next <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code>. <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>
+holds it from a finished <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> until the next <code class="docutils literal notranslate"><span class="pre">stage()</span></code> and enforces the
+call ordering, so subclasses do not need to guard against being called out of
+order.</p>
+<p>The type parameters are the per-scan info <code class="docutils literal notranslate"><span class="pre">PrepareT</span></code> and the context <code class="docutils literal notranslate"><span class="pre">CtxT</span></code>,
+which defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>, so <code class="docutils literal notranslate"><span class="pre">FlyableLogic[PrepareT]</span></code> is a logic without one.</p>
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.on_prepare">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_prepare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PrepareT</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">CtxT</span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.on_prepare"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.on_prepare" title="Link to this definition">#</a></dt>
-<dd><p>Move to the start of the fly scan, set it up, and return its context.</p>
+<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.ensure_ready">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ensure_ready</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.ensure_ready"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.ensure_ready" title="Link to this definition">#</a></dt>
+<dd><p>Get the device ready on <code class="docutils literal notranslate"><span class="pre">stage()</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.prepare_to_fly">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">prepare_to_fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">PrepareT</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous_ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CtxT</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><span class="pre">CtxT</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.prepare_to_fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.prepare_to_fly" title="Link to this definition">#</a></dt>
+<dd><p>Work out the scan, set up the hardware, and yield the scan’s context.</p>
+<p>Write it as an async generator whose first yield is the context; any
+later yields are <code class="docutils literal notranslate"><span class="pre">WatcherUpdate</span></code>s reporting the progress of the slow part,
+e.g. moving to the start of the scan. <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> if the
+first yield is not the context. It finishes when the generator does, and
+only then is the context kept. Own anything it starts with <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span></code>, so
+it is stopped if <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> fails or is cancelled:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">):</span>
+    <span class="n">ctx</span> <span class="o">=</span> <span class="n">MyCtx</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="n">value</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="n">ctx</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">timeout</span><span class="p">))</span> <span class="k">as</span> <span class="n">status</span><span class="p">:</span>
+        <span class="k">async</span> <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">watch_readback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">start</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">update</span>
+</pre></div>
+</div>
 <dl class="myst field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>value</strong> – the per-scan info for this fly scan.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – the name of the device.</p></li>
+<li><p><strong>value</strong> – the per-scan info for this fly scan.</p></li>
+<li><p><strong>previous_ctx</strong> – the context of the last finished <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> since
+<code class="docutils literal notranslate"><span class="pre">stage()</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if there was none.</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.on_kickoff">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_kickoff</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CtxT</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">CtxT</span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.on_kickoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.on_kickoff" title="Link to this definition">#</a></dt>
-<dd><p>Start the fly scan.</p>
+<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.fly">
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CtxT</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.AsyncGenerator" title="(in Python v3.15)"><span class="pre">AsyncGenerator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ophyd_async.core.KICKED_OFF" title="ophyd_async.core._flyable.KICKED_OFF"><span class="pre">KICKED_OFF</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#ophyd_async.core.WatcherUpdate" title="ophyd_async.core._utils.WatcherUpdate"><span class="pre">WatcherUpdate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.fly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.fly" title="Link to this definition">#</a></dt>
+<dd><p>Run the fly scan: yield <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code> once flying, then its progress.</p>
+<p>Write it as an async generator. <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> finishes at the first yield,
+which must be <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>; later yields go to the watchers of
+<code class="docutils literal notranslate"><span class="pre">complete()</span></code>, which finishes when the generator does.</p>
+<p><code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> runs it in the task of the status <code class="docutils literal notranslate"><span class="pre">complete()</span></code> returns,
+and cancels that task on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>. Do not leave anything
+running that this generator does not wait for: own a status with
+<code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span></code>, and run concurrent work through <code class="docutils literal notranslate"><span class="pre">watch_readback</span></code> or an
+<code class="docutils literal notranslate"><span class="pre">asyncio.TaskGroup</span></code>. For example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">timeout</span><span class="p">))</span> <span class="k">as</span> <span class="n">status</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">acceleration_time</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">KICKED_OFF</span>
+        <span class="k">async</span> <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">watch_readback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="n">update</span>
+</pre></div>
+</div>
 <dl class="myst field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_prepare</span></code>.</p>
+<dd class="field-odd"><p><strong>ctx</strong> – the context yielded by <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code>.</p>
 </dd>
 </dl>
-<p>Return the (possibly updated) context to be passed to <code class="docutils literal notranslate"><span class="pre">on_complete</span></code>.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.on_complete">
-<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CtxT</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.on_complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.on_complete" title="Link to this definition">#</a></dt>
-<dd><p>Block until the fly scan is done.</p>
-<dl class="myst field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ctx</strong> – the context returned by <code class="docutils literal notranslate"><span class="pre">on_kickoff</span></code>.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.stop">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.stop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.stop" title="Link to this definition">#</a></dt>
-<dd><p>Stop/disarm the flyer and wait for everything to be stopped.</p>
-<p>Called by <code class="docutils literal notranslate"><span class="pre">on_stage</span></code> and <code class="docutils literal notranslate"><span class="pre">on_unstage</span></code> by default; override those instead
-if stage and unstage need to differ.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.on_stage">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_stage</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.on_stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.on_stage" title="Link to this definition">#</a></dt>
-<dd><p>Set the flyer up on <code class="docutils literal notranslate"><span class="pre">stage()</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">stop</span></code>.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.on_unstage">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">on_unstage</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.on_unstage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.on_unstage" title="Link to this definition">#</a></dt>
-<dd><p>Clean the flyer up on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">stop</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ophyd_async.core.FlyableLogic.with_device">
-<span class="sig-name descname"><span class="pre">with_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.StandardFlyable" title="ophyd_async.core._flyable.StandardFlyable"><span class="pre">StandardFlyable</span></a></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.with_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.with_device" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">with_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#ophyd_async.core.StandardFlyable" title="ophyd_async.core.StandardFlyable"><span class="pre">StandardFlyable</span></a><span class="p"><span class="pre">[</span></span><span class="pre">Any</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/ophyd_async/core/_flyable.html#FlyableLogic.with_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ophyd_async.core.FlyableLogic.with_device" title="Link to this definition">#</a></dt>
 <dd><p>Wrap this logic in an ephemeral <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> for use in a plan.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="ophyd_async.core.KICKED_OFF">
+<span class="sig-prename descclassname"><span class="pre">ophyd_async.core.</span></span><span class="sig-name descname"><span class="pre">KICKED_OFF</span></span><a class="headerlink" href="#ophyd_async.core.KICKED_OFF" title="Link to this definition">#</a></dt>
+<dd><p>‘Sentinel(…)’</p>
 </dd></dl>
 
 <dl class="py class">
@@ -5330,15 +5415,19 @@ for the deprecated <a class="reference internal" href="#ophyd_async.core.SignalX
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic"><code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.setpoint"><code class="docutils literal notranslate"><span class="pre">MovableLogic.setpoint</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.readback"><code class="docutils literal notranslate"><span class="pre">MovableLogic.readback</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.stop"><code class="docutils literal notranslate"><span class="pre">MovableLogic.stop()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.check_move"><code class="docutils literal notranslate"><span class="pre">MovableLogic.check_move()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.calculate_timeout"><code class="docutils literal notranslate"><span class="pre">MovableLogic.calculate_timeout()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.get_units_precision"><code class="docutils literal notranslate"><span class="pre">MovableLogic.get_units_precision()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.MovableLogic.move"><code class="docutils literal notranslate"><span class="pre">MovableLogic.move()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StoppedError"><code class="docutils literal notranslate"><span class="pre">StoppedError</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.Logic"><code class="docutils literal notranslate"><span class="pre">Logic</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.Logic.ensure_stopped"><code class="docutils literal notranslate"><span class="pre">Logic.ensure_stopped()</span></code></a></li>
+</ul>
+</li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardMovable"><code class="docutils literal notranslate"><span class="pre">StandardMovable</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardMovable.movable_logic"><code class="docutils literal notranslate"><span class="pre">StandardMovable.movable_logic()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardMovable.logic"><code class="docutils literal notranslate"><span class="pre">StandardMovable.logic()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardMovable.check_value"><code class="docutils literal notranslate"><span class="pre">StandardMovable.check_value()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardMovable.set"><code class="docutils literal notranslate"><span class="pre">StandardMovable.set()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardMovable.stop"><code class="docutils literal notranslate"><span class="pre">StandardMovable.stop()</span></code></a></li>
@@ -5354,6 +5443,7 @@ for the deprecated <a class="reference internal" href="#ophyd_async.core.SignalX
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.TimeoutCalculator"><code class="docutils literal notranslate"><span class="pre">TimeoutCalculator</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.watch_readback"><code class="docutils literal notranslate"><span class="pre">watch_readback()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.AsyncReadable"><code class="docutils literal notranslate"><span class="pre">AsyncReadable</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.AsyncReadable.read"><code class="docutils literal notranslate"><span class="pre">AsyncReadable.read()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.AsyncReadable.describe"><code class="docutils literal notranslate"><span class="pre">AsyncReadable.describe()</span></code></a></li>
@@ -5460,6 +5550,7 @@ for the deprecated <a class="reference internal" href="#ophyd_async.core.SignalX
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.Table.numpy_table"><code class="docutils literal notranslate"><span class="pre">Table.numpy_table()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.TransitionError"><code class="docutils literal notranslate"><span class="pre">TransitionError</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.SignalMetadata"><code class="docutils literal notranslate"><span class="pre">SignalMetadata</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.SignalMetadata.limits"><code class="docutils literal notranslate"><span class="pre">SignalMetadata.limits</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.SignalMetadata.choices"><code class="docutils literal notranslate"><span class="pre">SignalMetadata.choices</span></code></a></li>
@@ -5666,7 +5757,7 @@ for the deprecated <a class="reference internal" href="#ophyd_async.core.SignalX
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardFlyable"><code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardFlyable.flyable_logic"><code class="docutils literal notranslate"><span class="pre">StandardFlyable.flyable_logic()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardFlyable.logic"><code class="docutils literal notranslate"><span class="pre">StandardFlyable.logic()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardFlyable.prepare"><code class="docutils literal notranslate"><span class="pre">StandardFlyable.prepare()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardFlyable.kickoff"><code class="docutils literal notranslate"><span class="pre">StandardFlyable.kickoff()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.StandardFlyable.complete"><code class="docutils literal notranslate"><span class="pre">StandardFlyable.complete()</span></code></a></li>
@@ -5683,15 +5774,13 @@ for the deprecated <a class="reference internal" href="#ophyd_async.core.SignalX
 </ul>
 </li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic"><code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.on_prepare"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.on_prepare()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.on_kickoff"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.on_kickoff()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.on_complete"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.on_complete()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.stop"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.stop()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.on_stage"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.on_stage()</span></code></a></li>
-<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.on_unstage"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.on_unstage()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.ensure_ready"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.ensure_ready()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.prepare_to_fly"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.prepare_to_fly()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.fly"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.fly()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.FlyableLogic.with_device"><code class="docutils literal notranslate"><span class="pre">FlyableLogic.with_device()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.KICKED_OFF"><code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.Settings"><code class="docutils literal notranslate"><span class="pre">Settings</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#ophyd_async.core.Settings.partition"><code class="docutils literal notranslate"><span class="pre">Settings.partition()</span></code></a></li>
 </ul>

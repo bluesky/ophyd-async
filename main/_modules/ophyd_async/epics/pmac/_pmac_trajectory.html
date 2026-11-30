@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.pmac._pmac_trajectory &#8212; ophyd-async 0.21.7.dev1+g0237aa24a documentation</title>
+    <title>ophyd_async.epics.pmac._pmac_trajectory &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=56d785aa"></script>
+    <script src="../../../../_static/documentation_options.js?v=781d0fb3"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev1+g0237aa24a documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
   
   
 </a></div>
@@ -831,6 +831,7 @@ window.runMermaid = runMermaid;</script>
                   
   <h1>Source code for ophyd_async.epics.pmac._pmac_trajectory</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncGenerator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -839,10 +840,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
-    <span class="n">AsyncStatus</span><span class="p">,</span>
+    <span class="n">KICKED_OFF</span><span class="p">,</span>
     <span class="n">FlyableLogic</span><span class="p">,</span>
     <span class="n">SignalR</span><span class="p">,</span>
-    <span class="n">error_if_none</span><span class="p">,</span>
     <span class="n">gather_dict</span><span class="p">,</span>
     <span class="n">observe_value</span><span class="p">,</span>
     <span class="n">set_and_wait_for_value</span><span class="p">,</span>
@@ -871,13 +871,6 @@ window.runMermaid = runMermaid;</script>
 <span class="n">SLICE_SIZE</span> <span class="o">=</span> <span class="mi">4000</span>
 
 
-<span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">PmacPrepareContext</span><span class="p">:</span>
-    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span>
-    <span class="n">motor_info</span><span class="p">:</span> <span class="n">_PmacMotorInfo</span>
-    <span class="n">ramp_up_time</span><span class="p">:</span> <span class="nb">float</span>
-
-
 <div class="viewcode-block" id="PmacScanInfo">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacScanInfo">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -889,98 +882,104 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="nd">@dataclass</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">PmacFlyCtx</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""State threaded through a PMAC fly scan (prepare -&gt; kickoff -&gt; complete)."""</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PmacPrepareCtx</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a PMAC fly scan needs after `prepare_to_fly` has worked it out."""</span>
 
-    <span class="c1">#: Trajectory + motion info built by `on_prepare`.</span>
-    <span class="n">prepare</span><span class="p">:</span> <span class="n">PmacPrepareContext</span>
-    <span class="c1">#: The running trajectory, produced by `on_kickoff`.</span>
-    <span class="n">trajectory_status</span><span class="p">:</span> <span class="n">AsyncStatus</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: The path to fly, consumed a slice at a time as the trajectory runs.</span>
+    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span>
+    <span class="n">motor_info</span><span class="p">:</span> <span class="n">_PmacMotorInfo</span>
+    <span class="n">ramp_up_time</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">turnaround_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="c1">#: The PVT the last built slice exited at, which the next slice starts from.</span>
+    <span class="n">next_pvt</span><span class="p">:</span> <span class="n">PVT</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1">#: The number of points loaded into the PMAC so far.</span>
+    <span class="n">loaded</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
 
 
 <div class="viewcode-block" id="PmacTrajectoryFlyableLogic">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">PmacTrajectoryFlyableLogic</span><span class="p">(</span><span class="n">FlyableLogic</span><span class="p">[</span><span class="n">PmacScanInfo</span><span class="p">,</span> <span class="n">PmacFlyCtx</span><span class="p">]):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PmacTrajectoryFlyableLogic</span><span class="p">(</span><span class="n">FlyableLogic</span><span class="p">[</span><span class="n">PmacScanInfo</span><span class="p">,</span> <span class="n">PmacPrepareCtx</span><span class="p">]):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pmac</span><span class="p">:</span> <span class="n">PmacIO</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span> <span class="o">=</span> <span class="n">pmac</span>
-        <span class="c1"># Working state mutated by the running trajectory task; it spans prepare</span>
-        <span class="c1"># and the executing trajectory, so it lives on the logic rather than in</span>
-        <span class="c1"># the cross-stage context.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_next_pvt</span><span class="p">:</span> <span class="n">PVT</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_loaded</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_turnaround_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
-<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.on_prepare">
-<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.on_prepare">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">PmacScanInfo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PmacFlyCtx</span><span class="p">:</span>
-        <span class="n">spec</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">spec</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_turnaround_time</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">turnaround_time</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_next_pvt</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_loaded</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">calculate</span><span class="p">())</span>
-        <span class="nb">slice</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">consume</span><span class="p">(</span><span class="n">SLICE_SIZE</span><span class="p">)</span>
-        <span class="n">path_length</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-        <span class="n">motors</span> <span class="o">=</span> <span class="nb">slice</span><span class="o">.</span><span class="n">axes</span><span class="p">()</span>
-        <span class="n">motor_info</span> <span class="o">=</span> <span class="k">await</span> <span class="n">_PmacMotorInfo</span><span class="o">.</span><span class="n">from_motors</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="p">,</span> <span class="n">motors</span><span class="p">)</span>
+<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.prepare_to_fly">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.prepare_to_fly">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">PmacScanInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="n">PmacPrepareCtx</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">PmacPrepareCtx</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">calculate</span><span class="p">())</span>
+        <span class="n">first_slice</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">consume</span><span class="p">(</span><span class="n">SLICE_SIZE</span><span class="p">)</span>
+        <span class="n">motor_info</span> <span class="o">=</span> <span class="k">await</span> <span class="n">_PmacMotorInfo</span><span class="o">.</span><span class="n">from_motors</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="p">,</span> <span class="n">first_slice</span><span class="o">.</span><span class="n">axes</span><span class="p">())</span>
         <span class="n">ramp_up_pos</span><span class="p">,</span> <span class="n">ramp_up_time</span> <span class="o">=</span> <span class="n">calculate_ramp_position_and_duration</span><span class="p">(</span>
-            <span class="nb">slice</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_time</span>
+            <span class="n">first_slice</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_time</span>
         <span class="p">)</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="n">PmacPrepareCtx</span><span class="p">(</span>
+            <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
+            <span class="n">motor_info</span><span class="o">=</span><span class="n">motor_info</span><span class="p">,</span>
+            <span class="n">ramp_up_time</span><span class="o">=</span><span class="n">ramp_up_time</span><span class="p">,</span>
+            <span class="n">turnaround_time</span><span class="o">=</span><span class="n">value</span><span class="o">.</span><span class="n">turnaround_time</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">yield</span> <span class="n">ctx</span>
         <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_build_trajectory</span><span class="p">(</span><span class="n">motor_info</span><span class="p">,</span> <span class="nb">slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">,</span> <span class="n">ramp_up_time</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_build_trajectory</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">first_slice</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_move_to_start</span><span class="p">(</span><span class="n">motor_info</span><span class="p">,</span> <span class="n">ramp_up_pos</span><span class="p">),</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">PmacFlyCtx</span><span class="p">(</span>
-            <span class="n">prepare</span><span class="o">=</span><span class="n">PmacPrepareContext</span><span class="p">(</span>
-                <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">motor_info</span><span class="o">=</span><span class="n">motor_info</span><span class="p">,</span> <span class="n">ramp_up_time</span><span class="o">=</span><span class="n">ramp_up_time</span>
-            <span class="p">)</span>
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.on_kickoff">
-<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.on_kickoff">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_kickoff</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PmacFlyCtx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PmacFlyCtx</span><span class="p">:</span>
-        <span class="n">prepare</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">prepare</span>
-        <span class="n">ctx</span><span class="o">.</span><span class="n">trajectory_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_execute_trajectory</span><span class="p">(</span>
-            <span class="n">prepare</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">prepare</span><span class="o">.</span><span class="n">motor_info</span>
-        <span class="p">)</span>
-        <span class="c1"># Wait for the ramp up to happen</span>
-        <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">total_points</span><span class="p">,</span>
-            <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">,</span>
-            <span class="n">prepare</span><span class="o">.</span><span class="n">ramp_up_time</span> <span class="o">+</span> <span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">ctx</span></div>
+<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.fly">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.fly">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PmacPrepareCtx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">KICKED_OFF</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Execute the trajectory, appending the rest of the path as it runs."""</span>
+        <span class="n">trajectory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">execute_profile</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">as</span> <span class="n">execute</span><span class="p">:</span>
+            <span class="c1"># Wait for the ramp up to happen</span>
+            <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span>
+                <span class="n">trajectory</span><span class="o">.</span><span class="n">total_points</span><span class="p">,</span>
+                <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">,</span>
+                <span class="n">ctx</span><span class="o">.</span><span class="n">ramp_up_time</span> <span class="o">+</span> <span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">yield</span> <span class="n">KICKED_OFF</span>
+            <span class="c1"># We consume SLICE_SIZE from self.path and parse a trajectory</span>
+            <span class="c1"># containing at least 2 * SLICE_SIZE, as a gapless trajectory</span>
+            <span class="c1"># will contain 2 points per slice frame. If gaps are present,</span>
+            <span class="c1"># additional points are inserted, overfilling the buffer.</span>
+            <span class="n">min_buffer_size</span> <span class="o">=</span> <span class="n">SLICE_SIZE</span> <span class="o">*</span> <span class="mi">2</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">current_point</span> <span class="ow">in</span> <span class="n">observe_value</span><span class="p">(</span>
+                <span class="n">trajectory</span><span class="o">.</span><span class="n">total_points</span><span class="p">,</span>
+                <span class="n">done_status</span><span class="o">=</span><span class="n">execute</span><span class="p">,</span>
+                <span class="c1"># Limit on PMAC is 4 seconds between points</span>
+                <span class="c1"># Thus this timeout is fine.</span>
+                <span class="n">timeout</span><span class="o">=</span><span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
+            <span class="p">):</span>
+                <span class="c1"># Keep a minimum buffer size, if we have more points to append</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">path</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">ctx</span><span class="o">.</span><span class="n">loaded</span> <span class="o">-</span> <span class="n">current_point</span> <span class="o">&lt;</span> <span class="n">min_buffer_size</span><span class="p">:</span>
+                    <span class="c1"># Less than SLICE_SIZE * 2 points in the buffer, so refill</span>
+                    <span class="n">next_slice</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">consume</span><span class="p">(</span><span class="n">SLICE_SIZE</span><span class="p">)</span>
+                    <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_append_trajectory</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">next_slice</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">path</span><span class="p">))</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_profile_status</span><span class="p">(</span>
+            <span class="n">trajectory</span><span class="o">.</span><span class="n">execute_status</span><span class="p">,</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">execute_message</span>
+        <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.on_complete">
-<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.on_complete">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PmacFlyCtx</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">trajectory_status</span> <span class="o">=</span> <span class="n">error_if_none</span><span class="p">(</span>
-            <span class="n">ctx</span><span class="o">.</span><span class="n">trajectory_status</span><span class="p">,</span> <span class="s2">"Cannot complete. Must call kickoff first."</span>
-        <span class="p">)</span>
-        <span class="k">await</span> <span class="n">trajectory_status</span>
-        <span class="c1"># Reset number of loaded points</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_loaded</span> <span class="o">=</span> <span class="mi">0</span></div>
+<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.ensure_stopped">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.ensure_stopped">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Abort the trajectory if one is running, and wait until it has stopped."""</span>
+        <span class="n">trajectory</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span>
+        <span class="k">if</span> <span class="k">await</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">execute_state</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span> <span class="o">==</span> <span class="n">PmacExecuteState</span><span class="o">.</span><span class="n">EXECUTING</span><span class="p">:</span>
+            <span class="k">await</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">abort_profile</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
+            <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span>
+                <span class="n">trajectory</span><span class="o">.</span><span class="n">execute_state</span><span class="p">,</span>
+                <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="o">!=</span> <span class="n">PmacExecuteState</span><span class="o">.</span><span class="n">EXECUTING</span><span class="p">,</span>
+                <span class="n">timeout</span><span class="o">=</span><span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
+            <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.stop">
-<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.stop">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># Abort current trajectory, if one is running</span>
-        <span class="k">if</span> <span class="p">(</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">execute_state</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-            <span class="o">==</span> <span class="n">PmacExecuteState</span><span class="o">.</span><span class="n">EXECUTING</span>
-        <span class="p">):</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">abort_profile</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span></div>
-
-
-<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.on_stage">
-<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.on_stage">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">on_stage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># unstage()/on_unstage default to stop(), but stage additionally resets</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
-
-        <span class="c1"># Run an empty fly scan to reset EQU on Panda Brick</span>
+<div class="viewcode-block" id="PmacTrajectoryFlyableLogic.ensure_ready">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.ensure_ready">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Stop, then run an empty fly scan to reset EQU on Panda Brick."""</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ensure_stopped</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">use_axis</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">use_axis</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">await</span> <span class="n">use_axis</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
 
@@ -992,33 +991,6 @@ window.runMermaid = runMermaid;</script>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">build_profile</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">execute_profile</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span></div>
 
-
-    <span class="nd">@AsyncStatus</span><span class="o">.</span><span class="n">wrap</span>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_execute_trajectory</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">:</span> <span class="n">_PmacMotorInfo</span><span class="p">):</span>
-        <span class="n">execute_status</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">execute_profile</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-        <span class="c1"># We consume SLICE_SIZE from self.path and parse a trajectory</span>
-        <span class="c1"># containing at least 2 * SLICE_SIZE, as a gapless trajectory</span>
-        <span class="c1"># will contain 2 points per slice frame. If gaps are present,</span>
-        <span class="c1"># additional points are inserted, overfilling the buffer.</span>
-        <span class="n">min_buffer_size</span> <span class="o">=</span> <span class="n">SLICE_SIZE</span> <span class="o">*</span> <span class="mi">2</span>
-        <span class="k">async</span> <span class="k">for</span> <span class="n">current_point</span> <span class="ow">in</span> <span class="n">observe_value</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">total_points</span><span class="p">,</span>
-            <span class="n">done_status</span><span class="o">=</span><span class="n">execute_status</span><span class="p">,</span>
-            <span class="c1"># Limit on PMAC is 4 seconds between points</span>
-            <span class="c1"># Thus this timeout is fine.</span>
-            <span class="n">timeout</span><span class="o">=</span><span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
-        <span class="p">):</span>
-            <span class="c1"># Ensure we maintain a minimum buffer size, if we have more points to append</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loaded</span> <span class="o">-</span> <span class="n">current_point</span> <span class="o">&lt;</span> <span class="n">min_buffer_size</span><span class="p">:</span>
-                <span class="c1"># We have less than SLICE_SIZE * 2 points in the buffer, so refill</span>
-                <span class="n">next_slice</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">consume</span><span class="p">(</span><span class="n">SLICE_SIZE</span><span class="p">)</span>
-                <span class="n">path_length</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-                <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_append_trajectory</span><span class="p">(</span><span class="n">next_slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">)</span>
-
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_profile_status</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">execute_status</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">execute_message</span><span class="p">,</span>
-        <span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_check_profile_status</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1045,10 +1017,10 @@ window.runMermaid = runMermaid;</script>
                 <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_append_trajectory</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="nb">slice</span><span class="p">:</span> <span class="n">Slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">:</span> <span class="n">_PmacMotorInfo</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PmacPrepareCtx</span><span class="p">,</span> <span class="nb">slice</span><span class="p">:</span> <span class="n">Slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">):</span>
-        <span class="n">trajectory</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_trajectory</span><span class="p">(</span><span class="nb">slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_set_trajectory_arrays</span><span class="p">(</span><span class="n">trajectory</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">)</span>
+        <span class="n">trajectory</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_trajectory</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="nb">slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_set_trajectory_arrays</span><span class="p">(</span><span class="n">trajectory</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">motor_info</span><span class="p">)</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">trajectory</span><span class="o">.</span><span class="n">append_profile</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
 
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_profile_status</span><span class="p">(</span>
@@ -1057,14 +1029,11 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_build_trajectory</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">motor_info</span><span class="p">:</span> <span class="n">_PmacMotorInfo</span><span class="p">,</span>
-        <span class="nb">slice</span><span class="p">:</span> <span class="n">Slice</span><span class="p">,</span>
-        <span class="n">path_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">ramp_up_time</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">PmacPrepareCtx</span><span class="p">,</span> <span class="n">first_slice</span><span class="p">:</span> <span class="n">Slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">):</span>
+        <span class="n">motor_info</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">motor_info</span>
         <span class="n">trajectory</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_trajectory</span><span class="p">(</span>
-            <span class="nb">slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">,</span> <span class="n">ramp_up_time</span>
+            <span class="n">ctx</span><span class="p">,</span> <span class="n">first_slice</span><span class="p">,</span> <span class="n">path_length</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">ramp_up_time</span>
         <span class="p">)</span>
         <span class="n">use_axis</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">i</span><span class="p">:</span> <span class="p">(</span><span class="n">i</span> <span class="ow">in</span> <span class="n">motor_info</span><span class="o">.</span><span class="n">motor_cs_index</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">CS_INDEX</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
@@ -1088,17 +1057,18 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_parse_trajectory</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="n">ctx</span><span class="p">:</span> <span class="n">PmacPrepareCtx</span><span class="p">,</span>
         <span class="nb">slice</span><span class="p">:</span> <span class="n">Slice</span><span class="p">,</span>
         <span class="n">path_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">motor_info</span><span class="p">:</span> <span class="n">_PmacMotorInfo</span><span class="p">,</span>
         <span class="n">ramp_up_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Trajectory</span><span class="p">:</span>
+        <span class="n">motor_info</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">motor_info</span>
         <span class="n">trajectory</span><span class="p">,</span> <span class="n">exit_pvt</span> <span class="o">=</span> <span class="n">Trajectory</span><span class="o">.</span><span class="n">from_slice</span><span class="p">(</span>
             <span class="nb">slice</span><span class="p">,</span>
             <span class="n">motor_info</span><span class="p">,</span>
-            <span class="kc">None</span> <span class="k">if</span> <span class="n">ramp_up_time</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_next_pvt</span><span class="p">,</span>
+            <span class="kc">None</span> <span class="k">if</span> <span class="n">ramp_up_time</span> <span class="k">else</span> <span class="n">ctx</span><span class="o">.</span><span class="n">next_pvt</span><span class="p">,</span>
             <span class="n">ramp_up_time</span><span class="o">=</span><span class="n">ramp_up_time</span><span class="p">,</span>
-            <span class="n">turnaround_time</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_turnaround_time</span><span class="p">,</span>
+            <span class="n">turnaround_time</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">turnaround_time</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">path_length</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -1108,8 +1078,8 @@ window.runMermaid = runMermaid;</script>
             <span class="n">trajectory</span> <span class="o">=</span> <span class="n">trajectory</span><span class="o">.</span><span class="n">with_ramp_down</span><span class="p">(</span>
                 <span class="n">exit_pvt</span><span class="p">,</span> <span class="n">ramp_down_pos</span><span class="p">,</span> <span class="n">ramp_down_time</span><span class="p">,</span> <span class="mi">0</span>
             <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_next_pvt</span> <span class="o">=</span> <span class="n">exit_pvt</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_loaded</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>
+        <span class="n">ctx</span><span class="o">.</span><span class="n">next_pvt</span> <span class="o">=</span> <span class="n">exit_pvt</span>
+        <span class="n">ctx</span><span class="o">.</span><span class="n">loaded</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">trajectory</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">trajectory</span>
 

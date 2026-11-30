@@ -113,10 +113,10 @@ Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`, {py:obj}`ophyd_async.core.S
 
 ````
 
-````{py:method} movable_logic() -> ~ophyd_async.core.MovableLogic
-:canonical: ophyd_async.epics.demo._motor.DemoMotor.movable_logic
+````{py:method} logic() -> ~ophyd_async.core.MovableLogic
+:canonical: ophyd_async.epics.demo._motor.DemoMotor.logic
 
-```{autodoc2-docstring} ophyd_async.epics.demo._motor.DemoMotor.movable_logic
+```{autodoc2-docstring} ophyd_async.epics.demo._motor.DemoMotor.logic
 ```
 
 ````
