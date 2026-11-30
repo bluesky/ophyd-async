@@ -47,13 +47,29 @@ class EigerTriggerLogic(DetectorTriggerLogic):
         # frame_time - count_time < readout makes the detector shorten count_time
         deadtime = max(_MIN_DEADTIME, deadtime)
         await _prepare_detector(
-            self.detector, EigerTriggerMode.INTERNAL, num, 1, livetime, deadtime
+            self.detector,
+            EigerTriggerMode.INTERNAL,
+            num_images=num,
+            num_triggers=1,
+            livetime=livetime,
+            deadtime=deadtime,
         )
 
     async def prepare_edge(self, num: int, livetime: float):
         # One image per edge, frame_time only needs to leave room for readout
-        await _prepare_detector(self.detector, EigerTriggerMode.EDGE, 1, num, livetime)
+        await _prepare_detector(
+            self.detector,
+            EigerTriggerMode.EDGE,
+            num_images=1,
+            num_triggers=num,
+            livetime=livetime,
+        )
 
     async def prepare_level(self, num: int):
         # Exposure is timed by the gate signal, so count/frame_time are not set
-        await _prepare_detector(self.detector, EigerTriggerMode.GATE, 1, num)
+        await _prepare_detector(
+            self.detector,
+            EigerTriggerMode.GATE,
+            num_images=1,
+            num_triggers=num,
+        )
