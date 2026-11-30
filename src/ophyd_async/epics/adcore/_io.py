@@ -1059,8 +1059,9 @@ class NDFileIO(NDArrayBaseIO):
     auto_save: A[SignalRW[bool], PvSuffix.rbv("AutoSave")]
     write_file: A[SignalRW[bool], PvSuffix.rbv("WriteFile")]
     read_file: A[SignalRW[bool], PvSuffix.rbv("ReadFile")]
-    # Each file plugin defines its own choices, so use str rather than an enum
-    file_format: A[SignalRW[str], PvSuffix.rbv("FileFormat")]
+    # Each file plugin defines its own choices, so use str rather than an enum.
+    # FileFormat and FileFormat_RBV have different choices, so only use FileFormat
+    file_format: A[SignalRW[str], PvSuffix("FileFormat")]
     delete_driver_file: A[SignalRW[bool], PvSuffix.rbv("DeleteDriverFile")]
     write_status: A[SignalR[bool], PvSuffix("WriteStatus")]
     write_message: A[SignalR[str], PvSuffix("WriteMessage")]
