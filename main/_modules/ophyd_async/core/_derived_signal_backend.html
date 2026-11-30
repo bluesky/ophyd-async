@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.core._derived_signal_backend &#8212; ophyd-async 0.21.6.dev12+g3c5a894c0 documentation</title>
+    <title>ophyd_async.core._derived_signal_backend &#8212; ophyd-async 0.21.6.dev13+g14c129979 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=a3dc0b47"></script>
+    <script src="../../../_static/documentation_options.js?v=9fa5a0b1"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.6.dev12+g3c5a894c0 documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.6.dev12+g3c5a894c0 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.6.dev13+g14c129979 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.6.dev13+g14c129979 documentation - Home"/>
   
   
 </a></div>
@@ -1057,8 +1057,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="c1"># callback</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_cached_readings</span> <span class="o">=</span> <span class="p">{}</span>
                 <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">raw_and_transform_subscribables</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                    <span class="c1"># can remove type: ignore when Subscribable protocol updated</span>
-                    <span class="n">raw</span><span class="o">.</span><span class="n">subscribe_reading</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_update_cached_reading</span><span class="p">)</span>  <span class="c1"># type: ignore</span>
+                    <span class="n">raw</span><span class="o">.</span><span class="n">subscribe_reading</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_update_cached_reading</span><span class="p">)</span>
             <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_complete_cached_reading</span><span class="p">():</span>
                 <span class="c1"># Callback on the last complete set of readings</span>
                 <span class="n">derived_readings</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_derived_readings</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_cached_readings</span><span class="p">)</span>
