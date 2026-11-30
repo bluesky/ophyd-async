@@ -92,7 +92,7 @@ class _StateMachine:
 
 
 class StoppedError(RuntimeError):
-    """A set, prepare or fly was ended early by `stop()` or a new `set()`."""
+    """Raised by `StandardMovable.set()` when `stop()` or a new `set()` ends it."""
 
 
 class Logic(ABC):

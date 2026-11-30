@@ -160,7 +160,7 @@ async def test_motor_moving_stopped(motor: Motor):
     await wait_for_pending_wakeups(max_yields=25)
 
     assert not move_status.success
-    with pytest.raises(RuntimeError, match=f"Device {motor.name} was stopped"):
+    with pytest.raises(StoppedError, match=f"Device {motor.name} was stopped"):
         await move_status
     assert move_status.done
 

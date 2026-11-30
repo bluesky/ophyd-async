@@ -139,7 +139,7 @@ async def test_movable_moving_stopped(movable: StandardMovableImpl):
     assert move_status.done
     assert move_status.success is False
 
-    with pytest.raises(RuntimeError, match=f"Device {movable.name} was stopped"):
+    with pytest.raises(StoppedError, match=f"Device {movable.name} was stopped"):
         await move_status
 
 

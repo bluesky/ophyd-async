@@ -63,6 +63,18 @@ with [](#StandardReadable) is supported and is the normal pattern:
 [](#StandardMovable.set_name) automatically renames the readback signal to match the
 device name, so `read()` reports `stage.x` rather than `stage.x.readback`.
 
+### Stopping a move
+
+A `set()` that `stop()` ends raises [](#StoppedError), as does one superseded by a new
+`set()`. `stop(success=True)`, which the RunEngine calls on pause, ends it without an
+error instead. With or without `success`, `stop()` then calls `ensure_stopped()` to halt
+the hardware. `StoppedError` is a `RuntimeError`, so `except RuntimeError` still catches
+it.
+
+Only `stop()` and `set()` raise it. A stop from outside the device ends the `set()`
+however `move()` ends: a `.STOP` written to a [](#Motor) by another client completes the
+put, so `set()` succeeds short of its target.
+
 ### Testing a StandardMovable
 
 Connecting a `StandardMovable` subclass with `mock=True` automatically installs
