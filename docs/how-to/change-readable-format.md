@@ -37,18 +37,14 @@ change while it is staged leaves the signal monitored after `unstage()`.
 
 ## Putting it back
 
-[](#StandardReadable.reset_readable_formats) undoes every runtime change on one Device,
-back to the formats its class declared. [](#apply_readable_formats) with no changes does the same for
-a whole tree, from inside a plan:
+[](#StandardReadable.reset_readable_formats) undoes every runtime change, back to the
+formats the class declared. It resets the Device it is called on and every
+[](#StandardReadable) below it, including those inside a [](#DeviceVector), a [](#DeviceMap)
+or a plain [](#Device), and also discards formats loaded from a snapshot:
 
 ```python
-from ophyd_async.plan_stubs import apply_readable_formats
-
-mono.reset_readable_formats()  # this Device only
-yield from apply_readable_formats(beamline, {})  # every Device in the tree
+mono.reset_readable_formats()  # mono and every StandardReadable below it
 ```
-
-Both also discard formats loaded from a snapshot.
 
 ```{seealso}
 [](./store-and-retrieve.md) to save formats with signal values and load them back, and

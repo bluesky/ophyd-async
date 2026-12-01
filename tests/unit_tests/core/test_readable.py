@@ -506,6 +506,25 @@ async def test_reset_readable_formats_undoes_runtime_changes():
     assert list(dev.get_readable_formats()) == declared
 
 
+async def test_reset_readable_formats_resets_every_readable_below():
+    class Leaf(StandardReadable):
+        def __init__(self, name=""):
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.sig = soft_signal_rw(float)
+            super().__init__(name=name)
+
+    root = StandardReadable(name="root")
+    root.leaves = DeviceVector({1: Leaf(), 2: Leaf()})
+    root.set_name("root")
+    leaf = root.leaves[2]
+    leaf.set_readable_format(leaf.sig, Format.HINTED_SIGNAL)
+
+    root.reset_readable_formats()
+
+    # Reached through the DeviceVector, which is not a StandardReadable
+    assert list(leaf.get_readable_formats()) == [(leaf.sig, Format.CONFIG_SIGNAL)]
+
+
 async def test_reset_readable_formats_keeps_registrations_after_super_init():
     # The reason the baseline is sealed by the metaclass rather than at the end
     # of StandardReadable.__init__: this registration happens after super() and

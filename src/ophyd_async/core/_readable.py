@@ -407,13 +407,16 @@ class StandardReadable(
         """Put the formats back to those registered by the end of construction.
 
         Undoes every later [](#StandardReadable.set_readable_format), including
-        formats loaded by [](#apply_readable_formats). Resets this Device only; use
-        [](#apply_readable_formats) with `{}` for a whole tree.
+        formats loaded by [](#apply_readable_formats), on this Device and on every
+        `StandardReadable` below it, including those inside a `DeviceVector`,
+        `DeviceMap` or other `Device`.
         """
         # Mutated rather than replaced, so the cached_property stays the same
         # object and nothing holding a reference sees a stale registry
         self._readables.clear()
         self._readables.update(self._default_readables)
+        for readable in _standard_readables_below(self):
+            readable.reset_readable_formats()
 
     def get_readable_formats(self) -> Iterator[ReadableEntry]:
         """Yield each registered child and its format, in registration order.
@@ -466,6 +469,15 @@ class StandardReadable(
         )
         for device in devices:
             self.set_readable_format(device, format)
+
+
+def _standard_readables_below(device: Device) -> Iterator[StandardReadable]:
+    """Yield the nearest `StandardReadable`s below a Device, looking through others."""
+    for _, child in device.children():
+        if isinstance(child, StandardReadable):
+            yield child
+        else:
+            yield from _standard_readables_below(child)
 
 
 #: The changes to the readable formats of a Device tree since construction:
