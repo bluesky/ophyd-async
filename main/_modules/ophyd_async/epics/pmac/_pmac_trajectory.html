@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.pmac._pmac_trajectory &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
+    <title>ophyd_async.epics.pmac._pmac_trajectory &#8212; ophyd-async 0.21.7.dev3+g00403b86a documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=781d0fb3"></script>
+    <script src="../../../../_static/documentation_options.js?v=30bcb41a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev3+g00403b86a documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev3+g00403b86a documentation - Home"/>
   
   
 </a></div>
@@ -850,7 +850,7 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.motor</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motor</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">._pmac_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">CS_INDEX</span><span class="p">,</span> <span class="n">PmacExecuteState</span><span class="p">,</span> <span class="n">PmacIO</span><span class="p">,</span> <span class="n">PmacStatus</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._pmac_io</span><span class="w"> </span><span class="kn">import</span> <span class="n">CS_INDEX</span><span class="p">,</span> <span class="n">PmacCoordIO</span><span class="p">,</span> <span class="n">PmacExecuteState</span><span class="p">,</span> <span class="n">PmacIO</span><span class="p">,</span> <span class="n">PmacStatus</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._pmac_trajectory_generation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">PVT</span><span class="p">,</span>
     <span class="n">Trajectory</span><span class="p">,</span>
@@ -901,6 +901,11 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">PmacTrajectoryFlyableLogic</span><span class="p">(</span><span class="n">FlyableLogic</span><span class="p">[</span><span class="n">PmacScanInfo</span><span class="p">,</span> <span class="n">PmacPrepareCtx</span><span class="p">]):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pmac</span><span class="p">:</span> <span class="n">PmacIO</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span> <span class="o">=</span> <span class="n">pmac</span>
+        <span class="c1"># The CS and motors of the last prepare, so ensure_stopped() can halt them.</span>
+        <span class="c1"># Set before any motion starts as the device only keeps ctx once prepare</span>
+        <span class="c1"># ends.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_coord</span><span class="p">:</span> <span class="n">PmacCoordIO</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_motors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Motor</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
 <div class="viewcode-block" id="PmacTrajectoryFlyableLogic.prepare_to_fly">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.prepare_to_fly">[docs]</a>
@@ -909,7 +914,9 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">PmacPrepareCtx</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">spec</span><span class="o">.</span><span class="n">calculate</span><span class="p">())</span>
         <span class="n">first_slice</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">consume</span><span class="p">(</span><span class="n">SLICE_SIZE</span><span class="p">)</span>
-        <span class="n">motor_info</span> <span class="o">=</span> <span class="k">await</span> <span class="n">_PmacMotorInfo</span><span class="o">.</span><span class="n">from_motors</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="p">,</span> <span class="n">first_slice</span><span class="o">.</span><span class="n">axes</span><span class="p">())</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_motors</span> <span class="o">=</span> <span class="n">first_slice</span><span class="o">.</span><span class="n">axes</span><span class="p">()</span>
+        <span class="n">motor_info</span> <span class="o">=</span> <span class="k">await</span> <span class="n">_PmacMotorInfo</span><span class="o">.</span><span class="n">from_motors</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_motors</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_coord</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">pmac</span><span class="o">.</span><span class="n">coord</span><span class="p">[</span><span class="n">motor_info</span><span class="o">.</span><span class="n">cs_number</span><span class="p">]</span>
         <span class="n">ramp_up_pos</span><span class="p">,</span> <span class="n">ramp_up_time</span> <span class="o">=</span> <span class="n">calculate_ramp_position_and_duration</span><span class="p">(</span>
             <span class="n">first_slice</span><span class="p">,</span> <span class="n">motor_info</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_time</span>
         <span class="p">)</span>
@@ -972,8 +979,26 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">trajectory</span><span class="o">.</span><span class="n">execute_state</span><span class="p">,</span>
                 <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="n">v</span> <span class="o">!=</span> <span class="n">PmacExecuteState</span><span class="o">.</span><span class="n">EXECUTING</span><span class="p">,</span>
                 <span class="n">timeout</span><span class="o">=</span><span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
-            <span class="p">)</span></div>
+            <span class="p">)</span>
 
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_coord</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_motors</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_coord</span><span class="p">)</span></div>
+
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_stop_motors</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coord</span><span class="p">:</span> <span class="n">PmacCoordIO</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Release held moves first: Abort does not clear them, so a later</span>
+        <span class="c1"># release would launch them</span>
+        <span class="k">if</span> <span class="k">await</span> <span class="n">coord</span><span class="o">.</span><span class="n">defer_moves</span><span class="o">.</span><span class="n">get_value</span><span class="p">():</span>
+            <span class="k">await</span> <span class="n">coord</span><span class="o">.</span><span class="n">defer_moves</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+        <span class="c1"># Always abort: a released move may not have started yet, so the motors</span>
+        <span class="c1"># can look idle just before the driver launches the move</span>
+        <span class="k">await</span> <span class="n">coord</span><span class="o">.</span><span class="n">abort</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="o">*</span><span class="p">(</span>
+                <span class="n">wait_for_value</span><span class="p">(</span><span class="n">motor</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">DEFAULT_TIMEOUT</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">motor</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_motors</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
 
 <div class="viewcode-block" id="PmacTrajectoryFlyableLogic.ensure_ready">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.pmac.html#ophyd_async.epics.pmac.PmacTrajectoryFlyableLogic.ensure_ready">[docs]</a>

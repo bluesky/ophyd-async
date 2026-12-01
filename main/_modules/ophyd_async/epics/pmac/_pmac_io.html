@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.pmac._pmac_io &#8212; ophyd-async 0.21.7.dev2+gef16ebed6 documentation</title>
+    <title>ophyd_async.epics.pmac._pmac_io &#8212; ophyd-async 0.21.7.dev3+g00403b86a documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=781d0fb3"></script>
+    <script src="../../../../_static/documentation_options.js?v=30bcb41a"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev2+gef16ebed6 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev3+g00403b86a documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev3+g00403b86a documentation - Home"/>
   
   
 </a></div>
@@ -913,7 +913,6 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">execute_message</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"ProfileExecuteMessage_RBV"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">abort_profile</span> <span class="o">=</span> <span class="n">epics_triggerable_command</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"ProfileAbort"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">abort_profile</span> <span class="o">=</span> <span class="n">epics_triggerable_command</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="s2">"ProfileAbort"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">profile_cs_name</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"ProfileCsName"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">calculate_velocities</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"ProfileCalcVel"</span><span class="p">)</span>
 
@@ -950,6 +949,8 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">defer_moves</span> <span class="o">=</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">DeferMoves"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cs_port</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">Port"</span><span class="p">)</span>
+        <span class="c1"># Aborts all motion in the CS. It does not clear deferred moves.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">abort</span> <span class="o">=</span> <span class="n">epics_triggerable_command</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">Abort"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cs_axis_setpoint</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_rw</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">M</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">:DirectDemand"</span><span class="p">)</span>
