@@ -4,6 +4,8 @@ on:
 jobs:
   artifacts:
     runs-on: ubuntu-latest
+    env:
+      PRERELEASE: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
 
     steps:
       - name: Download artifacts
@@ -32,13 +34,18 @@ jobs:
 
       - name: Extract release notes from CHANGELOG.md
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          awk -v heading="## [$version]" '
+          # A prerelease gets everything since the last release, still under Unreleased
+          if [ "$PRERELEASE" = true ]; then
+            heading="## Unreleased"
+          else
+            heading="## [${GITHUB_REF_NAME#v}]"
+          fi
+          awk -v heading="$heading" '
             /^## / { in_section = index($0, heading) == 1; next }
             in_section
           ' source/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
           if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
-            echo "::error::No non-empty '## [$version]' section in CHANGELOG.md: rename '## Unreleased' before making the release"
+            echo "::error::No non-empty '$heading' section in CHANGELOG.md"
             exit 1
           fi
 
@@ -47,7 +54,7 @@ jobs:
         # https://docs.github.com/en/actions/learn-github-actions/security-hardening-for-github-actions#using-third-party-actions
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          prerelease: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
+          prerelease: ${{ env.PRERELEASE }}
           files: "*"
           body_path: ${{ runner.temp }}/release-notes.md
           generate_release_notes: true
