@@ -395,6 +395,24 @@ def test_setitem_with_non_device_value(collection_cls, key):
         collection[key] = "not_a_device"
 
 
+@pytest.mark.parametrize(
+    "key, error",
+    [
+        ("a_b-1", None),
+        ("a.b", "must not contain"),
+        ("a:b", "must not contain"),
+    ],
+)
+def test_device_map_key_characters(key, error):
+    if error:
+        with pytest.raises(ValueError, match=error):
+            DeviceMap({key: MagicMock(spec=Device)})
+        with pytest.raises(ValueError, match=error):
+            DeviceMap()[key] = MagicMock(spec=Device)
+    else:
+        assert key in DeviceMap({key: MagicMock(spec=Device)})
+
+
 def test_device_map_bans_device_attributes():
     # A DeviceMap child must be set via `device_map[key] = child` so it gets a
     # string key; setting a Device as an attribute is rejected (but `parent`

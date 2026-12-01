@@ -17,6 +17,7 @@
 - Renamed `MotorFlyCtx` to `MotorPrepareCtx`, `PmacFlyCtx` and `PmacPrepareContext` to `PmacPrepareCtx`, and `SimMotorMoveLogic` to `SimMotorLogic`.
 - `Motor` writes `.STOP` and waits for `.DMOV` on every `unstage()`, even when it looks stopped.
 - Needs `typing-extensions>=4.14`.
+- `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.
 
 ### Added
 
