@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Implementing File Writing Detectors &#8212; ophyd-async 0.22.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fefa004" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=5686f5df"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'tutorials/implementing-detectors';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://blueskyproject.io/ophyd-async/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.22.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/ophyd-favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="How-to Guides" href="../how-to.html" />
+    <link rel="prev" title="Writing Tests for Devices" href="writing-tests-for-devices.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.22.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.0 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://blueskyproject.io">
+    Bluesky Project
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bluesky/ophyd-async" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/ophyd-async" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fas fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://blueskyproject.io">
+    Bluesky Project
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bluesky/ophyd-async" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/ophyd-async" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fas fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="asyncio.html">A crash course on asyncio</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using-devices.html">Using Devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="implementing-devices.html">Implementing Devices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="writing-tests-for-devices.html">Writing Tests for Devices</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Implementing File Writing Detectors</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tutorials.html" class="nav-link">Tutorials</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Implementing File Writing Detectors</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="implementing-file-writing-detectors">
+<h1>Implementing File Writing Detectors<a class="headerlink" href="#implementing-file-writing-detectors" title="Link to this heading">#</a></h1>
+<p>In <a class="reference internal" href="implementing-devices.html"><span class="std std-doc">Implementing Devices</span></a> we learned how to create Devices that talk to a control system to implement a particular behavior in bluesky plans. This behavior was based around the verbs from the <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Movable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Movable</span></code></a> and <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Readable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Readable</span></code></a> protocols, allowing us to use these Devices in a typical scan: moving them to a position, then acquiring data via the control system. We will now explore the <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.WritesExternalAssets" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.WritesExternalAssets</span></code></a> protocol, and how it would be implemented for a File Writing Detector.</p>
+<section id="run-the-demo">
+<h2>Run the demo<a class="headerlink" href="#run-the-demo" title="Link to this heading">#</a></h2>
+<p>We will return to our <a class="reference internal" href="../_api/ophyd_async/ophyd_async.sim.html#module-ophyd_async.sim" title="ophyd_async.sim"><code class="xref myst py py-mod docutils literal notranslate"><span class="pre">ophyd_async.sim</span></code></a> devices we saw in <a class="reference internal" href="using-devices.html"><span class="std std-doc">Using Devices</span></a> for this tutorial, and dig a little deeper into what <a class="reference external" href="https://blueskyproject.io/event-model/main/explanations/data-model.html#data-model" title="event-model main">Event Model Documents</a> they produce. Let’s run up our ipython shell again:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ ipython --matplotlib=qt6 -i -m ophyd_async.sim
+Python 3.11.11 (main, Dec  4 2024, 20:38:25) [GCC 12.2.0]
+Type 'copyright', 'credits' or 'license' for more information
+IPython 8.30.0 -- An enhanced Interactive Python. Type '?' for help.
+
+In [1]: 
+</pre></div>
+</div>
+</section>
+<section id="run-a-grid-scan-and-investigate-the-documents">
+<h2>Run a grid scan and investigate the documents<a class="headerlink" href="#run-a-grid-scan-and-investigate-the-documents" title="Link to this heading">#</a></h2>
+<p>Now let’s run a grid scan on the point detector, and pass a callback to the RunEngine so it prints the documents that are emitted:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [1]: </span><span class="n">RE</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">grid_scan</span><span class="p">([</span><span class="n">pdet</span><span class="p">],</span> <span class="n">stage</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">stage</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 1     Time: 2026-12-01 19:01:20</span>
+<span class="go">Persistent Unique Scan ID: '60209402-6cd7-43f7-a04f-08600a64d1f0'</span>
+<span class="go">start {'uid': '60209402-6cd7-43f7-a04f-08600a64d1f0', 'time': 1796151680.526584, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 1, 'plan_type': 'generator', 'plan_name': 'grid_scan', 'detectors': ['pdet'], 'motors': ('stage-x', 'stage-y'), 'num_points': 4, 'num_intervals': 3, 'plan_args': {'detectors': ['SimPointDetector(name="pdet")'], 'args': ['SimMotor(name="stage-x")', 1, 2, 2, 'SimMotor(name="stage-y")', 2, 3, 2, False], 'per_step': 'None'}, 'hints': {'gridding': 'rectilinear', 'dimensions': [(['stage-x'], 'primary'), (['stage-y'], 'primary')]}, 'shape': (2, 2), 'extents': ([1, 2], [2, 3]), 'snaking': (False, False), 'plan_pattern': 'outer_product', 'plan_pattern_args': {'args': ['SimMotor(name="stage-x")', 1, 2, 2, 'SimMotor(name="stage-y")', 2, 3, 2, False]}, 'plan_pattern_module': 'bluesky.plan_patterns'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+------------+------------+----------------------+----------------------+----------------------+</span>
+<span class="go">|   seq_num |       time |    stage-x |    stage-y | pdet-channel-1-value | pdet-channel-2-value | pdet-channel-3-value |</span>
+<span class="go">+-----------+------------+------------+------------+----------------------+----------------------+----------------------+</span>
+<span class="go">descriptor {'configuration': {'stage-x': {'data': {'stage-x-velocity': 1.0, 'stage-x-acceleration_time': 0.5}, 'timestamps': {'stage-x-velocity': 1796151680.5155873, 'stage-x-acceleration_time': 1796151680.5156028}, 'data_keys': {'stage-x-velocity': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x-velocity'}, 'stage-x-acceleration_time': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x-acceleration_time'}}}, 'stage-y': {'data': {'stage-y-velocity': 1.0, 'stage-y-acceleration_time': 0.5}, 'timestamps': {'stage-y-velocity': 1796151680.5157123, 'stage-y-acceleration_time': 1796151680.5157187}, 'data_keys': {'stage-y-velocity': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y-velocity'}, 'stage-y-acceleration_time': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y-acceleration_time'}}}, 'pdet': {'data': {'pdet-channel-1-mode': &lt;EnergyMode.LOW: 'Low Energy'&gt;, 'pdet-channel-2-mode': &lt;EnergyMode.LOW: 'Low Energy'&gt;, 'pdet-channel-3-mode': &lt;EnergyMode.LOW: 'Low Energy'&gt;}, 'timestamps': {'pdet-channel-1-mode': 1796151680.5161452, 'pdet-channel-2-mode': 1796151680.5161846, 'pdet-channel-3-mode': 1796151680.5162144}, 'data_keys': {'pdet-channel-1-mode': {'dtype': 'string', 'shape': [], 'dtype_numpy': '|S40', 'source': 'soft://pdet-channel-1-mode', 'choices': ['Low Energy', 'High Energy']}, 'pdet-channel-2-mode': {'dtype': 'string', 'shape': [], 'dtype_numpy': '|S40', 'source': 'soft://pdet-channel-2-mode', 'choices': ['Low Energy', 'High Energy']}, 'pdet-channel-3-mode': {'dtype': 'string', 'shape': [], 'dtype_numpy': '|S40', 'source': 'soft://pdet-channel-3-mode', 'choices': ['Low Energy', 'High Energy']}}}}, 'data_keys': {'stage-x': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x', 'units': 'mm', 'object_name': 'stage-x'}, 'stage-y': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y', 'units': 'mm', 'object_name': 'stage-y'}, 'pdet-channel-1-value': {'dtype': 'integer', 'shape': [], 'dtype_numpy': '&lt;i8', 'source': 'soft://pdet-channel-1-value', 'object_name': 'pdet'}, 'pdet-channel-2-value': {'dtype': 'integer', 'shape': [], 'dtype_numpy': '&lt;i8', 'source': 'soft://pdet-channel-2-value', 'object_name': 'pdet'}, 'pdet-channel-3-value': {'dtype': 'integer', 'shape': [], 'dtype_numpy': '&lt;i8', 'source': 'soft://pdet-channel-3-value', 'object_name': 'pdet'}}, 'name': 'primary', 'object_keys': {'stage-x': ['stage-x'], 'stage-y': ['stage-y'], 'pdet': ['pdet-channel-1-value', 'pdet-channel-2-value', 'pdet-channel-3-value']}, 'run_start': '60209402-6cd7-43f7-a04f-08600a64d1f0', 'time': 1796151683.1336305, 'uid': 'e1c4f0b0-871c-4dc8-b79a-0ee6b1fc4da2', 'object_classes': {'stage-x': 'ophyd_async.sim._motor.SimMotor', 'stage-y': 'ophyd_async.sim._motor.SimMotor', 'pdet': 'ophyd_async.sim._point_detector.SimPointDetector'}, 'hints': {'stage-x': {'fields': ['stage-x']}, 'stage-y': {'fields': ['stage-y']}, 'pdet': {'fields': ['pdet-channel-1-value', 'pdet-channel-2-value', 'pdet-channel-3-value']}}}</span>
+<span class="go">|         1 | 19:01:23.1 |      1.000 |      2.000 |                  921 |                  887 |                  859 |</span>
+<span class="go">event {'uid': '9a8cef51-a461-4608-bba8-ba2ffd556276', 'time': 1796151683.1819267, 'data': {'stage-x': 1.0, 'stage-y': 2.0, 'pdet-channel-1-value': 921, 'pdet-channel-2-value': 887, 'pdet-channel-3-value': 859}, 'timestamps': {'stage-x': 1796151682.0298789, 'stage-y': 1796151683.029667, 'pdet-channel-1-value': 1796151683.1314769, 'pdet-channel-2-value': 1796151683.1315176, 'pdet-channel-3-value': 1796151683.1315281}, 'seq_num': 1, 'filled': {}, 'descriptor': 'e1c4f0b0-871c-4dc8-b79a-0ee6b1fc4da2'}</span>
+<span class="go">|         2 | 19:01:25.3 |      1.000 |      3.000 |                  937 |                  903 |                  875 |</span>
+<span class="go">event {'uid': 'a64329c5-8f86-4012-820d-175c3262f3ba', 'time': 1796151685.367679, 'data': {'pdet-channel-1-value': 937, 'pdet-channel-2-value': 903, 'pdet-channel-3-value': 875, 'stage-x': 1.0, 'stage-y': 3.0}, 'timestamps': {'pdet-channel-1-value': 1796151685.36651, 'pdet-channel-2-value': 1796151685.366546, 'pdet-channel-3-value': 1796151685.3665564, 'stage-x': 1796151682.0298789, 'stage-y': 1796151685.2649078}, 'seq_num': 2, 'filled': {}, 'descriptor': 'e1c4f0b0-871c-4dc8-b79a-0ee6b1fc4da2'}</span>
+<span class="go">|         3 | 19:01:27.5 |      2.000 |      2.000 |                  761 |                  740 |                  722 |</span>
+<span class="go">event {'uid': '791ba1c0-1d26-4978-a174-adc835c53c51', 'time': 1796151687.513127, 'data': {'pdet-channel-1-value': 761, 'pdet-channel-2-value': 740, 'pdet-channel-3-value': 722, 'stage-x': 2.0, 'stage-y': 2.0}, 'timestamps': {'pdet-channel-1-value': 1796151687.5119834, 'pdet-channel-2-value': 1796151687.5120225, 'pdet-channel-3-value': 1796151687.5120327, 'stage-x': 1796151687.4102676, 'stage-y': 1796151687.4103343}, 'seq_num': 3, 'filled': {}, 'descriptor': 'e1c4f0b0-871c-4dc8-b79a-0ee6b1fc4da2'}</span>
+<span class="go">|         4 | 19:01:29.6 |      2.000 |      3.000 |                  487 |                  467 |                  448 |</span>
+<span class="go">event {'uid': '32e39eae-bc33-4423-808d-25cc5486660c', 'time': 1796151689.6480076, 'data': {'pdet-channel-1-value': 487, 'pdet-channel-2-value': 467, 'pdet-channel-3-value': 448, 'stage-x': 2.0, 'stage-y': 3.0}, 'timestamps': {'pdet-channel-1-value': 1796151689.6468382, 'pdet-channel-2-value': 1796151689.6468759, 'pdet-channel-3-value': 1796151689.646886, 'stage-x': 1796151687.4102676, 'stage-y': 1796151689.545291}, 'seq_num': 4, 'filled': {}, 'descriptor': 'e1c4f0b0-871c-4dc8-b79a-0ee6b1fc4da2'}</span>
+<span class="go">+-----------+------------+------------+------------+----------------------+----------------------+----------------------+</span>
+<span class="go">generator grid_scan ['60209402'] (scan num: 1)</span>
+
+
+
+<span class="go">stop {'uid': 'cd28efda-42eb-4751-8cef-c3485d53fb69', 'time': 1796151690.1906376, 'run_start': '60209402-6cd7-43f7-a04f-08600a64d1f0', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 4}}</span>
+<span class="gh">Out[1]: </span><span class="go">RunEngineResult(run_start_uids=('60209402-6cd7-43f7-a04f-08600a64d1f0',), plan_result='60209402-6cd7-43f7-a04f-08600a64d1f0', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+<p>We see a series of documents being emitted:</p>
+<ul class="simple">
+<li><p>A <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.RunStart" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.RunStart</span></code></a> document that tells us a scan is starting and what sort of scan it is, along with the names of the motors that will be moved.</p></li>
+<li><p>An <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.EventDescriptor" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.EventDescriptor</span></code></a> document that tells us that the motor readbacks and detector channels will be all be read together in a single stream. It is used to make the column headings, but it contains more metadata about the Devices too, like their configuration.</p></li>
+<li><p>For each point in the scan:</p>
+<ul>
+<li><p>An <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.Event" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.Event</span></code></a> document, containing the motor readbacks and detector channels with their timestamps. It is used to make each row of the table.</p></li>
+</ul>
+</li>
+<li><p>A <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.RunStop" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.RunStop</span></code></a> document that tells us the scan has stopped, and gives us its status.</p></li>
+</ul>
+<p>Now let’s try the same thing, but this time with the blob detector:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [2]: </span><span class="n">RE</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">grid_scan</span><span class="p">([</span><span class="n">bdet</span><span class="p">],</span> <span class="n">stage</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">stage</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 2     Time: 2026-12-01 19:01:30</span>
+<span class="go">Persistent Unique Scan ID: 'cd862091-6465-4a3b-8d98-49253f23c3af'</span>
+<span class="go">start {'uid': 'cd862091-6465-4a3b-8d98-49253f23c3af', 'time': 1796151690.301985, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 2, 'plan_type': 'generator', 'plan_name': 'grid_scan', 'detectors': ['bdet'], 'motors': ('stage-x', 'stage-y'), 'num_points': 4, 'num_intervals': 3, 'plan_args': {'detectors': ['SimBlobDetector(name="bdet")'], 'args': ['SimMotor(name="stage-x")', 1, 2, 2, 'SimMotor(name="stage-y")', 2, 3, 2, False], 'per_step': 'None'}, 'hints': {'gridding': 'rectilinear', 'dimensions': [(['stage-x'], 'primary'), (['stage-y'], 'primary')]}, 'shape': (2, 2), 'extents': ([1, 2], [2, 3]), 'snaking': (False, False), 'plan_pattern': 'outer_product', 'plan_pattern_args': {'args': ['SimMotor(name="stage-x")', 1, 2, 2, 'SimMotor(name="stage-y")', 2, 3, 2, False]}, 'plan_pattern_module': 'bluesky.plan_patterns'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+------------+------------+</span>
+<span class="go">|   seq_num |       time |    stage-x |    stage-y |</span>
+<span class="go">+-----------+------------+------------+------------+</span>
+<span class="go">descriptor {'configuration': {'bdet': {'data': {}, 'timestamps': {}, 'data_keys': {}}, 'stage-x': {'data': {'stage-x-velocity': 1.0, 'stage-x-acceleration_time': 0.5}, 'timestamps': {'stage-x-velocity': 1796151680.5155873, 'stage-x-acceleration_time': 1796151680.5156028}, 'data_keys': {'stage-x-velocity': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x-velocity'}, 'stage-x-acceleration_time': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x-acceleration_time'}}}, 'stage-y': {'data': {'stage-y-velocity': 1.0, 'stage-y-acceleration_time': 0.5}, 'timestamps': {'stage-y-velocity': 1796151680.5157123, 'stage-y-acceleration_time': 1796151680.5157187}, 'data_keys': {'stage-y-velocity': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y-velocity'}, 'stage-y-acceleration_time': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y-acceleration_time'}}}}, 'data_keys': {'bdet': {'source': 'file://localhost/tmp/tmp9f6jkoj9/e7082741-b2cc-49cf-8510-40b8b2103ff5.h5', 'shape': [1, 240, 320], 'dtype': 'array', 'dtype_numpy': '|u1', 'external': 'STREAM:', 'object_name': 'bdet'}, 'bdet-sum': {'source': 'file://localhost/tmp/tmp9f6jkoj9/e7082741-b2cc-49cf-8510-40b8b2103ff5.h5', 'shape': [1], 'dtype': 'number', 'dtype_numpy': '&lt;i8', 'external': 'STREAM:', 'object_name': 'bdet'}, 'stage-x': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x', 'units': 'mm', 'object_name': 'stage-x'}, 'stage-y': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y', 'units': 'mm', 'object_name': 'stage-y'}}, 'name': 'primary', 'object_keys': {'bdet': ['bdet', 'bdet-sum'], 'stage-x': ['stage-x'], 'stage-y': ['stage-y']}, 'run_start': 'cd862091-6465-4a3b-8d98-49253f23c3af', 'time': 1796151692.0125227, 'uid': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7', 'object_classes': {'bdet': 'ophyd_async.sim._blob_detector.SimBlobDetector', 'stage-x': 'ophyd_async.sim._motor.SimMotor', 'stage-y': 'ophyd_async.sim._motor.SimMotor'}, 'hints': {'bdet': {'fields': ['bdet']}, 'stage-x': {'fields': ['stage-x']}, 'stage-y': {'fields': ['stage-y']}}}</span>
+<span class="go">stream_resource {'uid': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92', 'data_key': 'bdet', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/e7082741-b2cc-49cf-8510-40b8b2103ff5.h5', 'parameters': {'chunk_shape': (1, 240, 320), 'dataset': '/entry/data/data'}, 'run_start': 'cd862091-6465-4a3b-8d98-49253f23c3af'}</span>
+<span class="go">stream_resource {'uid': '912d61bd-8016-45e6-b2a4-20560ae1046f', 'data_key': 'bdet-sum', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/e7082741-b2cc-49cf-8510-40b8b2103ff5.h5', 'parameters': {'chunk_shape': (1024,), 'dataset': '/entry/sum'}, 'run_start': 'cd862091-6465-4a3b-8d98-49253f23c3af'}</span>
+<span class="go">stream_datum {'stream_resource': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92', 'uid': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '912d61bd-8016-45e6-b2a4-20560ae1046f', 'uid': '912d61bd-8016-45e6-b2a4-20560ae1046f/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">|         1 | 19:01:32.0 |      1.000 |      2.000 |</span>
+<span class="go">event {'uid': '866253ac-96ca-4456-a6c4-cb725b4599f4', 'time': 1796151692.030561, 'data': {'stage-x': 1.0, 'stage-y': 2.0}, 'timestamps': {'stage-x': 1796151691.803971, 'stage-y': 1796151691.8040366}, 'seq_num': 1, 'filled': {}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92', 'uid': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '912d61bd-8016-45e6-b2a4-20560ae1046f', 'uid': '912d61bd-8016-45e6-b2a4-20560ae1046f/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">|         2 | 19:01:33.7 |      1.000 |      3.000 |</span>
+<span class="go">event {'uid': 'ac9ae448-eddb-496c-9b18-d12fa41723b1', 'time': 1796151693.7362566, 'data': {'stage-x': 1.0, 'stage-y': 3.0}, 'timestamps': {'stage-x': 1796151691.803971, 'stage-y': 1796151693.532136}, 'seq_num': 2, 'filled': {}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92', 'uid': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92/2', 'seq_nums': {'start': 3, 'stop': 4}, 'indices': {'start': 2, 'stop': 3}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '912d61bd-8016-45e6-b2a4-20560ae1046f', 'uid': '912d61bd-8016-45e6-b2a4-20560ae1046f/2', 'seq_nums': {'start': 3, 'stop': 4}, 'indices': {'start': 2, 'stop': 3}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">|         3 | 19:01:35.4 |      2.000 |      2.000 |</span>
+<span class="go">event {'uid': '990b8a1e-1a19-4016-893c-aaad2e419c8d', 'time': 1796151695.442417, 'data': {'stage-x': 2.0, 'stage-y': 2.0}, 'timestamps': {'stage-x': 1796151695.2384338, 'stage-y': 1796151695.2385}, 'seq_num': 3, 'filled': {}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92', 'uid': '31b7e5ed-810f-44a8-ba3d-df4b10ea8c92/3', 'seq_nums': {'start': 4, 'stop': 5}, 'indices': {'start': 3, 'stop': 4}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">stream_datum {'stream_resource': '912d61bd-8016-45e6-b2a4-20560ae1046f', 'uid': '912d61bd-8016-45e6-b2a4-20560ae1046f/3', 'seq_nums': {'start': 4, 'stop': 5}, 'indices': {'start': 3, 'stop': 4}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">|         4 | 19:01:37.1 |      2.000 |      3.000 |</span>
+<span class="go">event {'uid': 'a1f3e8a5-c602-47b8-a6d2-d40cbd483693', 'time': 1796151697.1475384, 'data': {'stage-x': 2.0, 'stage-y': 3.0}, 'timestamps': {'stage-x': 1796151695.2384338, 'stage-y': 1796151696.9436877}, 'seq_num': 4, 'filled': {}, 'descriptor': '8a32a03d-7c29-4dfe-bfd8-2636f66b65a7'}</span>
+<span class="go">+-----------+------------+------------+------------+</span>
+<span class="go">generator grid_scan ['cd862091'] (scan num: 2)</span>
+
+
+
+<span class="go">stop {'uid': '09ca36f2-9ba5-4d02-b4d0-acb325e7b4ca', 'time': 1796151697.1479414, 'run_start': 'cd862091-6465-4a3b-8d98-49253f23c3af', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 4}}</span>
+<span class="gh">Out[2]: </span><span class="go">RunEngineResult(run_start_uids=('cd862091-6465-4a3b-8d98-49253f23c3af',), plan_result='cd862091-6465-4a3b-8d98-49253f23c3af', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+<p>This time we see some different documents:</p>
+<ul class="simple">
+<li><p>The same <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.RunStart" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.RunStart</span></code></a> document</p></li>
+<li><p>A similar <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.EventDescriptor" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.EventDescriptor</span></code></a> document, but with <code class="docutils literal notranslate"><span class="pre">'external':</span> <span class="pre">'STREAM:'</span></code> on the detector column headings.</p></li>
+<li><p>A couple of <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.StreamResource" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.StreamResource</span></code></a> documents for each of those detector column headings giving an HDF file name and dataset within it where data will be written.</p></li>
+<li><p>For each point in the scan:</p>
+<ul>
+<li><p>A couple of <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.StreamDatum" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.StreamDatum</span></code></a> documents with a range of indices that have been written to an HDF dataset referenced in the StreamResource document.</p></li>
+<li><p>An <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.Event" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.Event</span></code></a> document, containing the motor readbacks and timestamps. It is used to make each row of the table.</p></li>
+</ul>
+</li>
+<li><p>The same <a class="reference external" href="https://blueskyproject.io/event-model/main/_api/event_model.html#event_model.RunStop" title="event-model main"><code class="iref myst docutils literal notranslate"><span class="pre">event_model.RunStop</span></code></a> document</p></li>
+</ul>
+<p>And we can run the plan with both detectors to see a document stream that combines both the previous example:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [3]: </span><span class="n">RE</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">grid_scan</span><span class="p">([</span><span class="n">bdet</span><span class="p">,</span> <span class="n">pdet</span><span class="p">],</span> <span class="n">stage</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">stage</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 3     Time: 2026-12-01 19:01:37</span>
+<span class="go">Persistent Unique Scan ID: 'ae993e34-2582-49bf-a7fe-75767d6c621a'</span>
+<span class="go">start {'uid': 'ae993e34-2582-49bf-a7fe-75767d6c621a', 'time': 1796151697.3152425, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 3, 'plan_type': 'generator', 'plan_name': 'grid_scan', 'detectors': ['bdet', 'pdet'], 'motors': ('stage-x', 'stage-y'), 'num_points': 4, 'num_intervals': 3, 'plan_args': {'detectors': ['SimBlobDetector(name="bdet")', 'SimPointDetector(name="pdet")'], 'args': ['SimMotor(name="stage-x")', 1, 2, 2, 'SimMotor(name="stage-y")', 2, 3, 2, False], 'per_step': 'None'}, 'hints': {'gridding': 'rectilinear', 'dimensions': [(['stage-x'], 'primary'), (['stage-y'], 'primary')]}, 'shape': (2, 2), 'extents': ([1, 2], [2, 3]), 'snaking': (False, False), 'plan_pattern': 'outer_product', 'plan_pattern_args': {'args': ['SimMotor(name="stage-x")', 1, 2, 2, 'SimMotor(name="stage-y")', 2, 3, 2, False]}, 'plan_pattern_module': 'bluesky.plan_patterns'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+------------+------------+----------------------+----------------------+----------------------+</span>
+<span class="go">|   seq_num |       time |    stage-x |    stage-y | pdet-channel-1-value | pdet-channel-2-value | pdet-channel-3-value |</span>
+<span class="go">+-----------+------------+------------+------------+----------------------+----------------------+----------------------+</span>
+<span class="go">descriptor {'configuration': {'bdet': {'data': {}, 'timestamps': {}, 'data_keys': {}}, 'stage-x': {'data': {'stage-x-velocity': 1.0, 'stage-x-acceleration_time': 0.5}, 'timestamps': {'stage-x-velocity': 1796151680.5155873, 'stage-x-acceleration_time': 1796151680.5156028}, 'data_keys': {'stage-x-velocity': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x-velocity'}, 'stage-x-acceleration_time': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x-acceleration_time'}}}, 'stage-y': {'data': {'stage-y-velocity': 1.0, 'stage-y-acceleration_time': 0.5}, 'timestamps': {'stage-y-velocity': 1796151680.5157123, 'stage-y-acceleration_time': 1796151680.5157187}, 'data_keys': {'stage-y-velocity': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y-velocity'}, 'stage-y-acceleration_time': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y-acceleration_time'}}}, 'pdet': {'data': {'pdet-channel-1-mode': &lt;EnergyMode.LOW: 'Low Energy'&gt;, 'pdet-channel-2-mode': &lt;EnergyMode.LOW: 'Low Energy'&gt;, 'pdet-channel-3-mode': &lt;EnergyMode.LOW: 'Low Energy'&gt;}, 'timestamps': {'pdet-channel-1-mode': 1796151680.5161452, 'pdet-channel-2-mode': 1796151680.5161846, 'pdet-channel-3-mode': 1796151680.5162144}, 'data_keys': {'pdet-channel-1-mode': {'dtype': 'string', 'shape': [], 'dtype_numpy': '|S40', 'source': 'soft://pdet-channel-1-mode', 'choices': ['Low Energy', 'High Energy']}, 'pdet-channel-2-mode': {'dtype': 'string', 'shape': [], 'dtype_numpy': '|S40', 'source': 'soft://pdet-channel-2-mode', 'choices': ['Low Energy', 'High Energy']}, 'pdet-channel-3-mode': {'dtype': 'string', 'shape': [], 'dtype_numpy': '|S40', 'source': 'soft://pdet-channel-3-mode', 'choices': ['Low Energy', 'High Energy']}}}}, 'data_keys': {'bdet': {'source': 'file://localhost/tmp/tmp9f6jkoj9/a740bc6f-dbe3-4d9b-a40c-fc0ee855a337.h5', 'shape': [1, 240, 320], 'dtype': 'array', 'dtype_numpy': '|u1', 'external': 'STREAM:', 'object_name': 'bdet'}, 'bdet-sum': {'source': 'file://localhost/tmp/tmp9f6jkoj9/a740bc6f-dbe3-4d9b-a40c-fc0ee855a337.h5', 'shape': [1], 'dtype': 'number', 'dtype_numpy': '&lt;i8', 'external': 'STREAM:', 'object_name': 'bdet'}, 'stage-x': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-x', 'units': 'mm', 'object_name': 'stage-x'}, 'stage-y': {'dtype': 'number', 'shape': [], 'dtype_numpy': '&lt;f8', 'source': 'soft://stage-y', 'units': 'mm', 'object_name': 'stage-y'}, 'pdet-channel-1-value': {'dtype': 'integer', 'shape': [], 'dtype_numpy': '&lt;i8', 'source': 'soft://pdet-channel-1-value', 'object_name': 'pdet'}, 'pdet-channel-2-value': {'dtype': 'integer', 'shape': [], 'dtype_numpy': '&lt;i8', 'source': 'soft://pdet-channel-2-value', 'object_name': 'pdet'}, 'pdet-channel-3-value': {'dtype': 'integer', 'shape': [], 'dtype_numpy': '&lt;i8', 'source': 'soft://pdet-channel-3-value', 'object_name': 'pdet'}}, 'name': 'primary', 'object_keys': {'bdet': ['bdet', 'bdet-sum'], 'stage-x': ['stage-x'], 'stage-y': ['stage-y'], 'pdet': ['pdet-channel-1-value', 'pdet-channel-2-value', 'pdet-channel-3-value']}, 'run_start': 'ae993e34-2582-49bf-a7fe-75767d6c621a', 'time': 1796151699.0256271, 'uid': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8', 'object_classes': {'bdet': 'ophyd_async.sim._blob_detector.SimBlobDetector', 'stage-x': 'ophyd_async.sim._motor.SimMotor', 'stage-y': 'ophyd_async.sim._motor.SimMotor', 'pdet': 'ophyd_async.sim._point_detector.SimPointDetector'}, 'hints': {'bdet': {'fields': ['bdet']}, 'stage-x': {'fields': ['stage-x']}, 'stage-y': {'fields': ['stage-y']}, 'pdet': {'fields': ['pdet-channel-1-value', 'pdet-channel-2-value', 'pdet-channel-3-value']}}}</span>
+<span class="go">stream_resource {'uid': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f', 'data_key': 'bdet', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/a740bc6f-dbe3-4d9b-a40c-fc0ee855a337.h5', 'parameters': {'chunk_shape': (1, 240, 320), 'dataset': '/entry/data/data'}, 'run_start': 'ae993e34-2582-49bf-a7fe-75767d6c621a'}</span>
+<span class="go">stream_resource {'uid': '981fae9b-8e90-4665-bdcd-312b12f5b622', 'data_key': 'bdet-sum', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/a740bc6f-dbe3-4d9b-a40c-fc0ee855a337.h5', 'parameters': {'chunk_shape': (1024,), 'dataset': '/entry/sum'}, 'run_start': 'ae993e34-2582-49bf-a7fe-75767d6c621a'}</span>
+<span class="go">stream_datum {'stream_resource': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f', 'uid': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '981fae9b-8e90-4665-bdcd-312b12f5b622', 'uid': '981fae9b-8e90-4665-bdcd-312b12f5b622/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">|         1 | 19:01:39.0 |      1.000 |      2.000 |                  921 |                  887 |                  859 |</span>
+<span class="go">event {'uid': '5f5a039b-d545-4cd9-96d8-90bb0c10874b', 'time': 1796151699.0870662, 'data': {'stage-x': 1.0, 'stage-y': 2.0, 'pdet-channel-1-value': 921, 'pdet-channel-2-value': 887, 'pdet-channel-3-value': 859}, 'timestamps': {'stage-x': 1796151698.8175526, 'stage-y': 1796151698.8176327, 'pdet-channel-1-value': 1796151698.9219568, 'pdet-channel-2-value': 1796151698.9219928, 'pdet-channel-3-value': 1796151698.9220037}, 'seq_num': 1, 'filled': {}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f', 'uid': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '981fae9b-8e90-4665-bdcd-312b12f5b622', 'uid': '981fae9b-8e90-4665-bdcd-312b12f5b622/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">|         2 | 19:01:41.5 |      1.000 |      3.000 |                  937 |                  903 |                  875 |</span>
+<span class="go">event {'uid': 'd5897088-1d81-4e3b-a0cb-f61a8f2dc1bb', 'time': 1796151701.5575016, 'data': {'pdet-channel-1-value': 937, 'pdet-channel-2-value': 903, 'pdet-channel-3-value': 875, 'stage-x': 1.0, 'stage-y': 3.0}, 'timestamps': {'pdet-channel-1-value': 1796151701.4542584, 'pdet-channel-2-value': 1796151701.4543009, 'pdet-channel-3-value': 1796151701.454312, 'stage-x': 1796151698.8175526, 'stage-y': 1796151701.3523064}, 'seq_num': 2, 'filled': {}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f', 'uid': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f/2', 'seq_nums': {'start': 3, 'stop': 4}, 'indices': {'start': 2, 'stop': 3}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '981fae9b-8e90-4665-bdcd-312b12f5b622', 'uid': '981fae9b-8e90-4665-bdcd-312b12f5b622/2', 'seq_nums': {'start': 3, 'stop': 4}, 'indices': {'start': 2, 'stop': 3}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">|         3 | 19:01:43.9 |      2.000 |      2.000 |                  761 |                  740 |                  722 |</span>
+<span class="go">event {'uid': '23e912f8-6ba4-4884-a322-95f6336243ff', 'time': 1796151703.9643395, 'data': {'pdet-channel-1-value': 761, 'pdet-channel-2-value': 740, 'pdet-channel-3-value': 722, 'stage-x': 2.0, 'stage-y': 2.0}, 'timestamps': {'pdet-channel-1-value': 1796151703.8611193, 'pdet-channel-2-value': 1796151703.8611538, 'pdet-channel-3-value': 1796151703.8611636, 'stage-x': 1796151703.7591832, 'stage-y': 1796151703.7592463}, 'seq_num': 3, 'filled': {}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f', 'uid': '37154abf-ee1f-4577-b6b5-82b0c69ccc3f/3', 'seq_nums': {'start': 4, 'stop': 5}, 'indices': {'start': 3, 'stop': 4}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">stream_datum {'stream_resource': '981fae9b-8e90-4665-bdcd-312b12f5b622', 'uid': '981fae9b-8e90-4665-bdcd-312b12f5b622/3', 'seq_nums': {'start': 4, 'stop': 5}, 'indices': {'start': 3, 'stop': 4}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">|         4 | 19:01:46.3 |      2.000 |      3.000 |                  487 |                  467 |                  448 |</span>
+<span class="go">event {'uid': 'ef6f3abb-5cd4-48ac-8748-0b3f0dda65aa', 'time': 1796151706.3703918, 'data': {'pdet-channel-1-value': 487, 'pdet-channel-2-value': 467, 'pdet-channel-3-value': 448, 'stage-x': 2.0, 'stage-y': 3.0}, 'timestamps': {'pdet-channel-1-value': 1796151706.2674122, 'pdet-channel-2-value': 1796151706.2674503, 'pdet-channel-3-value': 1796151706.267461, 'stage-x': 1796151703.7591832, 'stage-y': 1796151706.165515}, 'seq_num': 4, 'filled': {}, 'descriptor': '75ec8d35-3731-4d25-ab5f-94e0ebd818e8'}</span>
+<span class="go">+-----------+------------+------------+------------+----------------------+----------------------+----------------------+</span>
+<span class="go">generator grid_scan ['ae993e34'] (scan num: 3)</span>
+
+
+
+<span class="go">stop {'uid': '67dcc509-52b4-4829-8529-416f7d1d94d5', 'time': 1796151707.1004806, 'run_start': 'ae993e34-2582-49bf-a7fe-75767d6c621a', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 4}}</span>
+<span class="gh">Out[3]: </span><span class="go">RunEngineResult(run_start_uids=('ae993e34-2582-49bf-a7fe-75767d6c621a',), plan_result='ae993e34-2582-49bf-a7fe-75767d6c621a', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+</section>
+<section id="simplify-the-plan-to-just-use-the-detector">
+<h2>Simplify the plan to just use the detector<a class="headerlink" href="#simplify-the-plan-to-just-use-the-detector" title="Link to this heading">#</a></h2>
+<p>The above examples show what happens if you <code class="docutils literal notranslate"><span class="pre">trigger()</span></code> a detector at each point of a scan, in this case taking a single frame each time. Let’s write our own simple plan that only triggers and reads from the detector, using the utility <a class="reference external" href="https://blueskyproject.io/bluesky/main/plans.html#stub-plans" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="docutils literal notranslate"><span class="pre">bps</span></code> (<code class="docutils literal notranslate"><span class="pre">bluesky.plan_stubs</span></code>)</a> and <a class="reference external" href="https://blueskyproject.io/bluesky/main/plans.html#preprocessors" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="docutils literal notranslate"><span class="pre">bpp</span></code> (<code class="docutils literal notranslate"><span class="pre">bluesky.preprocessors</span></code>)</a>:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [4]: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">stage_decorator</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ...: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">run_decorator</span><span class="p">()</span>
+<span class="gp">   ...: </span><span class="k">def</span><span class="w"> </span><span class="nf">my_count_plan</span><span class="p">():</span>
+<span class="gp">   ...: </span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+<span class="gp">   ...: </span>        <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">trigger_and_read</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ...: </span>
+</pre></div>
+</div>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [5]: </span><span class="n">RE</span><span class="p">(</span><span class="n">my_count_plan</span><span class="p">(),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 4     Time: 2026-12-01 19:01:47</span>
+<span class="go">Persistent Unique Scan ID: '69c05d39-75e3-453b-baf9-33244cd726c0'</span>
+<span class="go">start {'uid': '69c05d39-75e3-453b-baf9-33244cd726c0', 'time': 1796151707.2143393, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 4, 'plan_type': 'generator', 'plan_name': 'my_count_plan'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">|   seq_num |       time |</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">descriptor {'configuration': {'bdet': {'data': {}, 'timestamps': {}, 'data_keys': {}}}, 'data_keys': {'bdet': {'source': 'file://localhost/tmp/tmp9f6jkoj9/29a185d1-41ef-4852-bb56-89c32fca6a03.h5', 'shape': [1, 240, 320], 'dtype': 'array', 'dtype_numpy': '|u1', 'external': 'STREAM:', 'object_name': 'bdet'}, 'bdet-sum': {'source': 'file://localhost/tmp/tmp9f6jkoj9/29a185d1-41ef-4852-bb56-89c32fca6a03.h5', 'shape': [1], 'dtype': 'number', 'dtype_numpy': '&lt;i8', 'external': 'STREAM:', 'object_name': 'bdet'}}, 'name': 'primary', 'object_keys': {'bdet': ['bdet', 'bdet-sum']}, 'run_start': '69c05d39-75e3-453b-baf9-33244cd726c0', 'time': 1796151707.420015, 'uid': '99ad289f-f649-41b0-a83d-2143406779d7', 'object_classes': {'bdet': 'ophyd_async.sim._blob_detector.SimBlobDetector'}, 'hints': {'bdet': {'fields': ['bdet']}}}</span>
+<span class="go">stream_resource {'uid': '003596d7-1930-4f4d-9dbb-e52bca288a2f', 'data_key': 'bdet', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/29a185d1-41ef-4852-bb56-89c32fca6a03.h5', 'parameters': {'chunk_shape': (1, 240, 320), 'dataset': '/entry/data/data'}, 'run_start': '69c05d39-75e3-453b-baf9-33244cd726c0'}</span>
+<span class="go">stream_resource {'uid': '78dffe4a-6fcc-4009-8e22-57c1acea92f1', 'data_key': 'bdet-sum', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/29a185d1-41ef-4852-bb56-89c32fca6a03.h5', 'parameters': {'chunk_shape': (1024,), 'dataset': '/entry/sum'}, 'run_start': '69c05d39-75e3-453b-baf9-33244cd726c0'}</span>
+<span class="go">stream_datum {'stream_resource': '003596d7-1930-4f4d-9dbb-e52bca288a2f', 'uid': '003596d7-1930-4f4d-9dbb-e52bca288a2f/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '99ad289f-f649-41b0-a83d-2143406779d7'}</span>
+<span class="go">stream_datum {'stream_resource': '78dffe4a-6fcc-4009-8e22-57c1acea92f1', 'uid': '78dffe4a-6fcc-4009-8e22-57c1acea92f1/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '99ad289f-f649-41b0-a83d-2143406779d7'}</span>
+<span class="go">|         1 | 19:01:47.4 |</span>
+<span class="go">event {'uid': '87b846e4-17fe-4770-805f-8337413b095a', 'time': 1796151707.425083, 'data': {}, 'timestamps': {}, 'seq_num': 1, 'filled': {}, 'descriptor': '99ad289f-f649-41b0-a83d-2143406779d7'}</span>
+<span class="go">stream_datum {'stream_resource': '003596d7-1930-4f4d-9dbb-e52bca288a2f', 'uid': '003596d7-1930-4f4d-9dbb-e52bca288a2f/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '99ad289f-f649-41b0-a83d-2143406779d7'}</span>
+<span class="go">stream_datum {'stream_resource': '78dffe4a-6fcc-4009-8e22-57c1acea92f1', 'uid': '78dffe4a-6fcc-4009-8e22-57c1acea92f1/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '99ad289f-f649-41b0-a83d-2143406779d7'}</span>
+<span class="go">|         2 | 19:01:47.6 |</span>
+<span class="go">event {'uid': 'b3d99431-3f36-44d0-a9d9-cc8b0a1b13ca', 'time': 1796151707.6284108, 'data': {}, 'timestamps': {}, 'seq_num': 2, 'filled': {}, 'descriptor': '99ad289f-f649-41b0-a83d-2143406779d7'}</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">generator my_count_plan ['69c05d39'] (scan num: 4)</span>
+
+
+
+<span class="go">stop {'uid': '02b2c5df-e36f-4acb-8b11-32e547d86237', 'time': 1796151707.6287744, 'run_start': '69c05d39-75e3-453b-baf9-33244cd726c0', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 2}}</span>
+<span class="gh">Out[5]: </span><span class="go">RunEngineResult(run_start_uids=('69c05d39-75e3-453b-baf9-33244cd726c0',), plan_result='69c05d39-75e3-453b-baf9-33244cd726c0', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+<p>Here we see the same sort of documents as above, but with only detector information in it.</p>
+<p>Note that on each trigger, only a single image is taken, at the default exposure of <code class="docutils literal notranslate"><span class="pre">0.1s</span></code>. If we would like a different exposure time, we can specify with a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.TriggerInfo" title="ophyd_async.core.TriggerInfo"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">TriggerInfo</span></code></a>:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [6]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">TriggerInfo</span>
+
+<span class="gp">In [7]: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">stage_decorator</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ...: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">run_decorator</span><span class="p">()</span>
+<span class="gp">   ...: </span><span class="k">def</span><span class="w"> </span><span class="nf">my_count_plan_with_prepare</span><span class="p">():</span>
+<span class="gp">   ...: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">bdet</span><span class="p">,</span> <span class="n">TriggerInfo</span><span class="p">(</span><span class="n">livetime</span><span class="o">=</span><span class="mf">0.001</span><span class="p">),</span> <span class="n">wait</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">   ...: </span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+<span class="gp">   ...: </span>        <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">trigger_and_read</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ...: </span>
+</pre></div>
+</div>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [8]: </span><span class="n">RE</span><span class="p">(</span><span class="n">my_count_plan_with_prepare</span><span class="p">(),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 5     Time: 2026-12-01 19:01:47</span>
+<span class="go">Persistent Unique Scan ID: '094baaab-9f1a-48a8-977d-82207ee10140'</span>
+<span class="go">start {'uid': '094baaab-9f1a-48a8-977d-82207ee10140', 'time': 1796151707.740482, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 5, 'plan_type': 'generator', 'plan_name': 'my_count_plan_with_prepare'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">|   seq_num |       time |</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">descriptor {'configuration': {'bdet': {'data': {}, 'timestamps': {}, 'data_keys': {}}}, 'data_keys': {'bdet': {'source': 'file://localhost/tmp/tmp9f6jkoj9/69fa4a02-1c1a-443b-8d27-2003cdd3752b.h5', 'shape': [1, 240, 320], 'dtype': 'array', 'dtype_numpy': '|u1', 'external': 'STREAM:', 'object_name': 'bdet'}, 'bdet-sum': {'source': 'file://localhost/tmp/tmp9f6jkoj9/69fa4a02-1c1a-443b-8d27-2003cdd3752b.h5', 'shape': [1], 'dtype': 'number', 'dtype_numpy': '&lt;i8', 'external': 'STREAM:', 'object_name': 'bdet'}}, 'name': 'primary', 'object_keys': {'bdet': ['bdet', 'bdet-sum']}, 'run_start': '094baaab-9f1a-48a8-977d-82207ee10140', 'time': 1796151707.7468383, 'uid': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13', 'object_classes': {'bdet': 'ophyd_async.sim._blob_detector.SimBlobDetector'}, 'hints': {'bdet': {'fields': ['bdet']}}}</span>
+<span class="go">stream_resource {'uid': '2b13a278-ac9c-4cbc-a693-b15e3e259996', 'data_key': 'bdet', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/69fa4a02-1c1a-443b-8d27-2003cdd3752b.h5', 'parameters': {'chunk_shape': (1, 240, 320), 'dataset': '/entry/data/data'}, 'run_start': '094baaab-9f1a-48a8-977d-82207ee10140'}</span>
+<span class="go">stream_resource {'uid': 'f5fab0ab-d9e5-4260-97a0-337e836494d9', 'data_key': 'bdet-sum', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/69fa4a02-1c1a-443b-8d27-2003cdd3752b.h5', 'parameters': {'chunk_shape': (1024,), 'dataset': '/entry/sum'}, 'run_start': '094baaab-9f1a-48a8-977d-82207ee10140'}</span>
+<span class="go">stream_datum {'stream_resource': '2b13a278-ac9c-4cbc-a693-b15e3e259996', 'uid': '2b13a278-ac9c-4cbc-a693-b15e3e259996/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13'}</span>
+<span class="go">stream_datum {'stream_resource': 'f5fab0ab-d9e5-4260-97a0-337e836494d9', 'uid': 'f5fab0ab-d9e5-4260-97a0-337e836494d9/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13'}</span>
+<span class="go">|         1 | 19:01:47.7 |</span>
+<span class="go">event {'uid': 'e1369915-c7ee-4af9-a315-76cd8f9ee369', 'time': 1796151707.7478104, 'data': {}, 'timestamps': {}, 'seq_num': 1, 'filled': {}, 'descriptor': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13'}</span>
+<span class="go">stream_datum {'stream_resource': '2b13a278-ac9c-4cbc-a693-b15e3e259996', 'uid': '2b13a278-ac9c-4cbc-a693-b15e3e259996/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13'}</span>
+<span class="go">stream_datum {'stream_resource': 'f5fab0ab-d9e5-4260-97a0-337e836494d9', 'uid': 'f5fab0ab-d9e5-4260-97a0-337e836494d9/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13'}</span>
+<span class="go">|         2 | 19:01:47.7 |</span>
+<span class="go">event {'uid': 'f6077977-eef2-4bc7-96e5-9e5bed0b157c', 'time': 1796151707.7509742, 'data': {}, 'timestamps': {}, 'seq_num': 2, 'filled': {}, 'descriptor': 'd065c55c-8cfe-41b9-be21-e9cb78c12c13'}</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">generator my_count_plan_with_prepare ['094baaab'] (scan num: 5)</span>
+
+
+
+<span class="go">stop {'uid': 'e1e8e06c-a37f-489f-87d0-6b15d5ee762a', 'time': 1796151707.7512808, 'run_start': '094baaab-9f1a-48a8-977d-82207ee10140', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 2}}</span>
+<span class="gh">Out[8]: </span><span class="go">RunEngineResult(run_start_uids=('094baaab-9f1a-48a8-977d-82207ee10140',), plan_result='094baaab-9f1a-48a8-977d-82207ee10140', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+<p>The <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.TriggerInfo" title="ophyd_async.core.TriggerInfo"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">TriggerInfo</span></code></a> contains all the parameters needed to set up the detector:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">trigger</span></code> - The trigger type: <code class="docutils literal notranslate"><span class="pre">INTERNAL</span></code> (detector generates its own triggers), <code class="docutils literal notranslate"><span class="pre">EXTERNAL_EDGE</span></code> (rising edge starts an internally-timed exposure), or <code class="docutils literal notranslate"><span class="pre">EXTERNAL_LEVEL</span></code> (high level duration determines exposure time)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">livetime</span></code> - The exposure time per frame</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deadtime</span></code> - The minimum time between exposures (for internal triggering)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exposures_per_collection</span></code> - Number of exposures averaged into a single collection that is passed to the data writer (default 1)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">collections_per_event</span></code> - Number of collections per bluesky event (default 1)</p></li>
+</ul>
+<p>And if being used for flyscanning (kickoff/complete) then specify:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">number_of_events</span></code> - Number of bluesky events to emit (default 1)</p></li>
+</ul>
+<p>This also moves the work of setting up the detector from the first call of <code class="docutils literal notranslate"><span class="pre">trigger()</span></code> to the <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> call. We can also move the creation of the descriptor earlier, so there is no extra work to do on the first call to <code class="docutils literal notranslate"><span class="pre">trigger()</span></code>:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [9]: </span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">TriggerInfo</span>
+
+<span class="gp">In [10]: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">stage_decorator</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ....: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">run_decorator</span><span class="p">()</span>
+<span class="gp">   ....: </span><span class="k">def</span><span class="w"> </span><span class="nf">my_count_plan_with_prepare</span><span class="p">():</span>
+<span class="gp">   ....: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">bdet</span><span class="p">,</span> <span class="n">TriggerInfo</span><span class="p">(),</span> <span class="n">wait</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">declare_stream</span><span class="p">(</span><span class="n">bdet</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"primary"</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+<span class="gp">   ....: </span>        <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">trigger_and_read</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ....: </span>
+</pre></div>
+</div>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [11]: </span><span class="n">RE</span><span class="p">(</span><span class="n">my_count_plan_with_prepare</span><span class="p">(),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 6     Time: 2026-12-01 19:01:47</span>
+<span class="go">Persistent Unique Scan ID: '225ec07b-5af9-45c6-ba1b-4a8af8495d9b'</span>
+<span class="go">start {'uid': '225ec07b-5af9-45c6-ba1b-4a8af8495d9b', 'time': 1796151707.8627, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 6, 'plan_type': 'generator', 'plan_name': 'my_count_plan_with_prepare'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">|   seq_num |       time |</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">descriptor {'configuration': {'bdet': {'data': {}, 'timestamps': {}, 'data_keys': {}}}, 'data_keys': {'bdet': {'source': 'file://localhost/tmp/tmp9f6jkoj9/6f921c2c-cacb-47e9-ad3b-9bfbbd627e73.h5', 'shape': [1, 240, 320], 'dtype': 'array', 'dtype_numpy': '|u1', 'external': 'STREAM:', 'object_name': 'bdet'}, 'bdet-sum': {'source': 'file://localhost/tmp/tmp9f6jkoj9/6f921c2c-cacb-47e9-ad3b-9bfbbd627e73.h5', 'shape': [1], 'dtype': 'number', 'dtype_numpy': '&lt;i8', 'external': 'STREAM:', 'object_name': 'bdet'}}, 'name': 'primary', 'object_keys': {'bdet': ['bdet', 'bdet-sum']}, 'run_start': '225ec07b-5af9-45c6-ba1b-4a8af8495d9b', 'time': 1796151707.8655899, 'uid': '012d0873-60c8-4a5e-889f-3daa4a54d66e', 'object_classes': {'bdet': 'ophyd_async.sim._blob_detector.SimBlobDetector'}, 'hints': {'bdet': {'fields': ['bdet']}}}</span>
+<span class="go">stream_resource {'uid': '79d68e05-2771-442f-a6b3-4c1c64b3b0d9', 'data_key': 'bdet', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/6f921c2c-cacb-47e9-ad3b-9bfbbd627e73.h5', 'parameters': {'chunk_shape': (1, 240, 320), 'dataset': '/entry/data/data'}, 'run_start': '225ec07b-5af9-45c6-ba1b-4a8af8495d9b'}</span>
+<span class="go">stream_resource {'uid': 'fdc33291-468d-4573-b44e-3d5a2ec2906b', 'data_key': 'bdet-sum', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/6f921c2c-cacb-47e9-ad3b-9bfbbd627e73.h5', 'parameters': {'chunk_shape': (1024,), 'dataset': '/entry/sum'}, 'run_start': '225ec07b-5af9-45c6-ba1b-4a8af8495d9b'}</span>
+<span class="go">stream_datum {'stream_resource': '79d68e05-2771-442f-a6b3-4c1c64b3b0d9', 'uid': '79d68e05-2771-442f-a6b3-4c1c64b3b0d9/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '012d0873-60c8-4a5e-889f-3daa4a54d66e'}</span>
+<span class="go">stream_datum {'stream_resource': 'fdc33291-468d-4573-b44e-3d5a2ec2906b', 'uid': 'fdc33291-468d-4573-b44e-3d5a2ec2906b/0', 'seq_nums': {'start': 1, 'stop': 2}, 'indices': {'start': 0, 'stop': 1}, 'descriptor': '012d0873-60c8-4a5e-889f-3daa4a54d66e'}</span>
+<span class="go">|         1 | 19:01:47.8 |</span>
+<span class="go">event {'uid': '2be99744-efdc-4ce1-83b4-e7f483229361', 'time': 1796151707.8696773, 'data': {}, 'timestamps': {}, 'seq_num': 1, 'filled': {}, 'descriptor': '012d0873-60c8-4a5e-889f-3daa4a54d66e'}</span>
+<span class="go">stream_datum {'stream_resource': '79d68e05-2771-442f-a6b3-4c1c64b3b0d9', 'uid': '79d68e05-2771-442f-a6b3-4c1c64b3b0d9/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '012d0873-60c8-4a5e-889f-3daa4a54d66e'}</span>
+<span class="go">stream_datum {'stream_resource': 'fdc33291-468d-4573-b44e-3d5a2ec2906b', 'uid': 'fdc33291-468d-4573-b44e-3d5a2ec2906b/1', 'seq_nums': {'start': 2, 'stop': 3}, 'indices': {'start': 1, 'stop': 2}, 'descriptor': '012d0873-60c8-4a5e-889f-3daa4a54d66e'}</span>
+<span class="go">|         2 | 19:01:47.8 |</span>
+<span class="go">event {'uid': '1bba3036-79dc-46ef-9bc7-c124aa357d9c', 'time': 1796151707.8726988, 'data': {}, 'timestamps': {}, 'seq_num': 2, 'filled': {}, 'descriptor': '012d0873-60c8-4a5e-889f-3daa4a54d66e'}</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">generator my_count_plan_with_prepare ['225ec07b'] (scan num: 6)</span>
+
+
+
+<span class="go">stop {'uid': '921c73aa-8a56-4c2c-ad7a-54cce8a15268', 'time': 1796151707.8729827, 'run_start': '225ec07b-5af9-45c6-ba1b-4a8af8495d9b', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 2}}</span>
+<span class="gh">Out[11]: </span><span class="go">RunEngineResult(run_start_uids=('225ec07b-5af9-45c6-ba1b-4a8af8495d9b',), plan_result='225ec07b-5af9-45c6-ba1b-4a8af8495d9b', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+</section>
+<section id="run-a-fly-scan-and-investigate-the-documents">
+<h2>Run a fly scan and investigate the documents<a class="headerlink" href="#run-a-fly-scan-and-investigate-the-documents" title="Link to this heading">#</a></h2>
+<p>The above demonstrates the detector portion of a step scan, letting the things you want to scan settle before taking data from the detector, and doing this at every point of the scan. Our filewriting detector also supports the ability to fly scan it, taking data while you are scanning other things. To do this, it implements the <a class="reference external" href="https://blueskyproject.io/bluesky/main/hardware.html#bluesky.protocols.Flyable" title="bluesky 1.16.1.dev17+gb24e0537a"><code class="iref myst docutils literal notranslate"><span class="pre">bluesky.protocols.Flyable</span></code></a> protocol, which allows us to <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> a series of images, then wait until it is <code class="docutils literal notranslate"><span class="pre">complete()</span></code>:</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [12]: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">stage_decorator</span><span class="p">([</span><span class="n">bdet</span><span class="p">])</span>
+<span class="gp">   ....: </span><span class="nd">@bpp</span><span class="o">.</span><span class="n">run_decorator</span><span class="p">()</span>
+<span class="gp">   ....: </span><span class="k">def</span><span class="w"> </span><span class="nf">fly_plan</span><span class="p">():</span>
+<span class="gp">   ....: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">bdet</span><span class="p">,</span> <span class="n">TriggerInfo</span><span class="p">(</span><span class="n">number_of_events</span><span class="o">=</span><span class="mi">7</span><span class="p">),</span> <span class="n">wait</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">declare_stream</span><span class="p">(</span><span class="n">bdet</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"primary"</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">kickoff</span><span class="p">(</span><span class="n">bdet</span><span class="p">,</span> <span class="n">wait</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">   ....: </span>    <span class="k">yield from</span> <span class="n">bps</span><span class="o">.</span><span class="n">collect_while_completing</span><span class="p">(</span><span class="n">flyers</span><span class="o">=</span><span class="p">[</span><span class="n">bdet</span><span class="p">],</span> <span class="n">dets</span><span class="o">=</span><span class="p">[</span><span class="n">bdet</span><span class="p">],</span> <span class="n">flush_period</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">   ....: </span>
+</pre></div>
+</div>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><span class="gp">In [13]: </span><span class="n">RE</span><span class="p">(</span><span class="n">fly_plan</span><span class="p">(),</span> <span class="nb">print</span><span class="p">)</span>
+
+
+<span class="go">Transient Scan ID: 7     Time: 2026-12-01 19:01:47</span>
+<span class="go">Persistent Unique Scan ID: '96d52533-3aea-41bf-8d0e-a30b92984dda'</span>
+<span class="go">start {'uid': '96d52533-3aea-41bf-8d0e-a30b92984dda', 'time': 1796151707.9853528, 'versions': {'ophyd': '1.11.2', 'ophyd_async': '0.22.0', 'bluesky': '1.16.0', 'event_model': '1.24.0'}, 'scan_id': 7, 'plan_type': 'generator', 'plan_name': 'fly_plan'}</span>
+<span class="go">New stream: 'primary'</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">|   seq_num |       time |</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">descriptor {'configuration': {'bdet': {'data': {}, 'timestamps': {}, 'data_keys': {}}}, 'data_keys': {'bdet': {'source': 'file://localhost/tmp/tmp9f6jkoj9/9d767825-337f-414b-8e13-11a02d03e046.h5', 'shape': [1, 240, 320], 'dtype': 'array', 'dtype_numpy': '|u1', 'external': 'STREAM:', 'object_name': 'bdet'}, 'bdet-sum': {'source': 'file://localhost/tmp/tmp9f6jkoj9/9d767825-337f-414b-8e13-11a02d03e046.h5', 'shape': [1], 'dtype': 'number', 'dtype_numpy': '&lt;i8', 'external': 'STREAM:', 'object_name': 'bdet'}}, 'name': 'primary', 'object_keys': {'bdet': ['bdet', 'bdet-sum']}, 'run_start': '96d52533-3aea-41bf-8d0e-a30b92984dda', 'time': 1796151707.9882429, 'uid': '3fefdf14-f545-4716-8626-55ab4ebf2f4a', 'object_classes': {'bdet': 'ophyd_async.sim._blob_detector.SimBlobDetector'}, 'hints': {'bdet': {'fields': ['bdet']}}}</span>
+<span class="go">stream_resource {'uid': '5486cc27-bb19-46fb-a14c-3d151f44f931', 'data_key': 'bdet', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/9d767825-337f-414b-8e13-11a02d03e046.h5', 'parameters': {'chunk_shape': (1, 240, 320), 'dataset': '/entry/data/data'}, 'run_start': '96d52533-3aea-41bf-8d0e-a30b92984dda'}</span>
+<span class="go">stream_resource {'uid': '0b639877-3202-4b40-bf50-2ed92ee45ed9', 'data_key': 'bdet-sum', 'mimetype': 'application/x-hdf5', 'uri': 'file://localhost/tmp/tmp9f6jkoj9/9d767825-337f-414b-8e13-11a02d03e046.h5', 'parameters': {'chunk_shape': (1024,), 'dataset': '/entry/sum'}, 'run_start': '96d52533-3aea-41bf-8d0e-a30b92984dda'}</span>
+<span class="go">stream_datum {'stream_resource': '5486cc27-bb19-46fb-a14c-3d151f44f931', 'uid': '5486cc27-bb19-46fb-a14c-3d151f44f931/0', 'seq_nums': {'start': 1, 'stop': 8}, 'indices': {'start': 0, 'stop': 7}, 'descriptor': '3fefdf14-f545-4716-8626-55ab4ebf2f4a'}</span>
+<span class="go">stream_datum {'stream_resource': '0b639877-3202-4b40-bf50-2ed92ee45ed9', 'uid': '0b639877-3202-4b40-bf50-2ed92ee45ed9/0', 'seq_nums': {'start': 1, 'stop': 8}, 'indices': {'start': 0, 'stop': 7}, 'descriptor': '3fefdf14-f545-4716-8626-55ab4ebf2f4a'}</span>
+<span class="go">+-----------+------------+</span>
+<span class="go">generator fly_plan ['96d52533'] (scan num: 7)</span>
+
+
+
+<span class="go">stop {'uid': '468f4c2e-38aa-41e8-81ef-88e4fb2848d4', 'time': 1796151707.9980538, 'run_start': '96d52533-3aea-41bf-8d0e-a30b92984dda', 'exit_status': 'success', 'reason': '', 'num_events': {'primary': 7}}</span>
+<span class="gh">Out[13]: </span><span class="go">RunEngineResult(run_start_uids=('96d52533-3aea-41bf-8d0e-a30b92984dda',), plan_result='96d52533-3aea-41bf-8d0e-a30b92984dda', exit_status='success', interrupted=False, reason='', exception=None)</span>
+</pre></div>
+</div>
+<p>As before, we see the start, descriptor, and pair of stream resources, but this time we don’t see any event documents. Also, even though we asked for 7 frames from each of the 2 streams, we only got 2 stream datums for each stream.</p>
+<p>What is happening is that instead of triggering, waiting, and publishing a single frame, we are setting up the detector to take 7 frames without stopping, then at the <code class="docutils literal notranslate"><span class="pre">flush_period</span></code> of 0.5s emitting a stream datum with the frames that have been captured. If we inspect the stream datum documents for each stream we see that:</p>
+<ul class="simple">
+<li><p>The first has <code class="docutils literal notranslate"><span class="pre">'indices':</span> <span class="pre">{'start':</span> <span class="pre">0,</span> <span class="pre">'stop':</span> <span class="pre">4}</span></code></p></li>
+<li><p>The second has <code class="docutils literal notranslate"><span class="pre">'indices':</span> <span class="pre">{'start':</span> <span class="pre">4,</span> <span class="pre">'stop':</span> <span class="pre">7}</span></code></p></li>
+</ul>
+<p>This behavior allows us to scale up the framerate of the detector without scaling up the number of documents emitted: whether the detector goes at 10Hz or 10MHz it still only emits one stream datum per stream per flush period, just with different numbers in the <code class="docutils literal notranslate"><span class="pre">indices</span></code> field.</p>
+</section>
+<section id="look-at-the-device-implementations">
+<h2>Look at the Device implementations<a class="headerlink" href="#look-at-the-device-implementations" title="Link to this heading">#</a></h2>
+<p>Now we’ll have a look at the code to see how we implement one of these detectors:</p>
+<section id="simblobdetector">
+<h3><code class="docutils literal notranslate"><span class="pre">SimBlobDetector</span></code><a class="headerlink" href="#simblobdetector" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathProvider</span><span class="p">,</span> <span class="n">SignalR</span><span class="p">,</span> <span class="n">StandardDetector</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._blob_acquire_logic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlobAcquireLogic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._blob_data_logic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlobDataLogic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._blob_trigger_logic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlobTriggerLogic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._pattern_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternGenerator</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SimBlobDetector</span><span class="p">(</span><span class="n">StandardDetector</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Simulates a detector and writes Blobs to file."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">path_provider</span><span class="p">:</span> <span class="n">PathProvider</span><span class="p">,</span>
+        <span class="n">pattern_generator</span><span class="p">:</span> <span class="n">PatternGenerator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">config_sigs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span> <span class="o">=</span> <span class="n">pattern_generator</span> <span class="ow">or</span> <span class="n">PatternGenerator</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_detector_logics</span><span class="p">(</span>
+            <span class="n">BlobTriggerLogic</span><span class="p">(</span><span class="n">pattern_generator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="p">),</span>
+            <span class="n">BlobAcquireLogic</span><span class="p">(</span><span class="n">pattern_generator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="p">),</span>
+            <span class="n">BlobDataLogic</span><span class="p">(</span>
+                <span class="n">path_provider</span><span class="o">=</span><span class="n">path_provider</span><span class="p">,</span> <span class="n">pattern_generator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">add_config_signals</span><span class="p">(</span><span class="o">*</span><span class="n">config_sigs</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>It derives from <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardDetector" title="ophyd_async.core.StandardDetector"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardDetector</span></code></a> which is a utility baseclass that implements the protocols we have mentioned so far in this tutorial. It uses three types of logic classes to provide behavior for each protocol verb:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorTriggerLogic" title="ophyd_async.core.DetectorTriggerLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorTriggerLogic</span></code></a> to setup the exposure and trigger mode of the detector</p></li>
+<li><p><a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorAcquireLogic" title="ophyd_async.core.DetectorAcquireLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorAcquireLogic</span></code></a> to start and stop acquisition and wait for it to complete</p></li>
+<li><p><a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorDataLogic" title="ophyd_async.core.DetectorDataLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorDataLogic</span></code></a> to tell the detector to open a file, describe the datasets it will write, and emit StreamAsset documents as frames are written</p></li>
+</ul>
+<p>In this case, we have three logic classes written just for this simulation, all taking a reference to the pattern generator that provides methods for both detector control and file writing. In other cases the detector control and filewriting may be handled by different sub-devices that talk to different parts of the control system. The job of the top level detector class is to take the arguments that the logic classes need, create the logic instances, and pass them to <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardDetector.add_detector_logics" title="ophyd_async.core.StandardDetector.add_detector_logics"><code class="xref myst py py-meth docutils literal notranslate"><span class="pre">StandardDetector.add_detector_logics</span></code></a>.</p>
+<p>Now let’s look at the underlying classes that define the detector behavior:</p>
+</section>
+<section id="blobtriggerlogic">
+<h3><code class="docutils literal notranslate"><span class="pre">BlobTriggerLogic</span></code><a class="headerlink" href="#blobtriggerlogic" title="Link to this heading">#</a></h3>
+<p>First we have <code class="docutils literal notranslate"><span class="pre">BlobTriggerLogic</span></code>, a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorTriggerLogic" title="ophyd_async.core.DetectorTriggerLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorTriggerLogic</span></code></a> subclass:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectorTriggerLogic</span><span class="p">,</span> <span class="n">TriggerInfo</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._pattern_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternGenerator</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BlobTriggerLogic</span><span class="p">(</span><span class="n">DetectorTriggerLogic</span><span class="p">):</span>
+    <span class="n">pattern_generator</span><span class="p">:</span> <span class="n">PatternGenerator</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_internal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">livetime</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">deadtime</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="o">.</span><span class="n">setup_acquisition_parameters</span><span class="p">(</span>
+            <span class="n">exposure</span><span class="o">=</span><span class="n">livetime</span><span class="p">,</span>
+            <span class="n">period</span><span class="o">=</span><span class="n">livetime</span> <span class="o">+</span> <span class="n">deadtime</span><span class="p">,</span>
+            <span class="n">number_of_frames</span><span class="o">=</span><span class="n">num</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">default_trigger_info</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">TriggerInfo</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>It is decorated with <code class="docutils literal notranslate"><span class="pre">&#64;dataclass</span></code>, which generates <code class="docutils literal notranslate"><span class="pre">__init__</span></code> automatically from the class-level field annotations (here <code class="docutils literal notranslate"><span class="pre">pattern_generator</span></code>). Its job is to configure the detector for different trigger modes. In this case we only implement internal triggering:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">prepare_internal()</span></code> takes the number of frames, livetime (exposure), and deadtime, and sets up the pattern generator with those parameters.</p></li>
+</ul>
+<p>If we wanted to support external triggering, we would also implement:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">prepare_edge()</span></code> for external edge triggering (rising edge starts internally-timed exposure)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prepare_level()</span></code> for external level/gate triggering (high level duration determines exposure)</p></li>
+</ul>
+<p>We could also implement:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">get_deadtime()</span></code> to calculate the minimum time between exposures based on configuration</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">config_sigs()</span></code> to return signals that should appear in read_configuration()</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">default_trigger_info()</span></code> to return the <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.TriggerInfo" title="ophyd_async.core.TriggerInfo"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">TriggerInfo</span></code></a> to use when <code class="docutils literal notranslate"><span class="pre">trigger()</span></code> is called without a preceding <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> (governed by <a class="reference internal" href="../reference/environment-variables.html#ophyd-async-preserve-detector-state"><span class="std std-ref">OPHYD_ASYNC_PRESERVE_DETECTOR_STATE</span></a>).</p></li>
+</ul>
+</section>
+<section id="blobacquirelogic">
+<h3><code class="docutils literal notranslate"><span class="pre">BlobAcquireLogic</span></code><a class="headerlink" href="#blobacquirelogic" title="Link to this heading">#</a></h3>
+<p>Next we have <code class="docutils literal notranslate"><span class="pre">BlobAcquireLogic</span></code>, a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorAcquireLogic" title="ophyd_async.core.DetectorAcquireLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorAcquireLogic</span></code></a> subclass:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectorAcquireLogic</span><span class="p">,</span> <span class="n">TriggerInfo</span><span class="p">,</span> <span class="n">cancel_and_wait</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._pattern_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternGenerator</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">BlobAcquireLogic</span><span class="p">(</span><span class="n">DetectorAcquireLogic</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pattern_generator</span><span class="p">:</span> <span class="n">PatternGenerator</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span> <span class="o">=</span> <span class="n">pattern_generator</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trigger_info</span><span class="p">:</span> <span class="n">TriggerInfo</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">:</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Task</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">start_acquiring</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Start a background process off writing the images to file</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="o">.</span><span class="n">write_images_to_file</span><span class="p">())</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">wait_for_idle</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Wait for the background task to complete</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">:</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Stop the background task and wait for it to finish</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">:</span>
+            <span class="n">task</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">,</span> <span class="kc">None</span>
+            <span class="k">await</span> <span class="n">cancel_and_wait</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Its job is to control the acquisition process on the detector, starting and stopping the collection of data:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ensure_ready()</span></code> (inherited default) delegates to <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code>, putting the detector into a known state at the start of each scan.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start_acquiring()</span></code> starts the acquisition process that has been prepared. In this case we create a background task that will write our simulation images to file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wait_for_idle()</span></code> waits for that acquisition process to be complete.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ensure_stopped()</span></code> interrupts the acquisition process and waits for it to complete. Called from <code class="docutils literal notranslate"><span class="pre">unstage()</span></code> at the end of a scan.</p></li>
+</ul>
+</section>
+<section id="blobdatalogic">
+<h3><code class="docutils literal notranslate"><span class="pre">BlobDataLogic</span></code><a class="headerlink" href="#blobdatalogic" title="Link to this heading">#</a></h3>
+<p>Then we have <code class="docutils literal notranslate"><span class="pre">BlobDataLogic</span></code>, a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorDataLogic" title="ophyd_async.core.DetectorDataLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorDataLogic</span></code></a> subclass:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DetectorDataLogic</span><span class="p">,</span>
+    <span class="n">PathProvider</span><span class="p">,</span>
+    <span class="n">StreamableDataProvider</span><span class="p">,</span>
+    <span class="n">StreamResourceDataProvider</span><span class="p">,</span>
+    <span class="n">StreamResourceInfo</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._pattern_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DATA_PATH</span><span class="p">,</span> <span class="n">SUM_PATH</span><span class="p">,</span> <span class="n">PatternGenerator</span>
+
+<span class="n">WIDTH</span> <span class="o">=</span> <span class="mi">320</span>
+<span class="n">HEIGHT</span> <span class="o">=</span> <span class="mi">240</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">BlobDataLogic</span><span class="p">(</span><span class="n">DetectorDataLogic</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">path_provider</span><span class="p">:</span> <span class="n">PathProvider</span><span class="p">,</span>
+        <span class="n">pattern_generator</span><span class="p">:</span> <span class="n">PatternGenerator</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">path_provider</span> <span class="o">=</span> <span class="n">path_provider</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span> <span class="o">=</span> <span class="n">pattern_generator</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_unbounded</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">datakey_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StreamableDataProvider</span><span class="p">:</span>
+        <span class="c1"># Work out where to write</span>
+        <span class="n">path_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">path_provider</span><span class="p">(</span><span class="n">datakey_name</span><span class="p">)</span>
+        <span class="c1"># Open the file</span>
+        <span class="n">write_path</span> <span class="o">=</span> <span class="n">path_info</span><span class="o">.</span><span class="n">directory_path</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path_info</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2">.h5"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">write_path</span><span class="p">,</span> <span class="n">WIDTH</span><span class="p">,</span> <span class="n">HEIGHT</span><span class="p">)</span>
+        <span class="c1"># Return a provider that reflects what we have made</span>
+        <span class="n">data_resource</span> <span class="o">=</span> <span class="n">StreamResourceInfo</span><span class="p">(</span>
+            <span class="n">data_key</span><span class="o">=</span><span class="n">datakey_name</span><span class="p">,</span>
+            <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">HEIGHT</span><span class="p">,</span> <span class="n">WIDTH</span><span class="p">),</span>
+            <span class="c1"># NDAttributes appear to always be configured with</span>
+            <span class="c1"># this chunk size</span>
+            <span class="n">chunk_shape</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">HEIGHT</span><span class="p">,</span> <span class="n">WIDTH</span><span class="p">),</span>
+            <span class="n">dtype_numpy</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">,</span>
+            <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataset"</span><span class="p">:</span> <span class="n">DATA_PATH</span><span class="p">},</span>
+        <span class="p">)</span>
+        <span class="n">sum_resource</span> <span class="o">=</span> <span class="n">StreamResourceInfo</span><span class="p">(</span>
+            <span class="n">data_key</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">datakey_name</span><span class="si">}</span><span class="s2">-sum"</span><span class="p">,</span>
+            <span class="n">shape</span><span class="o">=</span><span class="p">(),</span>
+            <span class="c1"># NDAttributes appear to always be configured with</span>
+            <span class="c1"># this chunk size</span>
+            <span class="n">chunk_shape</span><span class="o">=</span><span class="p">(</span><span class="mi">1024</span><span class="p">,),</span>
+            <span class="n">dtype_numpy</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="p">,</span>
+            <span class="n">parameters</span><span class="o">=</span><span class="p">{</span><span class="s2">"dataset"</span><span class="p">:</span> <span class="n">SUM_PATH</span><span class="p">},</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">StreamResourceDataProvider</span><span class="p">(</span>
+            <span class="n">uri</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path_info</span><span class="o">.</span><span class="n">directory_uri</span><span class="si">}{</span><span class="n">path_info</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2">.h5"</span><span class="p">,</span>
+            <span class="n">resources</span><span class="o">=</span><span class="p">[</span><span class="n">data_resource</span><span class="p">,</span> <span class="n">sum_resource</span><span class="p">],</span>
+            <span class="n">mimetype</span><span class="o">=</span><span class="s2">"application/x-hdf5"</span><span class="p">,</span>
+            <span class="n">collections_written_signal</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="o">.</span><span class="n">images_written</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pattern_generator</span><span class="o">.</span><span class="n">close_file</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_hinted_fields</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">datakey_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="c1"># The main dataset is always hinted</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">datakey_name</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Its job is to manage the file writing and data streaming:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">prepare_unbounded()</span></code> tells the detector to open a file, and returns a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StreamableDataProvider" title="ophyd_async.core.StreamableDataProvider"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StreamableDataProvider</span></code></a> that describes the datasets that will be written and tracks write progress</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_hinted_fields()</span></code> returns the data keys that are interesting to plot</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stop()</span></code> tells the detector to close the file</p></li>
+</ul>
+<p>The <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StreamableDataProvider" title="ophyd_async.core.StreamableDataProvider"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StreamableDataProvider</span></code></a> returned from <code class="docutils literal notranslate"><span class="pre">prepare_unbounded()</span></code> contains:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">collections_written_signal</span></code> - a signal that tracks how many frames have been written</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make_datakeys()</span></code> - creates DataKey descriptions for each dataset</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">make_stream_docs()</span></code> - emits StreamResource and StreamDatum documents as frames are written</p></li>
+</ul>
+</section>
+</section>
+<section id="conclusion">
+<h2>Conclusion<a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
+<p>We have seen how to make a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardDetector" title="ophyd_async.core.StandardDetector"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardDetector</span></code></a> and how the <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorTriggerLogic" title="ophyd_async.core.DetectorTriggerLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorTriggerLogic</span></code></a>, <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorAcquireLogic" title="ophyd_async.core.DetectorAcquireLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorAcquireLogic</span></code></a>, and <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorDataLogic" title="ophyd_async.core.DetectorDataLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorDataLogic</span></code></a> classes allow us to customise its behavior through composition. This separation of concerns makes it easy to:</p>
+<ul class="simple">
+<li><p>Mix and match different trigger modes, arming strategies, and data outputs</p></li>
+<li><p>Add multiple data streams (e.g., multiple HDF writers for different ROIs)</p></li>
+<li><p>Combine file writing with signal reading (e.g., add stats plugin outputs)</p></li>
+<li><p>Test each component independently</p></li>
+</ul>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../how-to/implement-ad-detector.html"><span class="std std-doc">How to implement a Device for an EPICS areaDetector</span></a> for writing an implementation of <code class="docutils literal notranslate"><span class="pre">StandardDetector</span></code> for an EPICS areaDetector</p>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="writing-tests-for-devices.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Writing Tests for Devices</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../how-to.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">How-to Guides</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-demo">Run the demo</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-grid-scan-and-investigate-the-documents">Run a grid scan and investigate the documents</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simplify-the-plan-to-just-use-the-detector">Simplify the plan to just use the detector</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-fly-scan-and-investigate-the-documents">Run a fly scan and investigate the documents</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#look-at-the-device-implementations">Look at the Device implementations</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#simblobdetector"><code class="docutils literal notranslate"><span class="pre">SimBlobDetector</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blobtriggerlogic"><code class="docutils literal notranslate"><span class="pre">BlobTriggerLogic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blobacquirelogic"><code class="docutils literal notranslate"><span class="pre">BlobAcquireLogic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#blobdatalogic"><code class="docutils literal notranslate"><span class="pre">BlobDataLogic</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">Conclusion</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/bluesky/ophyd-async/edit/0.22.0/docs/tutorials/implementing-detectors.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/tutorials/implementing-detectors.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
