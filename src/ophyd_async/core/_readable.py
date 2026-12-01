@@ -317,7 +317,8 @@ class StandardReadable(
                     )
                     if common := [v for v in value if v in already_parsed]:
                         raise RuntimeError(
-                            f"Hint '{key}' {list(common)} override existing hint."
+                            f"{self.name}: Hint '{key}' {list(common)} "
+                            "override existing hint."
                         )
 
                     already_parsed += list(value)
@@ -393,6 +394,9 @@ class StandardReadable(
 
         After construction, a warning is given if `device` is not within this
         Device, as its format will not be stored in snapshots.
+
+        A child registered during construction keeps its position in `hints`,
+        even if removed and re-added.
         """
         if not isinstance(device, Device):
             raise TypeError(f"{device!r} is not a Device")
@@ -402,13 +406,14 @@ class StandardReadable(
                 f"{self.name or self}, so its format will not be stored in snapshots",
                 stacklevel=2,
             )
-        # Re-formatting an already registered child keeps its position, so
-        # changing a format does not reorder `hints`
+        # Re-formatting an already registered child keeps its position, and so
+        # does re-adding one registered during construction, so changing a
+        # format does not reorder `hints`
         match format:
             case None:
                 self._readables.pop(device, None)
             case Format.CHILD:
-                self._readables[device] = (device, format)
+                self.__register(device, format)
             case (
                 Format.CONFIG_SIGNAL
                 | Format.HINTED_SIGNAL
@@ -417,22 +422,27 @@ class StandardReadable(
             ):
                 if not isinstance(device, SignalR):
                     raise TypeError(f"{device} is not a SignalR")
-                self._readables[device] = (device, format)
+                self.__register(device, format)
             case _:
                 raise TypeError(f"{format!r} is not a StandardReadableFormat or None")
 
+    def __register(self, device: Device, format: StandardReadableFormat) -> None:
+        readables = {**self._readables, device: (device, format)}
+        # Children registered during construction keep their construction
+        # order, even if removed and re-added; later children follow in
+        # the order they were added, as kind toggles do in ophyd
+        ordered = {d: readables[d] for d in self._default_readables if d in readables}
+        self._readables = ordered | readables
+
     def reset_readable_formats(self) -> None:
-        """Put the formats back to those registered by the end of construction.
+        """Put the formats back to those from the end of each Device's own construction.
 
         Undoes every later [](#StandardReadable.set_readable_format), including
         formats loaded by [](#apply_readable_formats), on this Device and on every
         `StandardReadable` below it, including those inside a `DeviceVector`,
         `DeviceMap` or other `Device`.
         """
-        # Mutated rather than replaced, so the cached_property stays the same
-        # object and nothing holding a reference sees a stale registry
-        self._readables.clear()
-        self._readables.update(self._default_readables)
+        self._readables = dict(self._default_readables)
         for readable in _standard_readables_below(self):
             readable.reset_readable_formats()
 

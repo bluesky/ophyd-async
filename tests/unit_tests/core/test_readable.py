@@ -15,10 +15,16 @@ from ophyd_async.core import (
     SignalR,
     StandardReadable,
     TransitionError,
+    YamlSettingsProvider,
     soft_signal_r_and_setter,
     soft_signal_rw,
 )
 from ophyd_async.core import StandardReadableFormat as Format
+from ophyd_async.plan_stubs import (
+    apply_readable_formats,
+    retrieve_snapshot,
+    store_snapshot,
+)
 
 
 class HintedDevice(Device):
@@ -584,6 +590,47 @@ async def test_set_readable_format_keeps_position_when_reformatting():
 
     sr.set_readable_format(one, Format.HINTED_UNCACHED_SIGNAL)
     assert sr.hints == {"fields": [one.name, two.name]}
+
+
+class _TwoHinted(StandardReadable):
+    def __init__(self, name=""):
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.h1 = soft_signal_rw(int, 0)
+            self.h2 = soft_signal_rw(int, 0)
+        super().__init__(name=name)
+
+
+@pytest.mark.parametrize("late_first", [False, True])
+def test_set_readable_format_keeps_construction_order_when_re_added(
+    RE, tmp_path, late_first
+):
+    # A child registered during construction keeps its position even if removed
+    # and re-added, and a child registered later follows the construction ones
+    dev = _TwoHinted(name="dev")
+    late = soft_signal_rw(int, 0, name="late")
+    dev.late = late
+    if late_first:
+        dev.set_readable_format(late, Format.HINTED_SIGNAL)
+    dev.set_readable_format(dev.h1, None)
+    dev.set_readable_format(dev.h1, Format.HINTED_SIGNAL)
+    if not late_first:
+        dev.set_readable_format(late, Format.HINTED_SIGNAL)
+    assert dev.hints == {"fields": [dev.h1.name, dev.h2.name, late.name]}
+
+    # The order survives a snapshot round trip onto a fresh device
+    provider = YamlSettingsProvider(tmp_path)
+    fresh = _TwoHinted(name="fresh")
+    fresh_late = soft_signal_rw(int, 0)
+    fresh.late = fresh_late
+    fresh.set_readable_format(fresh.h2, None)
+
+    def my_plan():
+        yield from store_snapshot(provider, "reordered", dev)
+        snapshot = yield from retrieve_snapshot(provider, "reordered", fresh)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+
+    RE(my_plan())
+    assert fresh.hints == {"fields": [fresh.h1.name, fresh.h2.name, fresh_late.name]}
 
 
 async def test_set_readable_format_affects_staging_of_later_runs():

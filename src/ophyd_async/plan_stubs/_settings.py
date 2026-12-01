@@ -228,8 +228,8 @@ def retrieve_settings(
     """Retrieve named Settings for a Device from a provider.
 
     Deprecated: use `(yield from retrieve_snapshot(...)).settings`
-    ([](#retrieve_snapshot)). Reads a snapshot of either layout, and ignores its
-    readable formats.
+    ([](#retrieve_snapshot)). Reads a snapshot of either layout and returns only its
+    settings.
 
     :param provider: The provider to retrieve the settings from.
     :param name: The name of the settings to retrieve.
