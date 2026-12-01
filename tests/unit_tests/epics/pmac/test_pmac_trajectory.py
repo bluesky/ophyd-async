@@ -6,7 +6,9 @@ import pytest
 from scanspec.specs import Fly, Line
 
 from ophyd_async.core import (
+    DEFAULT_TIMEOUT,
     callback_on_mock_execute,
+    callback_on_mock_put,
     get_mock,
     get_mock_execute,
     mock_puts_blocked,
@@ -397,6 +399,9 @@ async def test_pmac_trajectory_stage(sim_motors: tuple[PmacIO, Motor, Motor]):
         call.execute_profile.put(True),
     ]
 
+    # Stopping with no prepared trajectory leaves the CS alone
+    assert get_mock(pmac_io.coord[1]).mock_calls == []
+
 
 async def test_pmac_trajectory_unstage(sim_motors: tuple[PmacIO, Motor, Motor]):
     pmac_io, _, _ = sim_motors
@@ -408,29 +413,126 @@ async def test_pmac_trajectory_unstage(sim_motors: tuple[PmacIO, Motor, Motor]):
     logic.ensure_stopped.assert_awaited_once()
 
 
-async def test_trajectory_stop_if_running(sim_motors: tuple[PmacIO, Motor, Motor]):
-    pmac_io, _, _ = sim_motors
-    pmac_trajectory = PmacTrajectoryFlyableLogic(pmac_io)
-    execute_mock = get_mock_execute(pmac_io.trajectory.abort_profile)
-    # Aborting stops the trajectory
+@pytest.fixture
+async def prepared_logic(sim_motors: tuple[PmacIO, Motor, Motor]):
+    pmac_io, sim_x_motor, sim_y_motor = sim_motors
+    logic = PmacTrajectoryFlyableLogic(pmac_io)
+    spec = Fly(2.0 @ (Line(sim_x_motor, 1, 5, 2) * Line(sim_y_motor, 1, 5, 2)))
+    flyer = logic.with_device()
+    await flyer.stage()
+    await flyer.prepare(PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None))
+    return logic
+
+
+async def test_trajectory_stop_if_running(
+    sim_motors: tuple[PmacIO, Motor, Motor], prepared_logic: PmacTrajectoryFlyableLogic
+):
+    pmac_io, _, sim_y_motor = sim_motors
+    coord = pmac_io.coord[1]
+    abort_profile_mock = get_mock_execute(pmac_io.trajectory.abort_profile)
+    abort_mock = get_mock_execute(coord.abort)
+
+    # Only the CS aborted as there is no running trajectory
+    await prepared_logic.ensure_stopped()
+    abort_profile_mock.assert_not_awaited()
+    abort_mock.assert_awaited_once_with()
+    abort_mock.reset_mock()
+
+    # Mocking that trajectory is executing and a motor is moving
+    set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.EXECUTING)
+    set_mock_value(sim_y_motor.motor_done_move, 0)
     callback_on_mock_execute(
         pmac_io.trajectory.abort_profile,
         lambda: set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.DONE),
     )
-
-    # Method not called as no running trajectory
-    await pmac_trajectory.ensure_stopped()
-    execute_mock.assert_not_awaited()
-
-    # Mocking that trajectory is executing
-    set_mock_value(
-        pmac_trajectory.pmac.trajectory.execute_state, PmacExecuteState.EXECUTING
+    callback_on_mock_execute(
+        coord.abort, lambda: set_mock_value(sim_y_motor.motor_done_move, 1)
     )
 
-    # Method called as there is now a running trajectory, and waits for it to stop
-    await pmac_trajectory.ensure_stopped()
-    execute_mock.assert_awaited_once_with()
-    assert await pmac_io.trajectory.execute_state.get_value() == PmacExecuteState.DONE
+    # Both aborted as there is now a running trajectory and a moving motor
+    await prepared_logic.ensure_stopped()
+    abort_profile_mock.assert_awaited_once_with()
+    abort_mock.assert_awaited_once_with()
+
+
+async def test_unstage_during_move_to_start_aborts(
+    sim_motors: tuple[PmacIO, Motor, Motor],
+):
+    pmac_io, sim_x_motor, _ = sim_motors
+    coord = pmac_io.coord[1]
+    value = PmacScanInfo(
+        spec=Fly(2.0 @ Line(sim_x_motor, 1, 5, 2)), ramp_time=None, turnaround_time=None
+    )
+    flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
+    await flyer.stage()
+    events: list[str] = []
+    moves_released = asyncio.Event()
+
+    def on_defer_moves(held: bool) -> None:
+        events.append(f"defer_moves {held}")
+        if not held:
+            moves_released.set()
+
+    callback_on_mock_put(coord.defer_moves, on_defer_moves)
+    # The CS moves the motor, and stays moving until it is aborted
+    callback_on_mock_put(
+        coord.cs_axis_setpoint[7],
+        lambda _: set_mock_value(sim_x_motor.motor_done_move, 0),
+    )
+
+    def abort() -> None:
+        events.append("abort")
+        set_mock_value(sim_x_motor.motor_done_move, 1)
+
+    callback_on_mock_execute(coord.abort, abort)
+
+    with mock_puts_blocked(coord.cs_axis_setpoint[7]):
+        prepare_status = flyer.prepare(value)
+        # Prepare has released the held moves, so the motor is moving and the
+        # setpoint put that started it is still blocked
+        await asyncio.wait_for(moves_released.wait(), DEFAULT_TIMEOUT)
+        assert not prepare_status.done
+        await flyer.unstage()
+
+    # Unstage cancels the prepare, then aborts the CS
+    with pytest.raises(asyncio.CancelledError):
+        await prepare_status
+    assert events == ["defer_moves True", "defer_moves False", "abort"]
+    assert await sim_x_motor.motor_done_move.get_value() == 1
+
+
+@pytest.mark.parametrize(
+    "defer_moves, motors_moving, expected_events",
+    [
+        # Moves just released but not yet started by the driver
+        (False, False, ["abort"]),
+        (False, True, ["abort"]),
+        (True, False, ["defer_moves False", "abort"]),
+    ],
+)
+async def test_stop_always_aborts_cs_releasing_held_moves_first(
+    defer_moves: bool,
+    motors_moving: bool,
+    expected_events: list[str],
+    sim_motors: tuple[PmacIO, Motor, Motor],
+    prepared_logic: PmacTrajectoryFlyableLogic,
+):
+    pmac_io, _, sim_y_motor = sim_motors
+    coord = pmac_io.coord[1]
+    set_mock_value(coord.defer_moves, defer_moves)
+    set_mock_value(sim_y_motor.motor_done_move, 0 if motors_moving else 1)
+    events: list[str] = []
+    callback_on_mock_put(coord.defer_moves, lambda v: events.append(f"defer_moves {v}"))
+
+    def abort() -> None:
+        events.append("abort")
+        set_mock_value(sim_y_motor.motor_done_move, 1)
+
+    callback_on_mock_execute(coord.abort, abort)
+
+    await prepared_logic.ensure_stopped()
+
+    assert events == expected_events
 
 
 async def test_trajectory_raises_if_profile_status_not_in_good_state(

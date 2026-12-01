@@ -18,7 +18,7 @@ from ophyd_async.core import (
 )
 from ophyd_async.epics.motor import Motor
 
-from ._pmac_io import CS_INDEX, PmacExecuteState, PmacIO, PmacStatus
+from ._pmac_io import CS_INDEX, PmacCoordIO, PmacExecuteState, PmacIO, PmacStatus
 from ._pmac_trajectory_generation import (
     PVT,
     Trajectory,
@@ -64,13 +64,20 @@ class PmacPrepareCtx:
 class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
     def __init__(self, pmac: PmacIO) -> None:
         self.pmac = pmac
+        # The CS and motors of the last prepare, so ensure_stopped() can halt them.
+        # Set before any motion starts as the device only keeps ctx once prepare
+        # ends.
+        self._coord: PmacCoordIO | None = None
+        self._motors: list[Motor] = []
 
     async def prepare_to_fly(
         self, name: str, value: PmacScanInfo, previous_ctx: PmacPrepareCtx | None
     ) -> AsyncGenerator[PmacPrepareCtx, None]:
         path = Path(value.spec.calculate())
         first_slice = path.consume(SLICE_SIZE)
-        motor_info = await _PmacMotorInfo.from_motors(self.pmac, first_slice.axes())
+        self._motors = first_slice.axes()
+        motor_info = await _PmacMotorInfo.from_motors(self.pmac, self._motors)
+        self._coord = self.pmac.coord[motor_info.cs_number]
         ramp_up_pos, ramp_up_time = calculate_ramp_position_and_duration(
             first_slice, motor_info, True, value.ramp_time
         )
@@ -128,6 +135,24 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
                 lambda v: v != PmacExecuteState.EXECUTING,
                 timeout=DEFAULT_TIMEOUT,
             )
+
+        if self._coord is not None:
+            await self._stop_motors(self._coord)
+
+    async def _stop_motors(self, coord: PmacCoordIO) -> None:
+        # Release held moves first: Abort does not clear them, so a later
+        # release would launch them
+        if await coord.defer_moves.get_value():
+            await coord.defer_moves.set(False)
+        # Always abort: a released move may not have started yet, so the motors
+        # can look idle just before the driver launches the move
+        await coord.abort.trigger()
+        await asyncio.gather(
+            *(
+                wait_for_value(motor.motor_done_move, 1, DEFAULT_TIMEOUT)
+                for motor in self._motors
+            )
+        )
 
     async def ensure_ready(self) -> None:
         """Stop, then run an empty fly scan to reset EQU on Panda Brick."""
