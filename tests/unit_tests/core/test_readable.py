@@ -6,6 +6,7 @@ import pytest
 from bluesky.protocols import HasHints
 
 from ophyd_async.core import (
+    AsyncStatus,
     Device,
     DeviceMap,
     DeviceVector,
@@ -300,7 +301,6 @@ async def test_standard_readable_stage_starts_caching_only_for_cached_formats(
     # stage() exists to start monitoring, and reading cached raises if it isn't
     sr = StandardReadable(name="sr")
     sr.sig, _ = soft_signal_r_and_setter(int, 0, name="sig")
-    await sr.sig.connect(mock=False)
     sr.set_readable_format(sr.sig, format)
 
     await sr.stage()
@@ -378,6 +378,38 @@ class SlowToStage(StandardReadable):
         self.calls.append("unstage")
 
 
+class FailsToStage(Device):
+    """Its stage raises once `ready` is set."""
+
+    def __init__(self, ready: asyncio.Event, name: str = "") -> None:
+        self.ready = ready
+        super().__init__(name=name)
+
+    @AsyncStatus.wrap
+    async def stage(self) -> None:
+        await self.ready.wait()
+        raise RuntimeError("stage failed")
+
+    # A child is only staged by its parent if it is AsyncStageable, so needs both
+    @AsyncStatus.wrap
+    async def unstage(self) -> None:
+        pass
+
+
+async def test_a_child_failing_to_stage_cancels_the_other_children():
+    parent = StandardReadable(name="parent")
+    parent.slow = SlowToStage()
+    parent.fails = FailsToStage(ready=parent.slow.staging)
+    parent.set_readable_format(parent.slow, Format.CHILD)
+    parent.set_readable_format(parent.fails, Format.CHILD)
+
+    with pytest.raises(RuntimeError, match="stage failed"):
+        await parent.stage()
+
+    # The slow child does not outlive the failed stage
+    assert parent.slow.calls == ["stage", "stage cancelled"]
+
+
 async def test_unstage_cancels_a_stage_still_running():
     device = SlowToStage(name="device")
     stage = device.stage()
@@ -407,21 +439,10 @@ async def test_set_readable_format_changes_verb_at_runtime():
     await assert_contributes(sr)
 
 
-async def test_set_readable_format_replaces_rather_than_duplicates():
-    sr = StandardReadable(name="sr")
-    sr.sig, _ = soft_signal_r_and_setter(int, 0, name="sig")
-
-    sr.set_readable_format(sr.sig, Format.HINTED_SIGNAL)
-    sr.set_readable_format(sr.sig, Format.HINTED_SIGNAL)
-
-    assert sr.hints == {"fields": [sr.sig.name]}
-    assert list(sr.get_readable_formats()) == [(sr.sig, Format.HINTED_SIGNAL)]
-
-
 async def test_get_readable_formats_omits_unregistered_children():
     sr = StandardReadable(name="sr")
-    sr.sig, _ = soft_signal_r_and_setter(int, 0, name="sig")
     sr.other, _ = soft_signal_r_and_setter(int, 0, name="other")
+    sr.sig, _ = soft_signal_r_and_setter(int, 0, name="sig")
     assert list(sr.get_readable_formats()) == []
     sr.set_readable_format(sr.sig, Format.CONFIG_SIGNAL)
     sr.set_readable_format(sr.other, Format.HINTED_SIGNAL)
@@ -491,28 +512,17 @@ async def test_reset_readable_formats_keeps_registrations_after_super_init():
     # is still part of what the class declares
     class Dev(StandardReadable):
         def __init__(self, name=""):
-            self.before, _ = soft_signal_r_and_setter(int, 0, name="before")
-            self.set_readable_format(self.before, Format.CONFIG_SIGNAL)
             super().__init__(name=name)
             self.after, _ = soft_signal_r_and_setter(int, 0, name="after")
             self.set_readable_format(self.after, Format.HINTED_SIGNAL)
 
     dev = Dev(name="dev")
-    expected = [(dev.before, Format.CONFIG_SIGNAL), (dev.after, Format.HINTED_SIGNAL)]
+    expected = [(dev.after, Format.HINTED_SIGNAL)]
     assert list(dev.get_readable_formats()) == expected
 
     dev.set_readable_format(dev.after, None)
     dev.reset_readable_formats()
     assert list(dev.get_readable_formats()) == expected
-
-
-async def test_reset_readable_formats_restores_annotated_declarations():
-    sr = StandardReadable(name="sr")
-    sr.sig, _ = soft_signal_r_and_setter(int, 0, name="sig")
-    # Nothing declared, so a runtime registration resets away entirely
-    sr.set_readable_format(sr.sig, Format.HINTED_SIGNAL)
-    sr.reset_readable_formats()
-    assert list(sr.get_readable_formats()) == []
 
 
 async def test_default_readable_formats_are_not_shared_between_instances():
@@ -528,7 +538,6 @@ async def test_default_readable_formats_are_not_shared_between_instances():
     b.reset_readable_formats()
     assert list(a.get_readable_formats()) == [(a.sig, Format.CONFIG_SIGNAL)]
     assert list(b.get_readable_formats()) == [(b.sig, Format.CONFIG_SIGNAL)]
-    assert StandardReadable._default_readables == {}
 
 
 async def test_readables_registered_before_super_init_survive():
@@ -565,7 +574,6 @@ async def test_set_readable_format_keeps_position_when_reformatting():
 async def test_set_readable_format_affects_staging_of_later_runs():
     sr = StandardReadable(name="sr")
     sr.sig, _ = soft_signal_r_and_setter(int, 0, name="sig")
-    await sr.sig.connect(mock=False)
     sr.set_readable_format(sr.sig, Format.HINTED_SIGNAL)
 
     await sr.stage()

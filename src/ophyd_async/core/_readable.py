@@ -1,4 +1,3 @@
-import asyncio
 import itertools
 import warnings
 from collections.abc import (
@@ -20,7 +19,7 @@ from ._device import Device, DeviceMap, DeviceVector
 from ._protocol import AsyncConfigurable, AsyncReadable, AsyncStageable
 from ._signal import SignalR
 from ._standard_base import _StandardBase
-from ._utils import merge_gathered_dicts
+from ._utils import _gather_or_cancel_all, merge_gathered_dicts
 
 
 class StandardReadableFormat(Enum):
@@ -154,7 +153,7 @@ class StandardReadable(
         self._describe_configuration_funcs += (self.__on_describe_configuration,)
         self._hints_funcs += (self.__on_hints,)
 
-    def _signals_to_stage(self) -> Iterator[AsyncStageable]:
+    def _stageables(self) -> Iterator[AsyncStageable]:
         # HINTED_SIGNAL stages so that caching is set up and read() is fast; a
         # CHILD stages because it may have staging of its own. The uncached and
         # config formats deliberately do not.
@@ -174,10 +173,10 @@ class StandardReadable(
                     pass
 
     async def __on_stage(self) -> None:
-        await asyncio.gather(*(sig.stage().task for sig in self._signals_to_stage()))
+        await _gather_or_cancel_all([dev.stage().task for dev in self._stageables()])
 
     async def __on_unstage(self) -> None:
-        await asyncio.gather(*(sig.unstage().task for sig in self._signals_to_stage()))
+        await _gather_or_cancel_all([dev.unstage().task for dev in self._stageables()])
 
     async def __on_describe_configuration(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe_configuration()`."""
@@ -363,7 +362,7 @@ class StandardReadable(
         # Newly added children, in the order they were declared
         new_values = [value for key, value in new_dict.items() if key not in dict_copy]
 
-        flattened_values = []
+        flattened_values: list[Device] = []
         for value in new_values:
             # DeviceVector and DeviceMap case.
             if isinstance(value, (DeviceVector, DeviceMap)):
@@ -372,8 +371,7 @@ class StandardReadable(
                 flattened_values.append(value)
 
         for device in flattened_values:
-            if isinstance(device, Device):
-                self.set_readable_format(device, format)
+            self.set_readable_format(device, format)
 
     def set_readable_format(
         self, device: Device, format: StandardReadableFormat | None
