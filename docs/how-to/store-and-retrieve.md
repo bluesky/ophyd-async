@@ -23,9 +23,9 @@ RE(store_snapshot(provider, "yaml_file_name", panda1))
 using the [RunEngine](#bluesky.run_engine.RunEngine) with a connected PandA will output a yaml file mapping all of that PandA's SignalRWs to its values at the time of saving.
 
 ## Loading a device to its stored state (step 3)
-To set a device to the state we saved it to in step 2, we need to use the [](#retrieve_snapshot) plan stub, using the same [](#SettingsProvider) and [](#Device) which were used in step 2. When using this with the YamlSettingsProvider, this will convert the saved yaml file into a [](#DeviceSnapshot) which is tied to the relevant device. Then use the [](#apply_settings) plan stub on `snapshot.settings` to set the SignalRWs on the connected device, and [](#apply_readable_formats) on `snapshot.device` and `snapshot.readable_formats` to restore the readable formats.
+To set a device to the state we saved it to in step 2, we need to use the [](#retrieve_snapshot) plan stub, using the same [](#SettingsProvider) and [](#Device) which were used in step 2. When using this with the YamlSettingsProvider, this will convert the saved yaml file into a [](#DeviceSnapshot) which is tied to the relevant device. Then use the [](#apply_settings) plan stub on `snapshot.settings` to set the SignalRWs on the connected device, and [](#apply_readable_formats) on `snapshot.device` and `snapshot.formats` to restore the readable formats.
 
-[](#DeviceSnapshot.settings) gives a [](#Settings) of the signal values, resolved against the Device, and [](#DeviceSnapshot.readable_formats) gives the readable formats (see below). Each access gives a new copy. The paths are resolved when the snapshot is made, so a path in the file that no longer names anything in the Device raises a `NameError` from [](#retrieve_snapshot), before anything is written, and a format that is not a `StandardReadableFormat` raises a `ValueError`.
+[](#DeviceSnapshot.settings) gives a [](#Settings) of the signal values, resolved against the Device, and [](#DeviceSnapshot.formats) gives the readable formats (see below). Each access gives a new copy. The paths are resolved when the snapshot is made, so a path in the file that no longer names anything in the Device raises a `NameError` from [](#retrieve_snapshot), before anything is written, and a format that is not a `StandardReadableFormat` raises a `ValueError`.
 
 Some devices require extra logic when applying settings. For example, the PandA needs to set all its PVs with suffix "_units" before all its other PVs. A plan stub which includes this extra bit of logic is included for the PandA: [](#apply_panda_settings).
 
@@ -48,17 +48,25 @@ def load_panda(panda1: HDFPanda):
 
 ## Storing readable formats too
 
-[](#store_snapshot) also records how readable formats have changed since construction (see [](./change-readable-format.md)), and [](#apply_readable_formats) restores them. A `readable_formats` of `None`, from a file with no `<READABLE_FORMATS>` key, leaves them alone. They go under the reserved `<READABLE_FORMATS>` key, as `owner:child`, where `owner` is the path of the [](#StandardReadable) that owns the child, and `child` is the child's path from that owner. The `owner:` is left out when the Device you stored is the owner:
+[](#store_snapshot) also records the readable format of every child registered with each [](#StandardReadable) in the Device (see [](./change-readable-format.md)), and [](#apply_readable_formats) restores them. The signal values go under `settings`, and the formats under `formats` as `owner:child`, where `owner` is the path of the [](#StandardReadable) that owns the child, and `child` is the child's path from that owner. The `owner:` is left out when the Device you stored is the owner:
 
 ```yaml
-energy: 7.0
-temperature: 20.0
-<READABLE_FORMATS>:
+formats:
   energy: HINTED_SIGNAL
-  temperature: null
+  mirror: CHILD
   mirror:pitch: CONFIG_SIGNAL
+  temperature: null
+settings:
+  energy: 7.0
+  mirror.pitch: 1.0
+  temperature: 20.0
+version: 1
 ```
 
-A null drops the child. Applying first resets the tree to its class defaults, so `<READABLE_FORMATS>: {}` restores them. A file with no `<READABLE_FORMATS>` key changes no formats, and a file with only that key changes formats without writing any values. With `only_config=True`, [](#store_snapshot) stores only the configuration values but still stores the formats.
+Every format is stored, not only those changed since construction, so applying a snapshot gives the same formats even if the class defaults have changed since it was stored. A child that was registered at construction and has since been removed is stored as `null`, such as `temperature` above.
 
-To apply only the formats, give [](#apply_readable_formats) the `snapshot.readable_formats`.
+[](#apply_readable_formats) first puts every [](#StandardReadable) in the tree back to the formats it was constructed with, then sets each stored format, so `null` removes the child. It applies a full set of formats, not a merge: a child or a whole [](#StandardReadable) that the file does not mention keeps its construction default. This is what lets a snapshot stored before a child existed load into a newer Device.
+
+A child registered from outside its owner has no path to store it against, so it is skipped with a warning when stored. With `only_config=True`, [](#store_snapshot) stores only the configuration values but still stores every format.
+
+A file with no `version`, stored before readable formats were, holds only signal values. It still loads, and its `snapshot.formats` is `None`, which [](#apply_readable_formats) takes as "leave the formats alone".

@@ -602,14 +602,18 @@ async def test_retrieve_apply_store_settings(
             expected_provider, f"test_yaml_save_{protocol}", device
         )
         yield from apply_settings(snapshot.settings)
-        yield from apply_readable_formats(snapshot.device, snapshot.readable_formats)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
         yield from store_snapshot(tmp_provider, "test_file", device)
         with open(tmp_path / "test_file.yaml") as actual_file:
-            with open(HERE / f"test_yaml_save_{protocol}.yaml") as expected_file:
-                # If this test fails because you added a signal, then you can regenerate
-                # the test data with:
-                # cp /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett0/test_file.yaml tests/system_tests/epics/core/test_yaml_save_ca.yaml  # noqa: E501
-                # cp /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett1/test_file.yaml tests/system_tests/epics/core/test_yaml_save_pva.yaml  # noqa: E501
-                assert yaml.safe_load(actual_file) == yaml.safe_load(expected_file)
+            actual = yaml.safe_load(actual_file)
+        with open(HERE / f"test_yaml_save_{protocol}.yaml") as expected_file:
+            expected = yaml.safe_load(expected_file)
+        # The golden file is signal values only, the layout stored before readable
+        # formats were, so retrieving it checks that layout still loads. If this
+        # fails because you changed a signal, regenerate the golden file from the
+        # `settings` section of the stored file, at:
+        # /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett0/test_file.yaml  # noqa: E501
+        # /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett1/test_file.yaml  # noqa: E501
+        assert actual["settings"] == expected
 
     RE(a_plan())

@@ -10,7 +10,7 @@ from collections.abc import (
 from contextlib import contextmanager
 from enum import Enum
 from functools import cached_property
-from typing import Literal
+from typing import Literal, overload
 
 from bluesky.protocols import HasHints, Hints, Reading
 from event_model import DataKey
@@ -418,34 +418,39 @@ class StandardReadable(
         for readable in _standard_readables_below(self):
             readable.reset_readable_formats()
 
-    def get_readable_formats(self) -> Iterator[ReadableEntry]:
+    @overload
+    def get_readable_formats(
+        self, *, include_removed: Literal[False] = False
+    ) -> Iterator[ReadableEntry]: ...
+
+    @overload
+    def get_readable_formats(
+        self, *, include_removed: bool
+    ) -> Iterator[tuple[Device, StandardReadableFormat | None]]: ...
+
+    def get_readable_formats(
+        self, *, include_removed: bool = False
+    ) -> Iterator[tuple[Device, StandardReadableFormat | None]]:
         """Yield each registered child and its format, in registration order.
 
         A Device that does not contribute is not yielded. It is safe to call
         [](#StandardReadable.set_readable_format) while iterating.
+
+        :param include_removed:
+            Also yield `(child, None)` for each child registered by the end of
+            construction that has since been removed.
         """
         # Iterate over a copy, as the dict would raise if changed while iterating
-        return iter(list(self._readables.values()))
-
-    def get_readable_format_changes(
-        self,
-    ) -> Iterator[tuple[Device, StandardReadableFormat | None]]:
-        """Yield the formats that differ from those declared at construction.
-
-        A child registered at construction but since dropped has a format of `None`.
-        It is safe to call [](#StandardReadable.set_readable_format) while iterating.
-        """
-        changes: list[tuple[Device, StandardReadableFormat | None]] = [
-            (child, entry[1])
-            for child, entry in self._readables.items()
-            if self._default_readables.get(child) != entry
-        ]
-        changes.extend(
-            (child, None)
-            for child in self._default_readables
-            if child not in self._readables
+        entries: list[tuple[Device, StandardReadableFormat | None]] = list(
+            self._readables.values()
         )
-        return iter(changes)
+        if include_removed:
+            entries += [
+                (child, None)
+                for child in self._default_readables
+                if child not in self._readables
+            ]
+        return iter(entries)
 
     # Back compat - delete before 1.0
     def add_readables(
@@ -480,7 +485,7 @@ def _standard_readables_below(device: Device) -> Iterator[StandardReadable]:
             yield from _standard_readables_below(child)
 
 
-#: The changes to the readable formats of a Device tree since construction:
-#: `{StandardReadable: {child Device: format}}`, where a format of `None` means
-#: "stop this child contributing".
+#: The readable formats of the `StandardReadable`s in a Device tree:
+#: `{StandardReadable: {child Device: format}}`, where a format of `None` is a
+#: child that does not contribute.
 ReadableFormats = dict[StandardReadable, dict[Device, StandardReadableFormat | None]]

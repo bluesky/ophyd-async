@@ -69,7 +69,8 @@ async def test_save_load_panda(tmp_path, RE: RunEngine):
     # Parse the YAML content
     parsed_yaml = yaml.safe_load(yaml_content)
 
-    assert parsed_yaml == {
+    assert parsed_yaml["version"] == 1
+    assert parsed_yaml["settings"] == {
         "phase_1_signal_units": 0,
         "seq.1.prescale_units": PandaTimeUnits("min"),
         "seq.2.prescale_units": PandaTimeUnits("min"),

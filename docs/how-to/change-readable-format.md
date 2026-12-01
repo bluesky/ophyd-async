@@ -29,6 +29,9 @@ for child, format in mono.get_readable_formats():
     print(child.name, format)
 ```
 
+Pass `include_removed=True` to also get `(child, None)` for each child registered at
+construction that has since been removed.
+
 ```{note}
 Change formats **between runs**, not inside one, or `describe()` and `read()` will disagree
 with the descriptor emitted at the start of the run. Change them while the Device is unstaged: a
