@@ -30,6 +30,7 @@
 
 ### Deprecated
 
+- `StandardReadable.add_readables()`: use `set_readable_format()` on each device.
 - `store_settings()` and `retrieve_settings()`: use `store_snapshot()`, and `(yield from retrieve_snapshot(...)).settings`. They now delegate to the snapshot plans, so `store_settings()` writes the new layout, with top level `version`, `settings` and `formats` keys, which older releases' `retrieve_settings()` cannot read. `retrieve_settings()` reads files of either layout, ignores their formats, and ignores `only_config`. dodal's `save_panda.py` and `load_panda_yaml.py` still use them.
 
 ### Changed

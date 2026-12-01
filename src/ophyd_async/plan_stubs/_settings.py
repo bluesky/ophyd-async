@@ -201,7 +201,6 @@ def apply_readable_formats(
     yield from bps.null()
 
 
-@plan
 def store_settings(
     provider: SettingsProvider, name: str, device: Device, only_config: bool = False
 ) -> MsgGenerator[None]:
@@ -215,14 +214,14 @@ def store_settings(
     :param device: The Device to walk for SignalRWs.
     :param only_config: If True, store only the values of configuration signals.
     """
+    # Not a generator, so the warning is raised at the call and points at the caller
     warnings.warn(
         DeprecationWarning("store_settings is deprecated, use store_snapshot instead"),
-        stacklevel=3,
+        stacklevel=2,
     )
-    yield from store_snapshot(provider, name, device, only_config)
+    return store_snapshot(provider, name, device, only_config)
 
 
-@plan
 def retrieve_settings(
     provider: SettingsProvider, name: str, device: Device, only_config: bool = False
 ) -> MsgGenerator[Settings]:
@@ -237,14 +236,21 @@ def retrieve_settings(
     :param device: The Device to retrieve the settings for.
     :param only_config: Has no effect, and is kept for compatibility.
     """
+    # Not a generator, so the warning is raised at the call and points at the caller
     warnings.warn(
         DeprecationWarning(
             "retrieve_settings is deprecated, use "
             "(yield from retrieve_snapshot(...)).settings instead"
         ),
-        stacklevel=3,
+        stacklevel=2,
     )
-    return (yield from retrieve_snapshot(provider, name, device)).settings
+
+    @plan
+    def retrieve_snapshot_settings() -> MsgGenerator[Settings]:
+        snapshot = yield from retrieve_snapshot(provider, name, device)
+        return snapshot.settings
+
+    return retrieve_snapshot_settings()
 
 
 @plan

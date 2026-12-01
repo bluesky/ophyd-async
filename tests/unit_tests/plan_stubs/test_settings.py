@@ -573,7 +573,7 @@ async def test_deprecated_settings_stubs_warn_and_still_work(
 
     def my_plan():
         if deprecated == "store_settings":
-            with pytest.warns(DeprecationWarning, match="store_snapshot") as record:
+            with pytest.warns(DeprecationWarning, match="store_snapshot"):
                 yield from store_settings(provider, "new", beamline)
             # Delegates to store_snapshot, so the formats are stored too
             with open(tmp_path / "new.yaml") as f:
@@ -581,14 +581,29 @@ async def test_deprecated_settings_stubs_warn_and_still_work(
             assert stored["settings"]["energy"] == 7.0
             assert stored["formats"]["energy"] == "CONFIG_SIGNAL"
         else:
-            with pytest.warns(DeprecationWarning, match="retrieve_snapshot") as record:
+            with pytest.warns(DeprecationWarning, match="retrieve_snapshot"):
                 # only_config has no effect, so the non-config energy is retrieved
                 settings = yield from retrieve_settings(
                     provider, "old", beamline, only_config=True
                 )
             # The formats are ignored
             assert dict(settings) == {beamline.energy: 3.0}
-        # The warning points at the caller of the plan
-        assert record[0].filename == __file__
 
     RE(my_plan())
+
+
+@pytest.mark.parametrize("deprecated", ["store_settings", "retrieve_settings"])
+async def test_deprecated_settings_stubs_warn_at_the_call_site(
+    RE, beamline: _Beamline, tmp_path, deprecated
+):
+    provider = YamlSettingsProvider(tmp_path)
+    (tmp_path / "old.yaml").write_text(_snapshot_text())
+    stub = store_settings if deprecated == "store_settings" else retrieve_settings
+    name = "new" if deprecated == "store_settings" else "old"
+
+    # The warning is given when the plan is made, not when the RunEngine runs it
+    with pytest.warns(DeprecationWarning) as record:
+        plan = stub(provider, name, beamline)
+    RE(plan)
+
+    assert [w.filename for w in record] == [__file__]
