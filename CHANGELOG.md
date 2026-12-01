@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.
+
 ## [0.22.0] - 2026-12-01
 
 ### Breaking changes
