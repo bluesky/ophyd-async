@@ -233,6 +233,7 @@ the move. There are three ways to do this, in order of preference:
 There are a few other things we may wish to do in tests:
 - [](#set_mock_attr) to override a verb (or any reserved-name attribute) on a Device with a mock
 - [](#set_mock_values) if you want to set a series of mock values, with repeated checks at each value
+- [](#set_mock_settings) to set every Signal in a [](#Settings) to its value in one go, e.g. to start a test from a saved Device state
 - [](#set_mock_units) and [](#set_mock_precision) to set units and precision metadata on a Signal without needing dedicated child signals
 - [](#callback_on_mock_put) to allow setting a Signal to have side effects, like setting another Signal (sync or async callback)
 - [](#callback_on_mock_execute) to override the function called when a Command is executed (sync or async callback)

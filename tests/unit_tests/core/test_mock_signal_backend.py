@@ -9,6 +9,7 @@ from ophyd_async.core import (
     DEFAULT_TIMEOUT,
     Device,
     MockSignalBackend,
+    Settings,
     SignalRW,
     SignalW,
     SoftSignalBackend,
@@ -19,6 +20,7 @@ from ophyd_async.core import (
     observe_value,
     set_callback_filter,
     set_mock_put_proceeds,
+    set_mock_settings,
     set_mock_value,
     set_mock_values,
     soft_signal_r_and_setter,
@@ -89,6 +91,28 @@ async def test_set_mock_value_timestamp_and_alarm_severity():
     reading = (await signal.read())[signal.name]
     assert reading["timestamp"] > 123.0
     assert reading.get("alarm_severity") == 0
+
+
+async def test_set_mock_settings():
+    class SomeDevice(Device):
+        def __init__(self, name=""):
+            self.a = soft_signal_rw(int, initial_value=1)
+            self.b = soft_signal_rw(str, initial_value="b")
+            self.c = soft_signal_rw(float, initial_value=3.0)
+            super().__init__(name)
+
+    async with init_devices(mock=True):
+        device = SomeDevice()
+
+    set_mock_settings(Settings(device, {device.a: 10, device.b: "new", device.c: None}))
+
+    assert await device.a.get_value() == 10
+    assert await device.b.get_value() == "new"
+    # None values are ignored, as in apply_settings
+    assert await device.c.get_value() == 3.0
+    # The settings are applied to the mock backend, not actually put to the signal
+    for signal in (device.a, device.b, device.c):
+        get_mock_put(signal).assert_not_called()
 
 
 async def test_set_mock_put_proceeds():

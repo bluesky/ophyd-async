@@ -24,6 +24,7 @@
 - `watch_readback()` reports the progress of a move from a `FlyableLogic` hook. `SimMotor.prepare()` and `complete()` now report progress, as `Motor` does.
 - `cancel_and_wait()` cancels tasks and waits for all of them to end, even through a cancel of its caller, then raises the error of the first task, in the order given, that ended with one. If its caller was cancelled, it raises `CancelledError` instead.
 - `plugins_with_proc()` adds the process plugin made from a `proc_suffix` to a detector's `plugins`, and raises `ValueError` if `plugins` already has a `"proc"`. Every areaDetector vendor detector and `ContAcqDetector` uses it, so `"proc"` is reserved: pass `proc_suffix` instead.
+- `set_mock_settings()` sets every signal in a `Settings` to its value with `set_mock_value()`, ignoring `None` as `apply_settings()` does, to start a mock-mode test from a saved Device state. Like `set_mock_value()`, nothing is put to the signals, so `get_mock_put()` records no calls and `callback_on_mock_put()` callbacks don't run.
 
 ### Changed
 

@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 from ._command import Command, CommandConnector, MockCommandBackend, MockExecuteCallback
 from ._device import Device, DeviceMock
 from ._mock_signal_backend import MockCallbackFilter, MockPutCallback, MockSignalBackend
+from ._settings import Settings
 from ._signal import Signal, SignalConnector, SignalR
 from ._signal_backend import SignalDatatypeT
 
@@ -88,6 +89,29 @@ def set_mock_precision(signal: Signal, precision: int):
     """Set the precision to be read back from a signal in mock mode."""
     backend = _get_mock_signal_backend(signal)
     backend.set_precision(precision)
+
+
+def set_mock_settings(settings: Settings):
+    """Set the value of every signal in `settings` that is in mock mode.
+
+    Values of `None` are ignored, as in
+    [`apply_settings`](#ophyd_async.plan_stubs.apply_settings).
+
+    Like [](#set_mock_value), this changes the value of each signal directly, as
+    if the hardware had changed it. Nothing is put to the signals, so it is not
+    recorded by [](#get_mock_put) and does not trigger a [](#callback_on_mock_put)
+    callback.
+
+    :param settings: Settings for a device connected in mock mode.
+
+    :example:
+    ```python
+    set_mock_settings(Settings(device, {device.sig1: 1, device.sig2: 2}))
+    ```
+    """
+    for signal, value in settings.items():
+        if value is not None:
+            set_mock_value(signal, value)
 
 
 class _SetValuesIterator(Iterator[SignalDatatypeT]):
