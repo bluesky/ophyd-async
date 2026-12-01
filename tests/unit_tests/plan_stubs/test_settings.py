@@ -11,6 +11,7 @@ from ophyd_async.core import (
     DeviceSnapshot,
     ReadableFormats,
     Settings,
+    SignalRW,
     StandardReadable,
     YamlSettingsProvider,
     get_mock,
@@ -520,28 +521,43 @@ async def test_store_snapshot_only_config_still_stores_formats(RE, tmp_path):
     RE(my_plan())
 
 
-async def test_store_snapshot_warns_and_skips_a_readable_outside_the_tree(RE, tmp_path):
+class _WithOutsider(StandardReadable):
+    """Registers a signal it does not own, as dodal does with a Reference."""
+
+    def __init__(self, outsider: SignalRW, name=""):
+        self.sig = soft_signal_rw(float, 1.0)
+        self.set_readable_format(self.sig, Format.CONFIG_SIGNAL)
+        self.set_readable_format(outsider, Format.CONFIG_SIGNAL)
+        super().__init__(name=name)
+
+
+async def test_snapshot_skips_a_readable_outside_the_tree_and_apply_restores_it(
+    RE, tmp_path
+):
     """A child registered from outside the tree has no path to store it against.
 
     See https://github.com/bluesky/ophyd-async/issues/1402.
     """
     provider = YamlSettingsProvider(tmp_path)
-    device = StandardReadable(name="dev")
-    device.sig = sig = soft_signal_rw(float, 1.0)
-    device.set_name("dev")
     outsider = soft_signal_rw(float, 2.0, name="outsider")
-    device.set_readable_format(sig, Format.CONFIG_SIGNAL)
-    device.set_readable_format(outsider, Format.CONFIG_SIGNAL)
+    # Registering it during construction does not warn
+    device = _WithOutsider(outsider, name="dev")
+    constructed = list(device.get_readable_formats())
 
     def my_plan():
-        with pytest.warns(UserWarning, match="dev: outsider is not within dev"):
-            yield from store_snapshot(provider, "outsider", device)
+        yield from store_snapshot(provider, "outsider", device)
         with open(tmp_path / "outsider.yaml") as f:
             assert yaml.safe_load(f) == {
                 "version": 1,
                 "settings": {"sig": 1.0},
                 "formats": {"sig": "CONFIG_SIGNAL"},
             }
+        with pytest.warns(UserWarning, match="dev: outsider is not within dev"):
+            device.set_readable_format(outsider, Format.HINTED_SIGNAL)
+        snapshot = yield from retrieve_snapshot(provider, "outsider", device)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+        # The reset puts it back to the format it was constructed with
+        assert list(device.get_readable_formats()) == constructed
 
     RE(my_plan())
 

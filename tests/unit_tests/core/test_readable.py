@@ -1,5 +1,6 @@
 import asyncio
 import re
+import warnings
 from collections.abc import Sequence
 from unittest.mock import MagicMock
 
@@ -610,6 +611,23 @@ def test_set_readable_format_rejects_non_signal_for_signal_format():
         sr.set_readable_format(child, Format.CONFIG_SIGNAL)
 
 
+@pytest.mark.parametrize(
+    "pass_signal, format, message",
+    [
+        (True, "CONFIG_SIGNAL", "'CONFIG_SIGNAL' is not a StandardReadableFormat"),
+        (False, Format.CHILD, "'sig' is not a Device"),
+    ],
+)
+async def test_set_readable_format_rejects_wrong_types(pass_signal, format, message):
+    sr = StandardReadable(name="sr")
+    sr.sig = sig = soft_signal_rw(float, 1.0)
+    child = sig if pass_signal else "sig"
+
+    with pytest.raises(TypeError, match=message):
+        sr.set_readable_format(child, format)  # type: ignore
+    assert list(sr.get_readable_formats()) == []
+
+
 class _Mono(StandardReadable):
     def __init__(self, name=""):
         with self.add_children_as_readables(Format.CONFIG_SIGNAL):
@@ -633,3 +651,29 @@ async def test_get_readable_formats_can_include_removed_defaults():
         (mono.slit, None),
     ]
     assert list(mono.get_readable_formats()) == [(mono.energy, Format.HINTED_SIGNAL)]
+
+
+@pytest.mark.parametrize(
+    "within_self, warns",
+    [(True, False), (False, True)],
+)
+async def test_set_readable_format_warns_after_construction_for_a_child_outside_self(
+    within_self, warns
+):
+    mono = _Mono(name="mono")
+    other = soft_signal_rw(float, 3.0, name="other")
+    child = mono.energy if within_self else other
+
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        mono.set_readable_format(child, Format.HINTED_SIGNAL)
+
+    assert [str(w.message) for w in record] == (
+        [
+            "mono: other is not within mono, "
+            "so its format will not be stored in snapshots"
+        ]
+        if warns
+        else []
+    )
+    assert not warns or record[0].filename == __file__

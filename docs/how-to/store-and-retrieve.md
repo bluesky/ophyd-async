@@ -67,6 +67,6 @@ Every format is stored, not only those changed since construction, so applying a
 
 [](#apply_readable_formats) first puts every [](#StandardReadable) in the tree back to the formats it was constructed with, then sets each stored format, so `null` removes the child. It applies a full set of formats, not a merge: a child or a whole [](#StandardReadable) that the file does not mention keeps its construction default. This is what lets a snapshot stored before a child existed load into a newer Device.
 
-A child registered from outside its owner has no path to store it against, so it is skipped with a warning when stored. With `only_config=True`, [](#store_snapshot) stores only the configuration values but still stores every format.
+A child registered from outside its owner has no path to store it against, so it is not stored. If it is registered in the owner's `__init__` its format is restored by the reset. Changing its format later gives a warning when you set it, and the change is not stored. With `only_config=True`, [](#store_snapshot) stores only the configuration values but still stores every format.
 
 A file with no `version`, stored before readable formats were, holds only signal values. It still loads, and its `snapshot.formats` is `None`, which [](#apply_readable_formats) takes as "leave the formats alone".

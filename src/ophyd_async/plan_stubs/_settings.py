@@ -50,7 +50,7 @@ def _stored_formats(device: Device) -> dict[str, str | None]:
     """The readable formats of every `StandardReadable` in a Device tree.
 
     A default child that has been removed is stored as `None`. A child that is not
-    within its owner is warned about and skipped.
+    within its owner has no path to store it against, so it is skipped.
     """
     paths: dict[Device, str] = {device: ""}
     paths.update({dev: path for path, dev in walk_devices(device).items()})
@@ -60,16 +60,7 @@ def _stored_formats(device: Device) -> dict[str, str | None]:
         child_paths = {child: path for path, child in walk_devices(owner).items()}
         for child, format in owner.get_readable_formats(include_removed=True):
             child_path = child_paths.get(child)
-            if child_path is None:
-                # Not below its owner, so it has no stable path to store it
-                # against. See https://github.com/bluesky/ophyd-async/issues/1402
-                warnings.warn(
-                    f"{owner.name or owner}: {child.name or child} is not within "
-                    f"{owner.name or owner}, so its readable format will not be "
-                    "stored",
-                    stacklevel=2,
-                )
-            else:
+            if child_path is not None:
                 stored[_format_key(paths[owner], child_path)] = (
                     None if format is None else format.value
                 )

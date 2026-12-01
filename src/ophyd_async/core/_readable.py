@@ -17,7 +17,7 @@ from event_model import DataKey
 
 from ._device import Device, DeviceMap, DeviceVector
 from ._protocol import AsyncConfigurable, AsyncReadable, AsyncStageable
-from ._signal import SignalR
+from ._signal import SignalR, walk_devices
 from ._standard_base import _StandardBase
 from ._utils import _gather_or_cancel_all, merge_gathered_dicts
 
@@ -88,6 +88,7 @@ class _SealDefaultFormatsMeta(type(_StandardBase)):
     def __call__(cls, *args, **kwargs):
         self = super().__call__(*args, **kwargs)
         self._default_readables = dict(self._readables)
+        self._constructed = True
         return self
 
 
@@ -123,6 +124,7 @@ class StandardReadable(
     # __init__ has fully returned. Only ever replaced, never mutated in place,
     # so the shared class level default is safe.
     _default_readables: dict[Device, ReadableEntry] = {}
+    _constructed: bool = False
 
     # What contributes to each verb, gathered in parallel by the verb methods.
     # Immutable defaults to avoid accidental sharing between instances. A
@@ -384,8 +386,22 @@ class StandardReadable(
         :param format:
             The format to give it, replacing any it already has, or `None` to
             stop it contributing.
-        :raises TypeError: If a signal-only format is given a non-`SignalR`
+        :raises TypeError:
+            If `device` is not a `Device`, `format` is not a
+            `StandardReadableFormat` or `None`, or a signal-only format is given
+            a non-`SignalR`.
+
+        After construction, a warning is given if `device` is not within this
+        Device, as its format will not be stored in snapshots.
         """
+        if not isinstance(device, Device):
+            raise TypeError(f"{device!r} is not a Device")
+        if self._constructed and device not in walk_devices(self).values():
+            warnings.warn(
+                f"{self.name or self}: {device.name or device} is not within "
+                f"{self.name or self}, so its format will not be stored in snapshots",
+                stacklevel=2,
+            )
         # Re-formatting an already registered child keeps its position, so
         # changing a format does not reorder `hints`
         match format:
@@ -402,6 +418,8 @@ class StandardReadable(
                 if not isinstance(device, SignalR):
                     raise TypeError(f"{device} is not a SignalR")
                 self._readables[device] = (device, format)
+            case _:
+                raise TypeError(f"{format!r} is not a StandardReadableFormat or None")
 
     def reset_readable_formats(self) -> None:
         """Put the formats back to those registered by the end of construction.
