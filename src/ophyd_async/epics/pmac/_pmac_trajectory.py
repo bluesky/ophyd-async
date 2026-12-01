@@ -136,21 +136,17 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacFlyCtx]):
     async def _stop_motors(self, coord: PmacCoordIO) -> None:
         # Release held moves first: Abort does not clear them, so a later
         # release would launch them
-        moves_were_held = await coord.defer_moves.get_value()
-        if moves_were_held:
+        if await coord.defer_moves.get_value():
             await coord.defer_moves.set(False)
-        done_moves = await gather_dict(
-            {motor: motor.motor_done_move.get_value() for motor in self._motors}
-        )
-        any_moving = not all(done_moves.values())
-        if moves_were_held or any_moving:
-            await coord.abort.trigger()
-            await asyncio.gather(
-                *(
-                    wait_for_value(motor.motor_done_move, 1, DEFAULT_TIMEOUT)
-                    for motor in self._motors
-                )
+        # Always abort: a released move may not have started yet, so the motors
+        # can look idle just before the driver launches the move
+        await coord.abort.trigger()
+        await asyncio.gather(
+            *(
+                wait_for_value(motor.motor_done_move, 1, DEFAULT_TIMEOUT)
+                for motor in self._motors
             )
+        )
 
     async def on_stage(self) -> None:
         # unstage()/on_unstage default to stop(), but stage additionally resets

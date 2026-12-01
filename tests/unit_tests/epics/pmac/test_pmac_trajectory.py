@@ -400,10 +400,11 @@ async def test_trajectory_stop_if_running(
     abort_profile_mock = get_mock_execute(pmac_io.trajectory.abort_profile)
     abort_mock = get_mock_execute(coord.abort)
 
-    # Nothing aborted as no running trajectory and no moving motors
+    # Only the CS aborted as there is no running trajectory
     await prepared_logic.stop()
     abort_profile_mock.assert_not_awaited()
-    abort_mock.assert_not_awaited()
+    abort_mock.assert_awaited_once_with()
+    abort_mock.reset_mock()
 
     # Mocking that trajectory is executing and a motor is moving
     set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.EXECUTING)
@@ -464,12 +465,13 @@ async def test_unstage_during_move_to_start_aborts(
 @pytest.mark.parametrize(
     "defer_moves, motors_moving, expected_events",
     [
-        (False, False, []),
+        # Moves just released but not yet started by the driver
+        (False, False, ["abort"]),
         (False, True, ["abort"]),
         (True, False, ["defer_moves False", "abort"]),
     ],
 )
-async def test_stop_aborts_cs_only_if_moving_or_held(
+async def test_stop_always_aborts_cs_releasing_held_moves_first(
     defer_moves: bool,
     motors_moving: bool,
     expected_events: list[str],
