@@ -1,5 +1,5 @@
 import asyncio
-from unittest.mock import call, patch
+from unittest.mock import AsyncMock, call, patch
 
 import numpy as np
 import pytest
@@ -36,6 +36,7 @@ from ophyd_async.epics.pmac._pmac_trajectory import (  # noqa: PLC2701
 from ophyd_async.epics.pmac._utils import (  # noqa: PLC2701
     _PmacMotorInfo,  # noqa: PLC2701
 )
+from ophyd_async.testing import wait_for_pending_wakeups
 
 
 async def test_pmac_prepare(sim_motors: tuple[PmacIO, Motor, Motor]):
@@ -43,6 +44,7 @@ async def test_pmac_prepare(sim_motors: tuple[PmacIO, Motor, Motor]):
     spec = Fly(2.0 @ Line(sim_x_motor, 1, 5, 2))
     value = PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None)
     flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
+    await flyer.stage()
     await flyer.prepare(value)
 
     assert await pmac_io.coord[1].cs_axis_setpoint[7].get_value() == -1.2
@@ -69,6 +71,7 @@ async def test_pmac_prepare_with_configured_ramp(
     spec = Fly(2.0 @ Line(sim_x_motor, 1, 5, 2))
     value = PmacScanInfo(spec=spec, ramp_time=2, turnaround_time=None)
     flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
+    await flyer.stage()
     await flyer.prepare(value)
 
     assert await pmac_io.coord[1].cs_axis_setpoint[7].get_value() == -3.0
@@ -95,6 +98,7 @@ async def test_pmac_prepare_with_configured_ramp_and_turnaround(
     spec = Fly(2.0 @ (2 * ~Line(sim_x_motor, 1, 5, 2)))
     value = PmacScanInfo(spec=spec, ramp_time=2, turnaround_time=3)
     flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
+    await flyer.stage()
     await flyer.prepare(value)
 
     assert await pmac_io.coord[1].cs_axis_setpoint[7].get_value() == -3.0
@@ -228,6 +232,7 @@ async def test_pmac_trajectory_kickoff(
     value = PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None)
     with patch("ophyd_async.epics.pmac._pmac_trajectory.SLICE_SIZE", 2):
         # This will prepare the buffer with 2 frames of info
+        await flyer.stage()
         await flyer.prepare(value)
         # This will consume another 2 frames
         set_mock_value(
@@ -336,21 +341,38 @@ async def test_pmac_trajectory_kickoff(
     )
 
 
-async def test_pmac_trajectory_kickoff_trajectory_raises_exception_if_no_prepare(
-    sim_motors: tuple[PmacIO, Motor, Motor],
+@pytest.mark.parametrize("run_up_ends_by", ["timeout", "unstage"])
+async def test_pmac_kickoff_that_fails_during_run_up_stops_the_trajectory(
+    sim_motors: tuple[PmacIO, Motor, Motor], run_up_ends_by: str
 ):
-    # Ordering is enforced by StandardFlyable, so drive through the device.
-    pmac_io, _, _ = sim_motors
+    pmac_io, sim_x_motor, sim_y_motor = sim_motors
     flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
-    with pytest.raises(RuntimeError, match="prepare.* before kickoff"):
-        await flyer.kickoff()
-
-
-async def test_pmac_trajectory_complete(sim_motors: tuple[PmacIO, Motor, Motor]):
-    pmac_io, _, _ = sim_motors
-    flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
-    with pytest.raises(RuntimeError, match="kickoff.* before complete"):
-        await flyer.complete()
+    spec = Fly(2.0 @ (Line(sim_y_motor, 1, 5, 2) * ~Line(sim_x_motor, 1, 5, 2)))
+    value = PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None)
+    positions = get_mock(pmac_io.trajectory.positions[7])
+    with patch("ophyd_async.epics.pmac._pmac_trajectory.SLICE_SIZE", 2):
+        await flyer.stage()
+        await flyer.prepare(value)
+        appends = len(positions.mock_calls)
+        # Keep the trajectory executing so it would go on appending
+        with mock_puts_blocked(pmac_io.trajectory.execute_profile):
+            if run_up_ends_by == "timeout":
+                with patch(
+                    "ophyd_async.epics.pmac._pmac_trajectory.wait_for_value",
+                    AsyncMock(side_effect=TimeoutError),
+                ):
+                    with pytest.raises(TimeoutError):
+                        await flyer.kickoff()
+            else:
+                status = flyer.kickoff()
+                await wait_for_pending_wakeups()
+                await flyer.unstage()
+                with pytest.raises(asyncio.CancelledError):
+                    await status
+            # A trajectory still running would refill the buffer as it empties
+            set_mock_value(pmac_io.trajectory.total_points, 2)
+            await wait_for_pending_wakeups()
+    assert len(positions.mock_calls) == appends
 
 
 async def test_pmac_trajectory_stage(sim_motors: tuple[PmacIO, Motor, Motor]):
@@ -381,14 +403,24 @@ async def test_pmac_trajectory_stage(sim_motors: tuple[PmacIO, Motor, Motor]):
     assert get_mock(pmac_io.coord[1]).mock_calls == []
 
 
+async def test_pmac_trajectory_unstage(sim_motors: tuple[PmacIO, Motor, Motor]):
+    pmac_io, _, _ = sim_motors
+    logic = PmacTrajectoryFlyableLogic(pmac_io)
+    logic.ensure_stopped = AsyncMock()
+    flyer = logic.with_device()
+    await flyer.unstage()
+    # Unstage stops even though it was not prepared since stage
+    logic.ensure_stopped.assert_awaited_once()
+
+
 @pytest.fixture
 async def prepared_logic(sim_motors: tuple[PmacIO, Motor, Motor]):
     pmac_io, sim_x_motor, sim_y_motor = sim_motors
     logic = PmacTrajectoryFlyableLogic(pmac_io)
     spec = Fly(2.0 @ (Line(sim_x_motor, 1, 5, 2) * Line(sim_y_motor, 1, 5, 2)))
-    await logic.with_device().prepare(
-        PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None)
-    )
+    flyer = logic.with_device()
+    await flyer.stage()
+    await flyer.prepare(PmacScanInfo(spec=spec, ramp_time=None, turnaround_time=None))
     return logic
 
 
@@ -401,7 +433,7 @@ async def test_trajectory_stop_if_running(
     abort_mock = get_mock_execute(coord.abort)
 
     # Only the CS aborted as there is no running trajectory
-    await prepared_logic.stop()
+    await prepared_logic.ensure_stopped()
     abort_profile_mock.assert_not_awaited()
     abort_mock.assert_awaited_once_with()
     abort_mock.reset_mock()
@@ -410,11 +442,15 @@ async def test_trajectory_stop_if_running(
     set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.EXECUTING)
     set_mock_value(sim_y_motor.motor_done_move, 0)
     callback_on_mock_execute(
+        pmac_io.trajectory.abort_profile,
+        lambda: set_mock_value(pmac_io.trajectory.execute_state, PmacExecuteState.DONE),
+    )
+    callback_on_mock_execute(
         coord.abort, lambda: set_mock_value(sim_y_motor.motor_done_move, 1)
     )
 
     # Both aborted as there is now a running trajectory and a moving motor
-    await prepared_logic.stop()
+    await prepared_logic.ensure_stopped()
     abort_profile_mock.assert_awaited_once_with()
     abort_mock.assert_awaited_once_with()
 
@@ -428,6 +464,7 @@ async def test_unstage_during_move_to_start_aborts(
         spec=Fly(2.0 @ Line(sim_x_motor, 1, 5, 2)), ramp_time=None, turnaround_time=None
     )
     flyer = PmacTrajectoryFlyableLogic(pmac_io).with_device()
+    await flyer.stage()
     events: list[str] = []
     moves_released = asyncio.Event()
 
@@ -457,7 +494,9 @@ async def test_unstage_during_move_to_start_aborts(
         assert not prepare_status.done
         await flyer.unstage()
 
-    await prepare_status
+    # Unstage cancels the prepare, then aborts the CS
+    with pytest.raises(asyncio.CancelledError):
+        await prepare_status
     assert events == ["defer_moves True", "defer_moves False", "abort"]
     assert await sim_x_motor.motor_done_move.get_value() == 1
 
@@ -491,7 +530,7 @@ async def test_stop_always_aborts_cs_releasing_held_moves_first(
 
     callback_on_mock_execute(coord.abort, abort)
 
-    await prepared_logic.stop()
+    await prepared_logic.ensure_stopped()
 
     assert events == expected_events
 

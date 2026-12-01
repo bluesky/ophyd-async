@@ -64,6 +64,7 @@ from ophyd_async.testing import (
     assert_reading,
     assert_value,
     partial_reading,
+    wait_for_pending_wakeups,
 )
 
 _array_vals = {
@@ -327,7 +328,7 @@ async def test_status_of_set_and_wait_for_value():
 
     await set_signal.connect(mock=True)
     await match_signal.connect(mock=True)
-    callback_on_mock_put(set_signal, set_match_signal_after_delay)  # type: ignore
+    callback_on_mock_put(set_signal, set_match_signal_after_delay)
     before = asyncio.all_tasks()
 
     status = await set_and_wait_for_value(set_signal, 2)
@@ -377,7 +378,7 @@ async def test_set_and_wait_for_other_value_keeps_the_set_running_past_the_match
 
     await set_signal.connect(mock=True)
     await match_signal.connect(mock=True)
-    callback_on_mock_put(set_signal, set_slower_than_the_match_timeout)  # type: ignore
+    callback_on_mock_put(set_signal, set_slower_than_the_match_timeout)
     before = asyncio.all_tasks()
 
     with pytest.raises(asyncio.TimeoutError):
@@ -403,7 +404,7 @@ async def test_callable_match_value_set_and_wait_for_value():
 
     await set_signal.connect(mock=True)
     await match_signal.connect(mock=True)
-    callback_on_mock_put(set_signal, set_match_signal_after_delay)  # type: ignore
+    callback_on_mock_put(set_signal, set_match_signal_after_delay)
     before = asyncio.all_tasks()
 
     def _equals_x(value, x):
@@ -462,20 +463,8 @@ async def test_partial_matcher_still_gives_timeout_error():
 
 
 async def test_set_and_wait_for_other_value_gives_helpful_error_with_no_first_value():
-    """`set_and_wait_for_other_value` races two independent `asyncio.timeout`
-    clocks of the same duration: an outer one guarding the wait for a first
-    value from match_signal, and an inner one (wait_task's own) that
-    produces a nicely formatted error. When match_signal never produces a
-    value at all before `timeout` elapses, the *outer* one always wins this
-    particular race - its clock starts ticking at (or fractionally before)
-    wait_task's, since wait_task needs a trip through the event loop before
-    it can start its own timer. This test pins down that the outer path
-    raises its own distinct, helpful TimeoutError - "didn't provide an
-    initial value" - rather than reusing the inner path's "didn't match"
-    message (which would be misleading here, since no value was ever seen),
-    and not the bare, message-less one asyncio.timeout() raises by default
-    (see PR #1342 / the flaky windows CI failure that motivated this).
-    """
+    """A match_signal that gives no value within `timeout` raises a TimeoutError
+    that says so. observe_value is patched to never yield, so no value arrives."""
     set_signal = epics_signal_rw(int, "pva://signal", name="s")
     match_signal = epics_signal_rw(int, "pva://match_signal", name="m")
     await set_signal.connect(mock=True)
@@ -1178,14 +1167,11 @@ def test_notify_with_reading(signal_cache):
     mock_function.assert_called_once_with({"test_signal": partial_reading(42)})
 
 
-async def test_notify_runtime_error(signal_cache: _SignalCache[Any]) -> None:
+def test_notify_runtime_error(signal_cache: _SignalCache[Any]) -> None:
     function = MagicMock()
 
     with pytest.raises(RuntimeError, match="Monitor not working"):
-        await asyncio.wait_for(
-            signal_cache._notify(function),
-            timeout=1.0,
-        )
+        signal_cache._notify(function)
 
 
 def test_signal_backend_throws_type_error() -> None:
@@ -1269,7 +1255,7 @@ async def test_soft_signal_rw_with_getter():
 
 
 async def test_soft_signal_rw_with_setter():
-    store = [0.0]
+    store: list[Any] = [0.0]
     signal = soft_signal_rw(float, setter=lambda v: store.__setitem__(0, v))
     await signal.connect()
     await signal.set(7.0)
@@ -1277,7 +1263,7 @@ async def test_soft_signal_rw_with_setter():
 
 
 async def test_soft_signal_rw_with_getter_and_setter():
-    store = [0.0]
+    store: list[Any] = [0.0]
     signal = soft_signal_rw(
         float,
         setter=lambda v: store.__setitem__(0, v),
@@ -1319,7 +1305,9 @@ async def test_soft_signal_r_and_setter_with_getter():
     assert await signal.get_value() == pytest.approx(42.0)
     # set_value still works independently of the getter
     set_value(99.0)
-    assert signal._connector.backend.reading["value"] == pytest.approx(99.0)
+    backend = signal._connector.backend
+    assert isinstance(backend, SoftSignalBackend)
+    assert backend.reading["value"] == pytest.approx(99.0)
 
 
 async def test_soft_signal_r_and_setter_with_poll_period():
@@ -1344,3 +1332,36 @@ async def test_soft_signal_r_and_setter_with_poll_period():
 async def test_soft_signal_r_and_setter_poll_period_without_getter_raises():
     with pytest.raises(ValueError, match="poll_period requires a getter"):
         soft_signal_r_and_setter(float, poll_period=0.1)
+
+
+async def test_set_and_wait_for_other_value_cancelled_before_first_value():
+    set_signal = epics_signal_rw(int, "pva://signal", name="s")
+    match_signal = epics_signal_rw(int, "pva://match_signal", name="m")
+    await set_signal.connect(mock=True)
+    await match_signal.connect(mock=True)
+
+    async def never_yields(signal):
+        await asyncio.Future()
+        yield  # pragma: no cover - unreachable, just makes this a generator
+
+    with patch("ophyd_async.core._signal.observe_value", never_yields):
+        task = asyncio.create_task(
+            set_and_wait_for_other_value(set_signal, 1, match_signal, 20, timeout=None)
+        )
+        await wait_for_pending_wakeups()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    # The match wait it started must not outlive it
+    assert asyncio.all_tasks() == {asyncio.current_task()}
+
+
+async def test_wait_for_value_unsubscribes_before_it_returns():
+    signal = soft_signal_rw(int, initial_value=1)
+    await signal.connect()
+    with patch.object(
+        SignalR, "clear_sub", autospec=True, side_effect=SignalR.clear_sub
+    ) as clear_sub:
+        await wait_for_value(signal, 1, timeout=1)
+        # Not left for the abandoned generators to do when they are finalised
+        clear_sub.assert_called_once()

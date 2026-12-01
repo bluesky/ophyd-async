@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from typing import Generic, TypedDict, TypeVar
 
@@ -16,6 +16,7 @@ from ._utils import (
     SupersetEnum,
     cached_get_origin,
     get_enum_cls,
+    get_unaliased_origin,
 )
 
 Primitive = bool | int | float | str
@@ -76,7 +77,7 @@ EnumT = TypeVar("EnumT", bound=EnumTypes)
 TableT = TypeVar("TableT", bound=Table)
 
 
-class SignalBackend(Generic[SignalDatatypeT]):
+class SignalBackend(ABC, Generic[SignalDatatypeT]):
     """A read/write/monitor backend for a Signals."""
 
     def __init__(self, datatype: type[SignalDatatypeT] | None):
@@ -146,7 +147,7 @@ class SignalMetadata(TypedDict, total=False):
 def _datakey_dtype(datatype: type[SignalDatatype]) -> Dtype:
     if (
         datatype is np.ndarray
-        or cached_get_origin(datatype) in (Sequence, np.ndarray)
+        or get_unaliased_origin(datatype) in (Sequence, np.ndarray)
         or issubclass(datatype, Table)
     ):
         return "array"

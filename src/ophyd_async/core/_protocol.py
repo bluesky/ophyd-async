@@ -101,7 +101,7 @@ class AsyncStageable(Protocol):
 @runtime_checkable
 class AsyncMovable(Protocol[T_co]):
     @abstractmethod
-    def set(self, value: T_co) -> AsyncStatusBase:
+    def set(self, value: T_co, /) -> AsyncStatusBase:
         """Return a `Status` that is marked done when the device is done moving."""
 
 
@@ -126,6 +126,7 @@ class Watcher(Protocol, Generic[C]):
 
     def __call__(
         self,
+        *,
         current: C | None = None,
         initial: C | None = None,
         target: C | None = None,

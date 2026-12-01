@@ -298,8 +298,8 @@ async def test_derived_signal_with_motor_devices(
     derived_sig = derived_signal_rw(_get, _put, m1=m1, m2=m2)
 
     await derived_sig.set(6)
-    assert await m1.movable_logic.readback.get_value() == 3
-    assert await m2.movable_logic.readback.get_value() == 3
+    assert await m1.logic.readback.get_value() == 3
+    assert await m2.logic.readback.get_value() == 3
     assert await derived_sig.get_value() == 6
 
 
@@ -362,7 +362,8 @@ def _get_generic(value: T) -> T:
     return value
 
 
-async def _set_generic(value: T) -> None:
+# deliberately generic, tests TypeVar resolution
+async def _set_generic(value: T) -> None:  # pyright: ignore[reportInvalidTypeVarUse]
     pass
 
 
@@ -542,7 +543,7 @@ async def test_derived_signal_r_reports_typevar_constraints():
             "for raw_to_derived return and explicit derived_datatype."
         ),
     ):
-        derived_signal_r(_get_constrained_generic, derived_datatype=str, value=value)  # type: ignore[arg-type]
+        derived_signal_r(_get_constrained_generic, derived_datatype=str, value=value)
 
 
 async def test_derived_signal_rw_generic_get_and_set_requires_datatype_on_describe(

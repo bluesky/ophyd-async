@@ -7,7 +7,13 @@ import numpy as np
 from pydantic import ConfigDict, Field, model_validator
 from pydantic_numpy.helper.annotation import NpArrayPydanticAnnotation
 
-from ._utils import ConfinedModel, cached_get_origin, cached_get_type_hints, get_dtype
+from ._utils import (
+    ConfinedModel,
+    cached_get_origin,
+    cached_get_type_hints,
+    get_dtype,
+    get_unaliased_origin,
+)
 
 DTypeScalar_co = TypeVar("DTypeScalar_co", covariant=True, bound=np.generic)
 """A numpy dtype like [](#numpy.float64)."""
@@ -85,7 +91,7 @@ class Table(ConfinedModel):
         cls.model_config = ConfigDict(validate_assignment=True, extra="forbid")
         # Change fields to have the correct annotations
         for k, anno in cached_get_type_hints(cls).items():
-            if cached_get_origin(anno) is np.ndarray:
+            if get_unaliased_origin(anno) is np.ndarray:
                 dtype = get_dtype(anno)
                 new_anno = Annotated[
                     anno,
@@ -103,7 +109,7 @@ class Table(ConfinedModel):
     @classmethod
     def empty(cls: type[TableSubclass]) -> TableSubclass:
         """Makes an empty table with zero length columns."""
-        return cls()  # type: ignore
+        return cls()
 
     def __add__(self, right: TableSubclass) -> TableSubclass:
         """Concatenate the arrays in field values."""
@@ -143,7 +149,7 @@ class Table(ConfinedModel):
                 v = v[selection]
             if array is None:
                 array = np.empty(v.shape, dtype=self.numpy_dtype())
-            array[k] = v  # type: ignore
+            array[k] = v
         if array is None:
             msg = "No arrays found in table"
             raise ValueError(msg)
@@ -162,7 +168,7 @@ class Table(ConfinedModel):
             raise AssertionError(f"Cannot construct Table from {data}")
         for field_name, field_value in cls.model_fields.items():
             if (
-                cached_get_origin(field_value.annotation) is np.ndarray
+                get_unaliased_origin(field_value.annotation) is np.ndarray
                 and field_value.annotation
                 and field_name in data_dict
             ):
