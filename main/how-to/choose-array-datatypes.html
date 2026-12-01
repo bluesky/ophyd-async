@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How to choose an array datatype for a Signal &#8212; ophyd-async 0.21.7.dev4+g9905b28dc documentation</title>
+    <title>How to choose an array datatype for a Signal &#8212; ophyd-async 0.22.1.dev1+gc9b952835 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=157a510a"></script>
+    <script src="../_static/documentation_options.js?v=f746b395"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev4+g9905b28dc documentation - Home"/>
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev4+g9905b28dc documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev1+gc9b952835 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev1+gc9b952835 documentation - Home"/>
   
   
 </a></div>
@@ -552,7 +552,7 @@ not, or is greater than one.</p>
 <span class="n">image</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">uint16</span><span class="p">]]</span>
 </pre></div>
 </div>
-<p>Use <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.6.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> when neither the datatype nor the number of dimensions
+<p>Use <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.7.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> when neither the datatype nor the number of dimensions
 is known until the Signal connects, as for a detector whose pixel format is
 configurable.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">frame</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
@@ -569,16 +569,16 @@ raises a <code class="docutils literal notranslate"><span class="pre">ValueError
 <span class="k">await</span> <span class="n">signal</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>       <span class="c1"># ValueError: Expected 1D array, got 0D array</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">npt.NDArray</span></code> and <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.6.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> constrain no rank, so an array of any
+<p><code class="docutils literal notranslate"><span class="pre">npt.NDArray</span></code> and <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.7.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> constrain no rank, so an array of any
 shape is accepted. <code class="docutils literal notranslate"><span class="pre">npt.NDArray</span></code> still coerces the datatype, while
-<a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.6.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> stores whatever it is given.</p>
+<a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.7.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> stores whatever it is given.</p>
 </section>
 <section id="which-backends-accept-which">
 <h2>Which backends accept which<a class="headerlink" href="#which-backends-accept-which" title="Link to this heading">#</a></h2>
 <p>Soft signals accept all three.</p>
-<p>EPICS accepts <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.Array1D" title="ophyd_async.core.Array1D"><code class="xref myst py py-data docutils literal notranslate"><span class="pre">Array1D</span></code></a> and <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.6.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> only. A PV always states the
+<p>EPICS accepts <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.Array1D" title="ophyd_async.core.Array1D"><code class="xref myst py py-data docutils literal notranslate"><span class="pre">Array1D</span></code></a> and <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.7.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> only. A PV always states the
 rank of its data: a Channel Access waveform and a PVA <code class="docutils literal notranslate"><span class="pre">NTScalarArray</span></code> are one
-dimensional, and a PVA <code class="docutils literal notranslate"><span class="pre">NTNDArray</span></code> is the image case that <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.6.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a>
+dimensional, and a PVA <code class="docutils literal notranslate"><span class="pre">NTNDArray</span></code> is the image case that <a class="reference external" href="https://numpy.org/devdocs/reference/generated/numpy.ndarray.html#numpy.ndarray" title="NumPy 2.7.dev0"><code class="iref myst docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a>
 already describes. <code class="docutils literal notranslate"><span class="pre">npt.NDArray</span></code> therefore asks for something no PV can
 provide, and raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> when the Signal is created:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">epics_signal_rw</span><span class="p">(</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="s2">"PV"</span><span class="p">)</span>

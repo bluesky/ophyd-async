@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.core._device &#8212; ophyd-async 0.21.7.dev4+g9905b28dc documentation</title>
+    <title>ophyd_async.core._device &#8212; ophyd-async 0.22.1.dev1+gc9b952835 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=157a510a"></script>
+    <script src="../../../_static/documentation_options.js?v=f746b395"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.21.7.dev4+g9905b28dc documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.21.7.dev4+g9905b28dc documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev1+gc9b952835 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev1+gc9b952835 documentation - Home"/>
   
   
 </a></div>
@@ -1299,7 +1299,8 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Defines a dictionary of Device children with arbitrary string keys.</span>
 
 <span class="sd">    Like [](#DeviceVector) but indexed by `str` rather than `int`, for when</span>
-<span class="sd">    sub-devices are more naturally addressed by name than by number.</span>
+<span class="sd">    sub-devices are more naturally addressed by name than by number. Keys must not</span>
+<span class="sd">    contain `.` or `:`, which separate the parts of a child's path.</span>
 
 <span class="sd">    :see-also: [](#implementing-devices) for examples of how to use this class.</span>
 <span class="sd">    """</span>
@@ -1323,6 +1324,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Expected str, got </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"."</span> <span class="ow">in</span> <span class="n">key</span> <span class="ow">or</span> <span class="s2">":"</span> <span class="ow">in</span> <span class="n">key</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"DeviceMap key </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2"> must not contain '.' or ':'"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Device</span><span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Expected Device, got </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
