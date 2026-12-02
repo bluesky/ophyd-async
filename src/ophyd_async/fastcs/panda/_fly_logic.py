@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import contextlib
 from collections import deque
 from dataclasses import dataclass, field
 from math import ceil
@@ -47,8 +46,10 @@ class PandaPrepareContext:
     offset: float
     has_pos_out: bool
     points_per_write: int
+    processed_lines: int = 0
     # Get the lengths of the last two table written to set the refill treshold
     last_table_lengths: deque[int] = field(default_factory=lambda: deque(maxlen=2))
+    append_status: AsyncStatus | None = None
 
 
 class SeqTableInfo(ConfinedModel):
@@ -113,7 +114,6 @@ class PosOutScaleOffset:
 class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContext]):
     seq: SeqBlock
     motor_pos_outs: dict[Motor, PosOutScaleOffset] = field(default_factory=dict)
-    _append_status: AsyncStatus | None = None
 
     def _split_repeats(self, repeats: int):
         """Split the total number of repeats into chunks of MAX_REPEATS."""
@@ -223,17 +223,19 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
             ctx.offset,
             ctx.has_pos_out,
         )
-        if len(ctx.last_table_lengths) == 0:
-            next_write = PandaSeqWrite.APPEND
-        elif len(ctx.path) == 0:
-            await asyncio.sleep(5)
-            next_write = PandaSeqWrite.APPEND_LAST
-        else:
-            await asyncio.sleep(5)
-            next_write = PandaSeqWrite.APPEND
-            await asyncio.sleep(5)
-        await table_next_write.set(next_write)
+        is_last = len(ctx.path) == 0
+        await table_next_write.set(
+            PandaSeqWrite.APPEND_LAST if is_last else PandaSeqWrite.APPEND
+        )
+
+        print(
+            f"[seq_write] mode ={'APPEND_LAST' if is_last else 'APPEND'},"
+            f"{len(rows)} rows, {len(ctx.path)} remaining"
+        )
+        print(rows.numpy_table())
+
         await self.seq.table.set(rows)
+        ctx.processed_lines += len(rows)
         ctx.last_table_lengths.append(len(rows))
 
     async def _append_and_monitor(self, ctx: PandaPrepareContext):
@@ -243,16 +245,17 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
             "table_line signal is not available on this PandA",
         )
 
-        async for line in observe_value(table_line):
-            processed_lines = 0
-            processed_lines += ctx.last_table_lengths[-1]
-            if line <= processed_lines:
-                continue
-            else:
+        stopped = AsyncStatus(wait_for_value(self.seq.active, False, timeout=None))
+
+        async for line in observe_value(table_line, done_status=stopped):
+            while ctx.path and line > ctx.processed_lines - ctx.last_table_lengths[-1]:
                 await self._append_to_table(ctx)
 
+                if not ctx.path:
+                    return
+
     async def on_prepare(self, value: ScanSpecInfo) -> PandaPrepareContext:
-        """Prepare the PandA bysetting up the sequence table and initial context."""
+        """Prepare the PandA by setting up the sequence table and initial context."""
         await self.seq.enable.set(PandaBitMux.ZERO)
         path = Path(value.spec.calculate())
         (
@@ -295,25 +298,23 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
         await wait_for_value(self.seq.active, True, timeout=1)
 
         if len(ctx.path) > 0:
-            self._append_status = AsyncStatus(self._append_and_monitor(ctx))
+            ctx.append_status = AsyncStatus(self._append_and_monitor(ctx))
         return ctx
 
     async def on_complete(self, ctx: PandaPrepareContext) -> None:
         """Wait for the PandA sequence to complete and clean up the append status."""
-        if self._append_status is not None:
-            await self._append_status
-            self._append_status = None
-
         await wait_for_value(self.seq.active, False, timeout=None)
+
+        if ctx.append_status is not None:
+            await ctx.append_status
+
+        if ctx.path:
+            raise RuntimeError(
+                f"Panda table append did not complete for {len(ctx.path)} points"
+            )
 
     async def stop(self):
         """Stop the PandA sequence and cancel any ongoing table appends."""
-        if self._append_status is not None:
-            self._append_status.task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await self._append_status
-            self._append_status = None
-
         await self.seq.enable.set(PandaBitMux.ZERO)
         await wait_for_value(self.seq.active, False, timeout=1)
 
