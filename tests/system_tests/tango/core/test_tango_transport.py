@@ -132,7 +132,7 @@ class _TestConfig(AttributeConfig):
             AttrDataFormat.SCALAR,
             tuple[str, bytes],
         ),  # not supported
-        (CmdArgType.DevEnum, AttrDataFormat.SCALAR, StrictEnum),
+        (CmdArgType.DevEnum, AttrDataFormat.SCALAR, str),
         (CmdArgType.DevState, AttrDataFormat.SCALAR, DevStateEnum),
         (CmdArgType.ConstDevString, AttrDataFormat.SCALAR, str),
         (CmdArgType.DevUChar, AttrDataFormat.SCALAR, int),
@@ -256,13 +256,7 @@ def test_get_python_type(tango_type, tango_format, expected):
         data_format=tango_format,
         data_type=tango_type,
     )
-    if tango_type is CmdArgType.DevEnum:
-        config.enum_labels = ["A", "B", "C"]
-        py_type = get_python_type(config)
-        assert py_type is not None
-        assert issubclass(py_type, StrictEnum)
-        assert [e.name for e in py_type] == ["A", "B", "C"]
-    elif tango_format == "bad_format":
+    if tango_format == "bad_format":
         with pytest.raises(TypeError) as exc:
             get_python_type(config)
         assert "Unknown Tango format" in str(exc.value)
@@ -730,6 +724,75 @@ async def test_tango_transport_get_datakey_enum(tango_test_device):
     datakey = await transport.get_datakey(trl)
     assert "choices" in datakey
     assert datakey["choices"] == ["A", "B"]
+
+
+# --------------------------------------------------------------------
+class ReorderedEnum(StrictEnum):
+    # The server has these labels in the opposite order
+    ON = "Switched On"
+    OFF = "Turned Off"
+
+
+class WrongEnum(StrictEnum):
+    ON = "Wrong On"
+    OFF = "Wrong Off"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("read_attr", ["enum_rw", "enum_readback"])
+async def test_enum_maps_by_server_label(tango_test_device, read_attr):
+    proxy = await DeviceProxy(tango_test_device)
+    await proxy.write_attribute("enum_rw", 0)
+    backend = TangoSignalBackend(
+        ReorderedEnum,
+        get_full_attr_trl(tango_test_device, read_attr),
+        get_full_attr_trl(tango_test_device, "enum_rw"),
+    )
+    await backend.connect(1)
+    assert await backend.get_value() == "Turned Off"
+    await backend.put(ReorderedEnum.ON)
+    # Check the index too, as a round trip would hide a wrong mapping
+    assert (await proxy.read_attribute("enum_rw")).value == 1
+
+
+@pytest.mark.asyncio
+async def test_enum_spectrum_maps_by_server_label(tango_test_device):
+    trl = get_full_attr_trl(tango_test_device, "enum_spectrum")
+    backend = await make_backend(Sequence[ReorderedEnum], trl)
+    await backend.put([ReorderedEnum.ON, ReorderedEnum.OFF])
+    proxy = await DeviceProxy(tango_test_device)
+    assert list((await proxy.read_attribute("enum_spectrum")).value) == [1, 0]
+    assert list(await backend.get_value()) == ["Switched On", "Turned Off"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "datatype, attr, message",
+    [
+        (WrongEnum, "enum_rw", "strictly equal"),
+        (Sequence[WrongEnum], "enum_spectrum", "strictly equal"),
+        (WrongEnum, "justvalue", "has type"),
+        (WrongEnum, "label", "has type"),
+    ],
+)
+async def test_enum_mismatch_raises_on_connect(
+    tango_test_device, datatype, attr, message
+):
+    trl = get_full_attr_trl(tango_test_device, attr)
+    with pytest.raises(TypeError, match=f"{attr}.*{message}"):
+        await make_backend(datatype, trl)
+
+
+@pytest.mark.asyncio
+async def test_enum_mismatch_on_write_trl_raises_on_connect(tango_test_device):
+    class AB(StrictEnum):
+        A = "A"
+        B = "B"
+
+    read_trl = get_full_attr_trl(tango_test_device, "test_enum")
+    write_trl = get_full_attr_trl(tango_test_device, "enum_rw")
+    with pytest.raises(TypeError, match="enum_rw.*strictly equal"):
+        await TangoSignalBackend(AB, read_trl, write_trl).connect(1)
 
 
 # ---------------------------------------------------------------------

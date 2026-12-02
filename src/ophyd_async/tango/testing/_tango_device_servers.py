@@ -362,6 +362,8 @@ class TestDevice(Device):
     _msg = "Hello"
 
     _test_enum = TestEnum.A
+    _enum_rw = 0
+    _enum_spectrum = np.array([0, 1], dtype=np.int16)
     _string_image = [["one", "two", "three"], ["four", "five", "six"]]
     _long_string_array = ([1, 2, 3], ["one", "two", "three"])
     _sequence = ["one", "two", "three"]
@@ -479,6 +481,38 @@ class TestDevice(Device):
     )
     def test_enum(self) -> TestEnum:
         return self._test_enum
+
+    @attribute(
+        dtype=tango.CmdArgType.DevEnum,
+        enum_labels=["Turned Off", "Switched On"],
+        access=AttrWriteType.READ_WRITE,
+    )
+    def enum_rw(self):
+        return self._enum_rw
+
+    def write_enum_rw(self, value):
+        self._enum_rw = value
+
+    @attribute(
+        dtype=tango.CmdArgType.DevEnum,
+        enum_labels=["Turned Off", "Switched On"],
+        access=AttrWriteType.READ,
+    )
+    def enum_readback(self):
+        return self._enum_rw
+
+    @attribute(
+        dtype=tango.CmdArgType.DevEnum,
+        dformat=AttrDataFormat.SPECTRUM,
+        max_dim_x=3,
+        enum_labels=["Turned Off", "Switched On"],
+        access=AttrWriteType.READ_WRITE,
+    )
+    def enum_spectrum(self):
+        return self._enum_spectrum
+
+    def write_enum_spectrum(self, value):
+        self._enum_spectrum = value
 
     @command(
         dtype_out=CmdArgType.DevVarLongStringArray,
