@@ -17,6 +17,7 @@
 - Renamed `MotorFlyCtx` to `MotorPrepareCtx`, `PmacFlyCtx` and `PmacPrepareContext` to `PmacPrepareCtx`, and `SimMotorMoveLogic` to `SimMotorLogic`.
 - `Motor` writes `.STOP` and waits for `.DMOV` on every `unstage()`, even when it looks stopped.
 - Needs `typing-extensions>=4.14`.
+- Tango enum signals map by the server's labels, as EPICS does, and support `SubsetEnum` and `SupersetEnum`. A datatype that does not match the labels, or an enum on an attribute that is not a `DevEnum`, raises `TypeError` on connect. A `DevEnum` signal with no datatype is inferred as `str` (#1287).
 
 ### Added
 
