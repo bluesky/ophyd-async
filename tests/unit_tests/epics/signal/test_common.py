@@ -5,16 +5,14 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
-from ophyd_async.core import Array1D, StrictEnum, SupersetEnum
+from ophyd_async.core import (
+    Array1D,
+    StrictEnum,
+    SubsetEnum,
+    SupersetEnum,
+    get_supported_values,
+)
 from ophyd_async.epics.core import epics_signal_rw
-
-# get_supported_values reconciles a PV's live enum choices against a
-# user-supplied StrictEnum/SupersetEnum class at connect time - it's called
-# automatically inside signal connection, a caller never invokes it
-# directly (they just get a clear TypeError from connect() if their enum
-# doesn't match) - checked, nothing here looks missing from the public
-# interface.
-from ophyd_async.epics.core._util import get_supported_values  # noqa: PLC2701
 
 
 def test_given_a_non_enum_passed_to_get_supported_enum_then_raises():
@@ -56,6 +54,15 @@ def test_given_a_supplied_enum_that_matches_the_pv_choices_then_enum_type_is_ret
     assert len(supported_vals) == 2
     assert "test_1" in supported_vals
     assert "test_2" in supported_vals
+
+
+def test_given_subsetenum_with_a_value_not_in_the_choices_then_raises():
+    class MyEnum(SubsetEnum):
+        TEST = "test"
+        MISSING = "missing"
+
+    with pytest.raises(TypeError, match="to be a subset of them."):
+        get_supported_values("", MyEnum, ("test", "other"))
 
 
 def test_given_supersetenum_that_partial_matches_are_valid():
