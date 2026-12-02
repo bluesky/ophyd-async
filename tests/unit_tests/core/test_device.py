@@ -395,6 +395,14 @@ def test_setitem_with_non_device_value(collection_cls, key):
         collection[key] = "not_a_device"
 
 
+@pytest.mark.parametrize("key", ["a.b", "a:b"])
+def test_device_map_rejects_keys_with_dots_or_colons(key):
+    with pytest.raises(ValueError, match="must not contain"):
+        DeviceMap({key: Device()})
+    with pytest.raises(ValueError, match="must not contain"):
+        DeviceMap()[key] = Device()
+
+
 def test_device_map_bans_device_attributes():
     # A DeviceMap child must be set via `device_map[key] = child` so it gets a
     # string key; setting a Device as an attribute is rejected (but `parent`
