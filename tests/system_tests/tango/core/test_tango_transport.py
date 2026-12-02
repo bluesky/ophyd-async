@@ -791,7 +791,7 @@ async def test_enum_mismatch_on_write_trl_raises_on_connect(tango_test_device):
 
     read_trl = get_full_attr_trl(tango_test_device, "test_enum")
     write_trl = get_full_attr_trl(tango_test_device, "enum_rw")
-    with pytest.raises(TypeError, match="enum_rw.*strictly equal"):
+    with pytest.raises(NotConnectedError, match="enum_rw.*strictly equal"):
         await TangoSignalBackend(AB, read_trl, write_trl).connect(1)
 
 
