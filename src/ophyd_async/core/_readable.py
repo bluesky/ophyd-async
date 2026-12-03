@@ -445,7 +445,9 @@ class StandardReadable(
         `DeviceMap` or other `Device`.
         """
         self._readables = dict(self._default_readables)
-        for readable in _standard_readables_below(self):
+        for readable in walk_devices(
+            self, match=StandardReadable, recurse_on_match=False
+        ).values():
             readable.reset_readable_formats()
 
     @overload
@@ -508,15 +510,6 @@ class StandardReadable(
         )
         for device in devices:
             self.set_readable_format(device, format)
-
-
-def _standard_readables_below(device: Device) -> Iterator[StandardReadable]:
-    """Yield the nearest `StandardReadable`s below a Device, looking through others."""
-    for _, child in device.children():
-        if isinstance(child, StandardReadable):
-            yield child
-        else:
-            yield from _standard_readables_below(child)
 
 
 #: The readable formats of the `StandardReadable`s in a Device tree:

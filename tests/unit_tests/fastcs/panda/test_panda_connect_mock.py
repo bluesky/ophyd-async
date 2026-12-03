@@ -11,8 +11,9 @@ from ophyd_async.core import (
     Device,
     DeviceVector,
     NotConnectedError,
+    SignalRW,
     init_devices,
-    walk_rw_signals,
+    walk_devices,
 )
 from ophyd_async.epics.core import PviDeviceConnector, PviTree, SignalDetails
 from ophyd_async.fastcs.core import fastcs_connector
@@ -148,7 +149,7 @@ async def test_pulse_connects_with_optional_time_units(unit_fields, monkeypatch)
 
     await pulse.connect()
 
-    signals = walk_rw_signals(pulse)
+    signals = walk_devices(pulse, match=SignalRW)
     for field in ("delay_units", "step_units", "width_units"):
         units = getattr(pulse, field)
         if field in unit_fields:

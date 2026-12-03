@@ -22,7 +22,6 @@ from ophyd_async.core import (
     Table,
     walk_config_signals,
     walk_devices,
-    walk_rw_signals,
 )
 
 from ._utils import T
@@ -91,7 +90,7 @@ def get_current_settings(
     if only_config:
         signals = yield from wait_for_awaitable(walk_config_signals(device))
     else:
-        signals = walk_rw_signals(device)
+        signals = walk_devices(device, match=SignalRW)
     named_values = yield from _get_values_of_signals(signals)
     signal_values = {signals[name]: value for name, value in named_values.items()}
     return Settings(device, signal_values)
@@ -118,7 +117,7 @@ def store_snapshot(
     if only_config:
         signals = yield from wait_for_awaitable(walk_config_signals(device))
     else:
-        signals = walk_rw_signals(device)
+        signals = walk_devices(device, match=SignalRW)
     values = yield from _get_values_of_signals(signals)
     data = {
         "version": _SNAPSHOT_VERSION,

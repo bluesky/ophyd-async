@@ -6,7 +6,7 @@ from typing import Any, Generic
 from ._device import DeviceT
 from ._readable import ReadableFormats, StandardReadable, StandardReadableFormat
 from ._settings import Settings
-from ._signal import walk_devices, walk_rw_signals
+from ._signal import SignalRW, walk_devices
 
 
 class DeviceSnapshot(Generic[DeviceT]):
@@ -43,7 +43,7 @@ class DeviceSnapshot(Generic[DeviceT]):
         formats: Mapping[tuple[str, str], StandardReadableFormat | None] | None = None,
     ):
         self.device = device
-        signals = walk_rw_signals(device)
+        signals = walk_devices(device, match=SignalRW)
         # Every Device in the tree by its path, with "" for the root
         tree = {"": device, **walk_devices(device)}
         problems = []
