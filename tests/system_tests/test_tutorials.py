@@ -29,7 +29,13 @@ def expected_scan_output():
 
 
 @pytest.mark.parametrize(
-    "module", ["ophyd_async.sim", "ophyd_async.epics.demo", "ophyd_async.tango.demo"]
+    "module",
+    [
+        "ophyd_async.sim",
+        "ophyd_async.epics.demo",
+        "ophyd_async.tango.demo",
+        "ophyd_async.fastcs.demo",
+    ],
 )
 def test_implementing_devices(module, capsys, expected_scan_output):
     with patch("matplotlib.get_backend"):
