@@ -506,7 +506,7 @@ async def test_seq_scanspec_stop_mid_scan_stops_appending(chunked_flyer):
     assert len(_written_chunks(seq)) == 2
 
 
-@pytest.mark.parametrize("missing", ["table_next_write", "table_clear", "table_line"])
+@pytest.mark.parametrize("missing", ["table_next_write", "table_clear"])
 async def test_seq_scanspec_missing_signal_errors(chunked_flyer, missing):
     flyer, _, seq, info = chunked_flyer
     object.__setattr__(seq, missing, None)

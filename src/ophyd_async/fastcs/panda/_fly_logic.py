@@ -240,10 +240,7 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
 
     async def _append_and_monitor(self, ctx: PandaPrepareContext):
         """Continuously monitor the table line and append new rows as needed."""
-        table_line = error_if_none(
-            self.seq.table_line,
-            "table_line signal is not available on this PandA",
-        )
+        table_line = self.seq.table_line
 
         stopped = AsyncStatus(wait_for_value(self.seq.active, False, timeout=None))
 

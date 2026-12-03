@@ -120,7 +120,7 @@ class SeqBlock(Device):
     prescale_units: SignalRW[PandaTimeUnits]
     enable: SignalRW[PandaBitMux]
     posa: SignalRW[PandaPosMux]
-    table_line: SignalR[int] | None
+    table_line: SignalR[int]
     table_clear: TriggerableCommand | None
     table_next_write: SignalRW[PandaSeqWrite] | None
 
