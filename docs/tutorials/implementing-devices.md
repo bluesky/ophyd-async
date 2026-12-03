@@ -78,7 +78,15 @@ In [1]:
 :::{tab-item} FastCS
 :sync: fastcs
 
-TODO
+```
+$ ipython --matplotlib=qt6 -i -m ophyd_async.fastcs.demo
+Python 3.11.15 (main, Jun 11 2026, 04:03:40) [Clang 22.1.3 ]
+Type 'copyright', 'credits' or 'license' for more information
+IPython 9.17.1 -- An enhanced Interactive Python. Type '?' for help.
+
+In [1]: 
+```
+
 :::
 
 ::::
@@ -155,7 +163,19 @@ There is no introspection of child devices of a device in TANGO, if we tell the 
 :::{tab-item} FastCS
 :sync: fastcs
 
-TODO
+```{literalinclude} ../../src/ophyd_async/fastcs/demo/__main__.py
+:language: python
+:emphasize-lines: 19-
+```
+
+The FastCS server serves its PVs over EPICS PV Access, so like the EPICS demo we pick a random PV prefix to avoid PV name clashes, then start the demo FastCS server using this prefix. Starting the server here is done just for the demo, in production the FastCS server would already be running before you started bluesky.
+
+We then pass the PV prefix for each Device down using prior knowledge about the Devices that this particular server creates. For example, we know that there will be a `DemoStage`, and all its PVs will start with `prefix + "STAGE:"`.
+
+```{note}
+FastCS serves a [PVI](https://github.com/epics-containers/pvi) structure for each Device, which lists its Signals and child Devices. If we tell the server to make 3 channels on the point detector, the ophyd-async device will discover them from PVI when it connects, so we don't need to tell it how many channels there are.
+```
+
 :::
 
 ::::
@@ -228,7 +248,12 @@ When the Device is instantiated, the [](#TangoDevice) baseclass will look at all
 :::{tab-item} FastCS
 :sync: fastcs
 
-TODO
+```{literalinclude} ../../src/ophyd_async/fastcs/demo/_point_detector_channel.py
+:language: python
+```
+
+There are no PV suffixes here: when the Device is connected, the PVI structure that FastCS serves for it is used to find the PV for each Signal from its name. In this case if the demo's prefix was `PREFIX:`, then the first channel's `value` would have PV `PREFIX:DET:Channel:1:Value`, but we don't need to know this, as PVI tells us.
+
 :::
 
 ::::
@@ -282,7 +307,14 @@ Whilst it is not required for the call to `super().__init__` to be made after al
 :::{tab-item} FastCS
 :sync: fastcs
 
-TODO
+```{literalinclude} ../../src/ophyd_async/fastcs/demo/_point_detector.py
+:language: python
+```
+
+Unlike the EPICS and Tango Devices, the [](#DeviceVector) is declared via a type hint like the Signals, as we don't need to tell it how many channels there are. It is created empty, then a `DemoPointDetectorChannel` is added for each channel listed in the PVI structure when the Device connects. The [](#StandardReadableFormat.CHILD) annotation is applied to each of these channels as they are added, so they all contribute to `read()` and `read_configuration()`.
+
+The `__init__` method just makes a [](#fastcs_connector) for the PV prefix, which will read the PVI structure for the Device when it connects, and passes it to `super().__init__`.
+
 :::
 
 ::::
@@ -342,7 +374,11 @@ the readback signal to match the device.
 :::{tab-item} FastCS
 :sync: fastcs
 
-TODO
+```{literalinclude} ../../src/ophyd_async/fastcs/demo/_motor.py
+:language: python
+```
+
+
 :::
 
 ::::
@@ -386,7 +422,11 @@ Like `DemoPointDetector`, the TRLs are specified explicitly in code and passed i
 :::{tab-item} FastCS
 :sync: fastcs
 
-TODO
+```{literalinclude} ../../src/ophyd_async/fastcs/demo/_stage.py
+:language: python
+```
+Like the Signals, the motors are created from their type hints when the stage is instantiated, then the PVI structure tells each of them where its PVs are when the stage connects. [](#StandardReadableFormat.CHILD) adds each motor's `read()` and `read_configuration()` into the stage's.
+
 :::
 
 ::::
