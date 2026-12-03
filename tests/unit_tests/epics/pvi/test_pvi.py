@@ -262,3 +262,16 @@ async def test_device_map_is_empty_in_mock_mode():
     assert isinstance(test_device.device_map, DeviceMap)
     assert test_device.device_map.name == "test_device-device_map"
     assert len(test_device.device_map) == 0
+
+
+class ReadableWithDeviceVector(StandardReadable):
+    channel: A[DeviceVector[SignalR[int]], Format.HINTED_SIGNAL]
+
+
+async def test_format_applies_to_device_vector_filled_at_connect():
+    async with init_devices(mock=True):
+        test_device = with_pvi_connector(ReadableWithDeviceVector, "PREFIX:")
+
+    fields = ["test_device-channel-1", "test_device-channel-2"]
+    assert test_device.hints == {"fields": fields}
+    assert list(await test_device.describe()) == fields

@@ -7,11 +7,11 @@ from typing import Any, cast
 from bluesky.protocols import HasHints, Hints, Reading
 from event_model import DataKey
 
-from ._device import Device, DeviceMap, DeviceVector
+from ._device import Device, DeviceMap, DeviceMock, DeviceVector
 from ._protocol import AsyncConfigurable, AsyncReadable, AsyncStageable
 from ._signal import SignalR
 from ._standard_base import _StandardBase
-from ._utils import merge_gathered_dicts
+from ._utils import DEFAULT_TIMEOUT, merge_gathered_dicts
 
 
 class StandardReadableFormat(Enum):
@@ -102,6 +102,20 @@ class StandardReadable(_StandardBase, AsyncReadable, AsyncConfigurable, HasHints
     _describe_funcs: tuple[Callable[[], Awaitable[dict[str, DataKey]]], ...] = ()
     _read_funcs: tuple[Callable[[], Awaitable[dict[str, Reading]]], ...] = ()
     _has_hints: tuple[HasHints, ...] = ()
+    _unfilled_device_dicts: tuple[
+        tuple[DeviceVector | DeviceMap, StandardReadableFormat], ...
+    ] = ()
+
+    async def connect(
+        self,
+        mock: bool | DeviceMock = False,
+        timeout: float = DEFAULT_TIMEOUT,
+        force_reconnect: bool = False,
+    ) -> None:
+        await super().connect(mock, timeout, force_reconnect)
+        unfilled, self._unfilled_device_dicts = self._unfilled_device_dicts, ()
+        for device_dict, format in unfilled:
+            self.add_readables(list(device_dict.values()), format)
 
     async def describe_configuration(self) -> dict[str, DataKey]:
         return await merge_gathered_dicts(
@@ -213,6 +227,9 @@ class StandardReadable(_StandardBase, AsyncReadable, AsyncConfigurable, HasHints
         - [](#bluesky.protocols.Stageable)
         - [](#bluesky.protocols.HasHints)
 
+        A `DeviceVector` or `DeviceMap` contributes its entries. If it has none yet,
+        as when they are filled from PVI, they are added when this Device connects.
+
         :param devices: The devices to be added
         :param format:
             Determines which of the devices functions are added to which verb as
@@ -225,6 +242,12 @@ class StandardReadable(_StandardBase, AsyncReadable, AsyncConfigurable, HasHints
             return device
 
         for device in devices:
+            if isinstance(device, (DeviceVector, DeviceMap)):
+                if device:
+                    self.add_readables(list(device.values()), format)
+                else:
+                    self._unfilled_device_dicts += ((device, format),)
+                continue
             match format:
                 case StandardReadableFormat.CHILD:
                     if isinstance(device, AsyncConfigurable):
