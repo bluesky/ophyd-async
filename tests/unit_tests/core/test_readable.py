@@ -13,9 +13,11 @@ from ophyd_async.core import (
     DeviceVector,
     MockSignalBackend,
     SignalR,
+    SignalRW,
     StandardReadable,
     TransitionError,
     YamlSettingsProvider,
+    merge_gathered_dicts,
     soft_signal_r_and_setter,
     soft_signal_rw,
     walk_config_signals,
@@ -165,14 +167,15 @@ async def test_add_children_as_readables_registers_in_declaration_order():
 def test_standard_readable_add_children_cm_device_with_mappings(device_type, keys):
     sr = StandardReadable()
 
-    # A DeviceVector/DeviceMap registers its values, not itself
+    # A DeviceVector/DeviceMap registers itself, and stands for its values when a
+    # verb runs
     devices = [MagicMock(spec=SignalR) for _ in range(3)]
     device = device_type(dict(zip(keys, devices, strict=True)))
 
     with sr.add_children_as_readables():
         sr.a = device
 
-    assert list(sr.get_readable_formats()) == [(d, Format.CHILD) for d in devices]
+    assert list(sr.get_readable_formats()) == [(device, Format.CHILD)]
 
 
 def test_standard_readable_add_children_cm_filters_non_devices():
@@ -652,10 +655,19 @@ async def test_set_readable_format_affects_staging_of_later_runs():
     await sr.unstage()
 
 
-def test_set_readable_format_rejects_non_signal_for_signal_format():
+@pytest.mark.parametrize(
+    "make_child, message",
+    [
+        (lambda: Device(name="child"), "is not a SignalR"),
+        (lambda: DeviceMap[_Axis]({}), "is not declared to hold SignalR"),
+        (lambda: DeviceVector[Device]({}), "is not declared to hold SignalR"),
+    ],
+)
+def test_set_readable_format_rejects_non_signal_for_signal_format(make_child, message):
+    """Refuse a signal format for a non-signal or a container of non-signals."""
     sr = StandardReadable(name="sr")
-    sr.child = child = Device(name="child")
-    with pytest.raises(TypeError, match="is not a SignalR"):
+    sr.child = child = make_child()
+    with pytest.raises(TypeError, match=message):
         sr.set_readable_format(child, Format.CONFIG_SIGNAL)
 
 
@@ -752,3 +764,106 @@ def test_walk_config_signals_follows_registered_config_signals():
         "inner.config": outer.inner.config,
         "config": outer.config,
     }
+
+
+class _Axis(StandardReadable):
+    def __init__(self, name: str = "") -> None:
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.limit = soft_signal_rw(float, 1.0)
+        super().__init__(name)
+
+
+class _Stage(StandardReadable):
+    def __init__(self, name: str = "") -> None:
+        with self.add_children_as_readables(Format.CHILD):
+            self.axes = DeviceMap[_Axis]({})
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.readbacks = DeviceVector[SignalR[float]]({})
+        self.settings = DeviceMap[SignalRW[float]]({})
+        super().__init__(name)
+
+
+async def test_containers_contribute_the_entries_they_hold_when_a_verb_runs():
+    """Contribute entries added to containers after they were registered."""
+    stage = _Stage()
+    stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
+    # what a connector does at connect
+    stage.axes["x"] = _Axis()
+    stage.readbacks[1] = soft_signal_r_and_setter(float, 3.0)[0]
+    stage.settings["gain"] = soft_signal_rw(float, 2.0)
+    stage.set_name("stage")
+
+    assert sorted(await stage.describe_configuration()) == [
+        "stage-axes-x-limit",
+        "stage-settings-gain",
+    ]
+    assert sorted(await stage.read_configuration()) == [
+        "stage-axes-x-limit",
+        "stage-settings-gain",
+    ]
+    assert list(await stage.describe()) == ["stage-readbacks-1"]
+    assert list(await stage.read()) == ["stage-readbacks-1"]
+    assert stage.hints == {"fields": ["stage-readbacks-1"]}
+    await stage.stage()
+    assert await stage.readbacks[1].read(cached=True)
+    await stage.unstage()
+
+
+async def test_an_entry_with_its_own_format_is_not_counted_twice():
+    """Contribute an entry given a format of its own once, with that format."""
+    stage = _Stage(name="stage")
+    stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
+    stage.settings["gain"] = soft_signal_rw(float, 4.0)
+    stage.settings["count"] = soft_signal_rw(float, 3.0)
+    stage.set_name("stage")
+    stage.set_readable_format(stage.settings["count"], Format.HINTED_SIGNAL)
+
+    assert list(await stage.read_configuration()) == ["stage-settings-gain"]
+    assert list(await stage.read()) == ["stage-settings-count"]
+
+
+async def test_a_container_answering_the_verbs_itself_is_not_expanded():
+    """Contribute the configuration of a container that defines its own."""
+
+    class Settings(DeviceMap[SignalR[float]]):
+        async def read_configuration(self):
+            return await merge_gathered_dicts([s.read() for s in self.values()])
+
+        async def describe_configuration(self):
+            return await merge_gathered_dicts([s.describe() for s in self.values()])
+
+    sr = StandardReadable(name="board")
+    sr.settings = settings = Settings({})
+    sr.set_readable_format(settings, Format.CHILD)
+    settings["gain"] = soft_signal_rw(float, 4.0)
+    sr.set_name("board")
+
+    assert list(await sr.read_configuration()) == ["board-settings-gain"]
+    assert await sr.read() == {}
+
+
+async def test_a_container_with_a_signal_format_refuses_a_non_signal_entry():
+    """Raise when a verb finds a non-signal in a container with a signal format."""
+    sr = StandardReadable(name="sr")
+    sr.settings = settings = DeviceMap({})
+    sr.set_readable_format(settings, Format.CONFIG_SIGNAL)
+    settings["axis"] = _Axis()
+
+    with pytest.raises(TypeError, match="is not a SignalR"):
+        await sr.read_configuration()
+
+
+def test_a_container_format_survives_a_snapshot_round_trip(RE, tmp_path):
+    """Store and load a format given to a container after construction."""
+    provider = YamlSettingsProvider(tmp_path)
+    stage = _Stage(name="stage")
+    stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
+    fresh = _Stage(name="fresh")
+
+    def my_plan():
+        yield from store_snapshot(provider, "container", stage)
+        snapshot = yield from retrieve_snapshot(provider, "container", fresh)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+
+    RE(my_plan())
+    assert (fresh.settings, Format.CONFIG_SIGNAL) in list(fresh.get_readable_formats())
