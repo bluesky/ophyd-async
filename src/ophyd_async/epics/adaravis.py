@@ -62,6 +62,7 @@ class AravisTriggerLogic(DetectorTriggerLogic):
     driver: AravisDriverIO
     process_plugin: NDProcessIO | None
     override_deadtime: float | None = None
+    trigger_source: AravisTriggerSource | str = AravisTriggerSource.LINE1
 
     def config_sigs(self) -> set[SignalR]:
         return {self.driver.model}
@@ -77,13 +78,13 @@ class AravisTriggerLogic(DetectorTriggerLogic):
         await prepare_exposures(self.driver, num, livetime, deadtime)
 
     async def prepare_edge(self, num: int, livetime: float):
-        # Trigger on the rising edge of Line1
+        # Trigger on the rising edge of the configured trigger source
         # trigger mode must be set first and on its own!
         # Hardware race condition in Aravis firmware requires setting trigger mode
         # separately before trigger source to avoid undefined behavior.
         # https://github.com/AravisProject/aravis/issues/1045
         await self.driver.trigger_mode.set(OnOff.ON)
-        await self.driver.trigger_source.set(AravisTriggerSource.LINE1)
+        await self.driver.trigger_source.set(AravisTriggerSource(self.trigger_source))
         await prepare_exposures(self.driver, num, livetime)
 
     async def prepare_exposures_per_collection(self, exposures_per_collection: int):
@@ -105,6 +106,9 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
     :param override_deadtime:
         If provided, this value is used for deadtime instead of looking up
         based on camera model.
+    :param trigger_source:
+        Camera input line to use for external triggers, defaults to `Line1`.
+        Any trigger source the camera supports may be given as a string.
     :param plugins:
         Additional areaDetector plugins to include. "proc" is reserved: use
         proc_suffix instead.
@@ -119,6 +123,7 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
         driver_suffix: str = "cam1:",
         proc_suffix: str | None = None,
         override_deadtime: float | None = None,
+        trigger_source: AravisTriggerSource | str = AravisTriggerSource.LINE1,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
         name: str = "",
@@ -130,7 +135,9 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
             prefix,
             *writer_factories,
             acquire_logic=ADAcquireLogic(driver),
-            trigger_logic=AravisTriggerLogic(driver, proc, override_deadtime),
+            trigger_logic=AravisTriggerLogic(
+                driver, proc, override_deadtime, trigger_source
+            ),
             plugins=plugins,
             config_sigs=config_sigs,
             name=name,
