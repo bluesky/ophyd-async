@@ -16,10 +16,31 @@ from ._io import ADBaseIO, ADState, NDCBFlushOnSoftTrgMode, NDCircularBuffIO
 
 
 class ADAcquireLogic(DetectorAcquireLogic):
+    """Arm and disarm an areaDetector driver.
+
+    :param driver: The areaDetector driver to arm.
+    :param driver_armed_signal:
+        The signal to watch for the driver having armed, if it is not `acquire`.
+    :param wait_for_plugins:
+        Whether the detector should wait for its plugins to drain before it
+        reports acquisition as complete. `WaitForPlugins` makes the driver's
+        `AcquireBusy` wait for the number of queued arrays to reach zero, and
+        `wait_for_idle` blocks on the `acquire` put callback, so turning it on
+        is what makes a step scan read plugin scalars for the frame it just
+        took rather than the one before. Defaults to on, since racing is
+        silent and the wait costs nothing when a file writer is the slowest
+        thing in the chain anyway. Turn it off for a detector whose plugin
+        chain must not gate acquisition.
+    :param timeout: How long to wait for the driver to arm and to return to idle.
+
+    `ensure_ready` also resets the driver's `ArrayCounter` to 0.
+    """
+
     def __init__(
         self,
         driver: ADBaseIO,
         driver_armed_signal: SignalR[bool] | None = None,
+        wait_for_plugins: bool = True,
         timeout: float = DEFAULT_TIMEOUT,
     ):
         self.driver = driver
@@ -27,8 +48,21 @@ class ADAcquireLogic(DetectorAcquireLogic):
             self.driver_armed_signal = driver_armed_signal
         else:
             self.driver_armed_signal = driver.acquire
+        self.wait_for_plugins = wait_for_plugins
         self.timeout = timeout
         self.acquire_status: AsyncStatus | None = None
+
+    async def ensure_ready(self):
+        # Stop first: WaitForPlugins is latched and has no _RBV, so set it once
+        # per scan while the driver is known to be idle rather than on the
+        # latency path before every arm. Always written, never left at whatever
+        # the IOC happened to boot with, so a scan does not depend on who
+        # touched the PV last.
+        await self.ensure_stopped()
+        await asyncio.gather(
+            self.driver.wait_for_plugins.set(self.wait_for_plugins),
+            self.driver.array_counter.set(0),
+        )
 
     async def start_acquiring(self):
         self.acquire_status = await set_and_wait_for_other_value(
@@ -57,7 +91,14 @@ class ADContAcqAcquireLogic(DetectorAcquireLogic):
     """Gate continuous acquisition using the circular buffer (CB) plugin.
 
     The CB plugin must read directly from the driver, so `stage()` raises if its
-    `NDArrayPort` is not the driver's port.
+    `NDArrayPort` is not the driver's port. `stage()` also resets the driver's
+    `ArrayCounter` to 0; the CB plugin's own counter is left alone.
+
+    Deliberately has no `wait_for_plugins` equivalent to [](#ADAcquireLogic).
+    That setting gates the driver's `AcquireBusy` going to 0 at the end of an
+    acquisition, and here the driver is always acquiring, so there is no such
+    transition to wait on. `wait_for_idle` waits on the circular buffer's
+    capture instead.
 
     :param driver: The continuously acquiring detector driver
     :param cb_plugin: The circular buffer plugin gating downstream plugins
@@ -100,6 +141,7 @@ class ADContAcqAcquireLogic(DetectorAcquireLogic):
         await self.ensure_stopped()
 
         await asyncio.gather(
+            self.driver.array_counter.set(0),
             self.cb_plugin.enable_callbacks.set(EnableDisable.ENABLE),
             self.cb_plugin.pre_count.set(0),
             # Set preset trigger count to 0 to allow triggering to continue indefinitely
