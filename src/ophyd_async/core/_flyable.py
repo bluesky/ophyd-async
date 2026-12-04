@@ -28,10 +28,10 @@ from ._utils import (
     cancel_and_wait,
 )
 
-#: The per-scan info passed to `FlyableLogic.prepare_to_fly` (often a
-#: [`scanspec.core.Path`](inv:scanspec#scanspec.core.Path), but any type).
+#: The per-scan info passed to `FlyableLogic.prepare_to_fly`, e.g. `FlyMotorInfo`.
 PrepareT = TypeVar("PrepareT")
 #: The context yielded by `FlyableLogic.prepare_to_fly` and passed on to `fly`.
+#: It is private to the logic that defines it, so its contents are not public API.
 #: Defaults to `None`, for flyers that carry no state from prepare to fly.
 CtxT = TypeVarWithDefault("CtxT", default=None)
 
@@ -51,7 +51,9 @@ class FlyableLogic(Logic, Generic[PrepareT, CtxT]):
     and it is passed to `fly` and to the next `prepare_to_fly`. `StandardFlyable`
     holds it from a finished `prepare()` until the next `stage()` and enforces the
     call ordering, so subclasses do not need to guard against being called out of
-    order.
+    order. The context is private to the logic that defines it: name its class
+    with a leading underscore and keep it out of `__all__`, so its contents can
+    change in any release.
 
     The type parameters are the per-scan info `PrepareT` and the context `CtxT`,
     which defaults to `None`, so `FlyableLogic[PrepareT]` is a logic without one.
