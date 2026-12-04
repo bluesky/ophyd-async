@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
+
 ### Changed
 
 - `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.

@@ -28,8 +28,7 @@ from ._utils import (
     cancel_and_wait,
 )
 
-#: The per-scan info passed to `FlyableLogic.prepare_to_fly` (often a
-#: [`scanspec.core.Path`](inv:scanspec#scanspec.core.Path), but any type).
+#: The per-scan info passed to `FlyableLogic.prepare_to_fly`, e.g. `FlyMotorInfo`.
 PrepareT = TypeVar("PrepareT")
 #: The context yielded by `FlyableLogic.prepare_to_fly` and passed on to `fly`.
 #: Defaults to `None`, for flyers that carry no state from prepare to fly.

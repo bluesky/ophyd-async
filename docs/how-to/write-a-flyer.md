@@ -83,7 +83,7 @@ dataclass of everything `prepare_to_fly` works out:
 
 ```{literalinclude} ../../src/ophyd_async/epics/motor.py
 :language: python
-:pyobject: MotorPrepareCtx
+:pyobject: _MotorPrepareCtx
 ```
 
 `prepare_to_fly` validates the requested velocity and the run-up and run-down positions
