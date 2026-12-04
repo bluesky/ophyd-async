@@ -46,7 +46,9 @@ class HVResetTrigger(TriggerableCommand):
 
     async def _trigger(self) -> None:
         reset_time = await self.hv_reset_duration().get_value()
-        await self.underlying_trigger().trigger(reset_time + 5)
+        await self.underlying_trigger().trigger(
+            (reset_time + self._timeout) if self._timeout else reset_time
+        )
 
     def __init__(
         self,
@@ -59,7 +61,7 @@ class HVResetTrigger(TriggerableCommand):
         backend = SoftCommandBackend(command, sig)
         self.underlying_trigger = underlying_trigger
         self.hv_reset_duration = hv_reset_duration
-        super().__init__(backend, timeout=None, name=name)
+        super().__init__(backend, name=name)
 
 
 class EigerDetectorIO(Device):
