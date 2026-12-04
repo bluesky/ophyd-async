@@ -41,10 +41,7 @@ info passed to `prepare()`; and `CtxT`, the context `prepare_to_fly` passes to `
 `prepare_to_fly` as `previous_ctx` (`None` for the first since `stage()`). It defaults
 to `None`, so `FlyableLogic[PrepareT]` carries no state and its `prepare_to_fly` yields
 `None` first. `prepare()` keeps the context only if `prepare_to_fly` finishes, so a
-failed one leaves nothing to kick off. The context is private to your logic, not
-public API: name its class with a leading underscore (e.g. `_MotorPrepareCtx`) and keep
-it out of `__all__`, so you can change what it holds without a breaking change. Fill in
-the hooks that your hardware needs:
+failed one leaves nothing to kick off. Fill in the hooks that your hardware needs:
 
 | Method | Default behaviour | Override to… |
 |--------|-------------------|--------------|
