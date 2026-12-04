@@ -47,7 +47,7 @@ class PmacScanInfo:
 
 
 @dataclass
-class PmacPrepareCtx:
+class _PmacPrepareCtx:
     """What a PMAC fly scan needs after `prepare_to_fly` has worked it out."""
 
     #: The path to fly, consumed a slice at a time as the trajectory runs.
@@ -61,7 +61,7 @@ class PmacPrepareCtx:
     loaded: int = 0
 
 
-class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
+class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, _PmacPrepareCtx]):
     def __init__(self, pmac: PmacIO) -> None:
         self.pmac = pmac
         # The CS and motors of the last prepare, so ensure_stopped() can halt them.
@@ -71,8 +71,8 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
         self._motors: list[Motor] = []
 
     async def prepare_to_fly(
-        self, name: str, value: PmacScanInfo, previous_ctx: PmacPrepareCtx | None
-    ) -> AsyncGenerator[PmacPrepareCtx, None]:
+        self, name: str, value: PmacScanInfo, previous_ctx: _PmacPrepareCtx | None
+    ) -> AsyncGenerator[_PmacPrepareCtx, None]:
         path = Path(value.spec.calculate())
         first_slice = path.consume(SLICE_SIZE)
         self._motors = first_slice.axes()
@@ -81,7 +81,7 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
         ramp_up_pos, ramp_up_time = calculate_ramp_position_and_duration(
             first_slice, motor_info, True, value.ramp_time
         )
-        ctx = PmacPrepareCtx(
+        ctx = _PmacPrepareCtx(
             path=path,
             motor_info=motor_info,
             ramp_up_time=ramp_up_time,
@@ -93,7 +93,7 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
             self._move_to_start(motor_info, ramp_up_pos),
         )
 
-    async def fly(self, ctx: PmacPrepareCtx) -> AsyncGenerator[KICKED_OFF, None]:
+    async def fly(self, ctx: _PmacPrepareCtx) -> AsyncGenerator[KICKED_OFF, None]:
         """Execute the trajectory, appending the rest of the path as it runs."""
         trajectory = self.pmac.trajectory
         async with trajectory.execute_profile.set(True, timeout=None) as execute:
@@ -193,7 +193,7 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
                 ) from exc
 
     async def _append_trajectory(
-        self, ctx: PmacPrepareCtx, slice: Slice, path_length: int
+        self, ctx: _PmacPrepareCtx, slice: Slice, path_length: int
     ):
         trajectory = await self._parse_trajectory(ctx, slice, path_length, None)
         await self._set_trajectory_arrays(trajectory, ctx.motor_info)
@@ -205,7 +205,7 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
         )
 
     async def _build_trajectory(
-        self, ctx: PmacPrepareCtx, first_slice: Slice, path_length: int
+        self, ctx: _PmacPrepareCtx, first_slice: Slice, path_length: int
     ):
         motor_info = ctx.motor_info
         trajectory = await self._parse_trajectory(
@@ -233,7 +233,7 @@ class PmacTrajectoryFlyableLogic(FlyableLogic[PmacScanInfo, PmacPrepareCtx]):
 
     async def _parse_trajectory(
         self,
-        ctx: PmacPrepareCtx,
+        ctx: _PmacPrepareCtx,
         slice: Slice,
         path_length: int,
         ramp_up_time: float | None = None,
