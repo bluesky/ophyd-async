@@ -129,9 +129,10 @@ class StandardReadable(
     # What contributes to each verb, gathered in parallel by the verb methods.
     # Immutable defaults to avoid accidental sharing between instances. A
     # subclass producing data from somewhere other than a registered child adds
-    # to these rather than overriding the verbs. Each registry is named after
-    # the method that gathers it, and each hook added to it is `__on_<method>`,
-    # name-mangled so mix-ins in one MRO never collide.
+    # to these rather than overriding the verbs, as `StandardDetector` does for
+    # its data logics. Each registry is named after the method that gathers it,
+    # and each hook added to it is `__on_<method>`, name-mangled so mix-ins in
+    # one MRO never collide.
     _read_funcs: tuple[Callable[[], Awaitable[dict[str, Reading]]], ...] = ()
     _describe_funcs: tuple[Callable[[], Awaitable[dict[str, DataKey]]], ...] = ()
     _read_configuration_funcs: tuple[
@@ -510,6 +511,27 @@ class StandardReadable(
         )
         for device in devices:
             self.set_readable_format(device, format)
+
+
+def _config_signals(device: Device) -> Iterator[SignalR]:
+    """Yield every `SignalR` registered as CONFIG_SIGNAL at or below a Device.
+
+    Reads the readable registry rather than calling `read_configuration()`, so it
+    does no I/O and includes read-only signals such as `ADBaseIO.model`. It follows
+    each `StandardReadable`'s `CHILD` entries and looks through any other Device.
+    """
+    if isinstance(device, StandardReadable):
+        for entry in device.get_readable_formats():
+            match entry:
+                case (signal, StandardReadableFormat.CONFIG_SIGNAL):
+                    yield signal
+                case (child, StandardReadableFormat.CHILD):
+                    yield from _config_signals(child)
+                case _:
+                    pass
+    else:
+        for _, child in device.children():
+            yield from _config_signals(child)
 
 
 def walk_config_signals(device: Device) -> dict[str, SignalRW]:
