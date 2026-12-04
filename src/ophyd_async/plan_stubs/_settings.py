@@ -57,10 +57,13 @@ def _stored_formats(device: Device) -> dict[str, str | None]:
     readables = [dev for dev in paths if isinstance(dev, StandardReadable)]
     stored: dict[str, str | None] = {}
     for owner in readables:
-        child_paths = {child: path for path, child in walk_devices(owner).items()}
+        # A child is within its owner if its path starts with the owner's
+        owner_prefix = f"{paths[owner]}." if paths[owner] else ""
         for child, format in owner.get_readable_formats(include_removed=True):
-            child_path = child_paths.get(child)
-            if child_path is not None:
+            path = paths.get(child)
+            # The root is not a child, and a child outside the tree has no path
+            if path and path.startswith(owner_prefix):
+                child_path = path.removeprefix(owner_prefix)
                 stored[_format_key(paths[owner], child_path)] = (
                     None if format is None else format.value
                 )
@@ -119,7 +122,7 @@ def store_snapshot(
     values = yield from _get_values_of_signals(signals)
     data = {
         "version": _SNAPSHOT_VERSION,
-        "settings": values,
+        "settings": dict(sorted(values.items())),
         "formats": _stored_formats(device),
     }
     yield from wait_for_awaitable(provider.store(name, data))

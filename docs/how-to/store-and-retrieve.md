@@ -51,16 +51,16 @@ def load_panda(panda1: HDFPanda):
 [](#store_snapshot) also records the readable format of every child registered with each [](#StandardReadable) in the Device (see [](./change-readable-format.md)), and [](#apply_readable_formats) restores them. The signal values go under `settings`, and the formats under `formats` as `owner:child`, where `owner` is the path of the [](#StandardReadable) that owns the child, and `child` is the child's path from that owner. The `owner:` is left out when the Device you stored is the owner:
 
 ```yaml
-formats:
-  energy: HINTED_SIGNAL
-  mirror: CHILD
-  mirror:pitch: CONFIG_SIGNAL
-  temperature: null
+version: 1
 settings:
   energy: 7.0
   mirror.pitch: 1.0
   temperature: 20.0
-version: 1
+formats:
+  energy: HINTED_SIGNAL
+  mirror: CHILD
+  temperature: null
+  mirror:pitch: CONFIG_SIGNAL
 ```
 
 Every format is stored, not only those changed since construction, so applying a snapshot gives the same formats even if the class defaults have changed since it was stored. A child that was registered at construction and has since been removed is stored as `null`, such as `temperature` above.

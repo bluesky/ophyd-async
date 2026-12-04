@@ -45,7 +45,7 @@ class YamlSettingsProvider(SettingsProvider):
         )
         yaml.add_multi_representer(Enum, enum_representer, Dumper=yaml.Dumper)
         with open(self._file_path(name), "w") as file:
-            yaml.dump(data, file)
+            yaml.dump(data, file, sort_keys=False)
 
     async def retrieve(self, name: str) -> dict[str, Any]:
         with open(self._file_path(name)) as file:

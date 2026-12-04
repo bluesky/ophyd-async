@@ -252,16 +252,16 @@ async def test_snapshot_round_trip_through_yaml(RE, beamline: _Beamline, tmp_pat
 
         # Every format is stored, and a removed default is stored as null
         assert (tmp_path / "scan.yaml").read_text() == (
-            "formats:\n"
-            "  energy: HINTED_SIGNAL\n"
-            "  mirror: CHILD\n"
-            "  mirror:pitch: HINTED_SIGNAL\n"
-            "  temperature: null\n"
+            "version: 1\n"
             "settings:\n"
             "  energy: 9.0\n"
             "  mirror.pitch: 1.0\n"
             "  temperature: 20.0\n"
-            "version: 1\n"
+            "formats:\n"
+            "  energy: HINTED_SIGNAL\n"
+            "  mirror: CHILD\n"
+            "  temperature: null\n"
+            "  mirror:pitch: HINTED_SIGNAL\n"
         )
 
         # Back to how it was constructed
@@ -277,6 +277,31 @@ async def test_snapshot_round_trip_through_yaml(RE, beamline: _Beamline, tmp_pat
         assert _formats(beamline) == scanning
 
     RE(my_plan())
+
+
+async def test_snapshot_keeps_the_order_readables_were_added_in(
+    RE, beamline: _Beamline, tmp_path
+):
+    provider = YamlSettingsProvider(tmp_path)
+    # Added after construction, in an order that is not alphabetical
+    zeta = soft_signal_rw(float, 1.0)
+    alpha = soft_signal_rw(float, 2.0)
+    setattr(beamline, "zeta", zeta)  # noqa: B010
+    setattr(beamline, "alpha", alpha)  # noqa: B010
+    beamline.set_readable_format(zeta, Format.HINTED_SIGNAL)
+    beamline.set_readable_format(alpha, Format.HINTED_SIGNAL)
+    added = beamline.hints
+
+    def my_plan():
+        yield from store_snapshot(provider, "added", beamline)
+        beamline.reset_readable_formats()
+        snapshot = yield from retrieve_snapshot(provider, "added", beamline)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+
+    RE(my_plan())
+
+    assert beamline.hints == added
+    assert added.get("fields", [])[-2:] == ["beamline-zeta", "beamline-alpha"]
 
 
 @pytest.mark.parametrize(
@@ -391,49 +416,65 @@ def _snapshot_text(settings: str = "{}", formats: str = "{}") -> str:
 
 
 @pytest.mark.parametrize(
-    "text, message",
+    "text, error, message",
     [
-        ("energy: 3.0\nenergyy: 4.0\n", r"Unknown signal names \['energyy'\]"),
+        (
+            "energy: 3.0\nenergyy: 4.0\n",
+            NameError,
+            r"Unknown signal names \['energyy'\]",
+        ),
         (
             _snapshot_text(settings="{energy: 3.0, energyy: 4.0}"),
+            NameError,
             r"Unknown signal names \['energyy'\]",
         ),
         (
             _snapshot_text(formats="{nope: CHILD}"),
+            NameError,
             r"Unknown readable format paths \[\('', 'nope'\)\]",
         ),
         (
             _snapshot_text(formats="{'mirror:nope': CHILD}"),
+            NameError,
             r"Unknown readable format paths \[\('mirror', 'nope'\)\]",
         ),
         (
             _snapshot_text(formats="{'nope:energy': CHILD}"),
+            NameError,
             r"Unknown readable format paths \[\('nope', 'energy'\)\]",
         ),
         # The owner is a SignalRW, not a StandardReadable
         (
             _snapshot_text(formats="{'energy:x': CHILD}"),
+            NameError,
             r"owners that are not a StandardReadable \['energy'\]",
         ),
         # Every bad path is reported, not just the first
         (
             _snapshot_text(formats="{gone: CHILD, 'nope:x': CHILD, 'energy:x': CHILD}"),
+            NameError,
             r"Unknown readable format paths \[\('', 'gone'\), \('nope', 'x'\)\]; "
             r".*\['energy'\]",
         ),
+        (
+            _snapshot_text(formats="{energy: NOT_A_FORMAT}"),
+            ValueError,
+            "NOT_A_FORMAT",
+        ),
+        ("version: 2\n", ValueError, "'bad' has unknown version 2"),
     ],
 )
-async def test_retrieve_snapshot_with_a_stale_path_raises_before_anything_is_written(
-    RE, beamline: _Beamline, tmp_path, text, message
+async def test_retrieve_snapshot_with_bad_contents_raises_before_anything_is_written(
+    RE, beamline: _Beamline, tmp_path, text, error, message
 ):
     provider = YamlSettingsProvider(tmp_path)
-    (tmp_path / "stale.yaml").write_text(text)
+    (tmp_path / "bad.yaml").write_text(text)
     beamline.set_readable_format(beamline.energy, Format.HINTED_SIGNAL)
     before = _formats(beamline)
 
     def my_plan():
-        with pytest.raises(NameError, match=message):
-            yield from retrieve_snapshot(provider, "stale", beamline)
+        with pytest.raises(error, match=message):
+            yield from retrieve_snapshot(provider, "bad", beamline)
 
     RE(my_plan())
     # Neither the value nor the formats were touched
@@ -465,29 +506,6 @@ def test_snapshot_formats_resolve_against_the_device(
     assert DeviceSnapshot(beamline, {}, formats).formats == expected(beamline)
 
 
-@pytest.mark.parametrize(
-    "text, message",
-    [
-        (_snapshot_text(formats="{energy: NOT_A_FORMAT}"), "NOT_A_FORMAT"),
-        ("version: 2\n", "'bad' has unknown version 2"),
-    ],
-)
-async def test_retrieve_snapshot_with_bad_contents_raises_before_anything_is_written(
-    RE, beamline: _Beamline, tmp_path, text, message
-):
-    provider = YamlSettingsProvider(tmp_path)
-    (tmp_path / "bad.yaml").write_text(text)
-    before = _formats(beamline)
-
-    def my_plan():
-        with pytest.raises(ValueError, match=message):
-            yield from retrieve_snapshot(provider, "bad", beamline)
-
-    RE(my_plan())
-    assert await beamline.energy.get_value() == 7.0
-    assert _formats(beamline) == before
-
-
 def test_snapshot_views_are_copies(beamline: _Beamline):
     values = {"energy": 3.0}
     formats = {("", "energy"): Format.HINTED_SIGNAL}
@@ -505,7 +523,6 @@ async def test_store_snapshot_only_config_still_stores_formats(RE, tmp_path):
     device = StandardReadable(name="dev")
     device.config = config = soft_signal_rw(float, 1.0)
     device.other = other = soft_signal_rw(float, 2.0)
-    device.set_name("dev")
     device.set_readable_format(config, Format.CONFIG_SIGNAL)
     device.set_readable_format(other, Format.HINTED_SIGNAL)
 

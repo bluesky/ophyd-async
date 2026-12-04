@@ -268,7 +268,7 @@ async def test_standard_readable_child_format_ignores_plain_device():
         Format.HINTED_UNCACHED_SIGNAL,
     ],
 )
-def test_standard_readable_add_readables_raises_signalr_typeerror(format) -> None:
+def test_standard_readable_set_readable_format_raises_signalr_typeerror(format) -> None:
     # A child Device that is not a SignalR
     sr = StandardReadable()
     sr.child = child = Device()
