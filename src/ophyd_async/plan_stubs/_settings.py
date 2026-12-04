@@ -79,6 +79,13 @@ def _get_values_of_signals(
     return named_values
 
 
+def _config_settings(settings: Settings) -> Settings:
+    """The settings whose signals are configuration signals of their Device."""
+    config_signals = walk_config_signals(settings.device)
+    config, _ = settings.partition(lambda sig: sig in config_signals.values())
+    return config
+
+
 @plan
 def get_current_settings(
     device: Device, only_config: bool = False
@@ -88,7 +95,7 @@ def get_current_settings(
     If `only_config` is True, get current configuration settings on `Configurable`.
     """
     if only_config:
-        signals = yield from wait_for_awaitable(walk_config_signals(device))
+        signals = walk_config_signals(device)
     else:
         signals = walk_devices(device, match=SignalRW)
     named_values = yield from _get_values_of_signals(signals)
@@ -115,7 +122,7 @@ def store_snapshot(
         are always stored.
     """
     if only_config:
-        signals = yield from wait_for_awaitable(walk_config_signals(device))
+        signals = walk_config_signals(device)
     else:
         signals = walk_devices(device, match=SignalRW)
     values = yield from _get_values_of_signals(signals)
@@ -243,7 +250,7 @@ def retrieve_settings(
     :param provider: The provider to retrieve the settings from.
     :param name: The name of the settings to retrieve.
     :param device: The Device to retrieve the settings for.
-    :param only_config: Has no effect, and is kept for compatibility.
+    :param only_config: If True, return only the configuration settings.
     """
     # Not a generator, so the warning is raised at the call and points at the caller
     warnings.warn(
@@ -257,6 +264,8 @@ def retrieve_settings(
     @plan
     def retrieve_snapshot_settings() -> MsgGenerator[Settings]:
         snapshot = yield from retrieve_snapshot(provider, name, device)
+        if only_config:
+            return _config_settings(snapshot.settings)
         return snapshot.settings
 
     return retrieve_snapshot_settings()
@@ -272,6 +281,29 @@ def apply_settings(settings: Settings) -> MsgGenerator[None]:
         for signal, value in signal_values.items():
             yield from bps.abs_set(signal, value, group="apply_settings")
         yield from bps.wait("apply_settings")
+
+
+@plan
+def apply_snapshot(
+    snapshot: DeviceSnapshot,
+    apply_settings_plan: Callable[[Settings], MsgGenerator[None]] = apply_settings,
+    only_config: bool = False,
+) -> MsgGenerator[None]:
+    """Apply a snapshot's readable formats, then its settings, to its Device.
+
+    :param snapshot: The snapshot, from [](#retrieve_snapshot).
+    :param apply_settings_plan:
+        The plan to apply the settings with, such as [](#apply_panda_settings) for
+        a PandA.
+    :param only_config:
+        If True, apply only the settings of the configuration signals of the Device
+        once its formats are applied.
+    """
+    yield from apply_readable_formats(snapshot.device, snapshot.formats)
+    settings = snapshot.settings
+    if only_config:
+        settings = _config_settings(settings)
+    yield from apply_settings_plan(settings)
 
 
 @plan

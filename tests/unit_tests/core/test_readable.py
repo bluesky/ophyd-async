@@ -18,6 +18,7 @@ from ophyd_async.core import (
     YamlSettingsProvider,
     soft_signal_r_and_setter,
     soft_signal_rw,
+    walk_config_signals,
 )
 from ophyd_async.core import StandardReadableFormat as Format
 from ophyd_async.plan_stubs import (
@@ -724,3 +725,42 @@ async def test_set_readable_format_warns_after_construction_for_a_child_outside_
         else []
     )
     assert not warns or record[0].filename == __file__
+
+
+def test_walk_config_signals_follows_registered_config_signals():
+    class Inner(StandardReadable):
+        def __init__(self):
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.config = soft_signal_rw(int, 0)
+            with self.add_children_as_readables():
+                self.plain = soft_signal_rw(int, 0)
+            super().__init__()
+
+    class Outer(StandardReadable):
+        def __init__(self):
+            with self.add_children_as_readables():
+                self.inner = Inner()
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.config = soft_signal_rw(int, 0)
+            self.unregistered = soft_signal_rw(int, 0)
+            super().__init__()
+
+    outer = Outer()
+
+    # Nested CHILD readables are followed, and only config signals are included
+    assert walk_config_signals(outer) == {
+        "inner.config": outer.inner.config,
+        "config": outer.config,
+    }
+
+
+def test_walk_config_signals_gives_nothing_for_a_non_standard_readable():
+    class Configurable(Device):
+        def __init__(self):
+            self.config = soft_signal_rw(int, 0)
+            super().__init__()
+
+        def read_configuration(self):
+            return {"config": {}}
+
+    assert walk_config_signals(Configurable()) == {}

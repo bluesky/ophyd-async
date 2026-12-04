@@ -103,6 +103,7 @@ from ._readable import (
     ReadableFormats,
     StandardReadable,
     StandardReadableFormat,
+    walk_config_signals,
 )
 from ._settings import Settings, SettingsProvider
 from ._signal import (
@@ -120,7 +121,6 @@ from ._signal import (
     soft_signal_r_and_setter,
     soft_signal_rw,
     wait_for_value,
-    walk_config_signals,
     walk_devices,
     walk_rw_signals,
     walk_signal_sources,

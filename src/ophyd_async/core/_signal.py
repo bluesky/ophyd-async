@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import functools
-import inspect
 import time
 import warnings
 from collections.abc import AsyncGenerator, Callable
@@ -10,7 +9,6 @@ from contextlib import aclosing
 from typing import Any, Generic, TypeVar, cast
 
 from bluesky.protocols import (
-    Configurable,
     Locatable,
     Location,
     Movable,
@@ -801,34 +799,6 @@ def walk_rw_signals(device: Device) -> dict[str, SignalRW[Any]]:
         stacklevel=2,
     )
     return walk_devices(device, match=SignalRW)
-
-
-async def walk_config_signals(
-    device: Device,
-) -> dict[str, SignalRW[Any]]:
-    """Retrieve all configuration signals from a device.
-
-    Stores retrieved signals with their dotted attribute paths in a dictionary. Used as
-    part of saving and loading a device.
-
-    :param device: Device to retrieve configuration signals from.
-    :return:
-        A dictionary matching the string attribute path of a SignalRW with the
-        signal itself.
-    """
-    config_names: list[str] = []
-    if isinstance(device, Configurable):
-        configuration = device.read_configuration()
-        if inspect.isawaitable(configuration):
-            configuration = await configuration
-        config_names = list(configuration.keys())
-
-    all_devices = walk_devices(device)
-    return {
-        path: dev
-        for path, dev in all_devices.items()
-        if isinstance(dev, SignalRW) and dev.name in config_names
-    }
 
 
 class Ignore:

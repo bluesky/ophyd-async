@@ -17,7 +17,7 @@ from event_model import DataKey
 
 from ._device import Device, DeviceMap, DeviceVector
 from ._protocol import AsyncConfigurable, AsyncReadable, AsyncStageable
-from ._signal import SignalR, walk_devices
+from ._signal import SignalR, SignalRW, walk_devices
 from ._standard_base import _StandardBase
 from ._utils import _gather_or_cancel_all, merge_gathered_dicts
 
@@ -510,6 +510,30 @@ class StandardReadable(
         )
         for device in devices:
             self.set_readable_format(device, format)
+
+
+def walk_config_signals(device: Device) -> dict[str, SignalRW]:
+    """Find the SignalRWs that a `StandardReadable` in a Device tree marks as config.
+
+    Every `StandardReadable` in the tree, including `device`, is searched, whether
+    or not it is registered as a readable of its parent. A signal outside the tree
+    is left out, so the result is a subset of what `walk_devices(device,
+    match=SignalRW)` finds.
+
+    :param device: The Device to search.
+    :return: The SignalRWs by their dotted attribute path from the Device.
+    """
+    readables = list(walk_devices(device, match=StandardReadable).values())
+    if isinstance(device, StandardReadable):
+        readables.append(device)
+    config_signals = {
+        child
+        for readable in readables
+        for child, format in readable.get_readable_formats()
+        if format is StandardReadableFormat.CONFIG_SIGNAL
+    }
+    signals = walk_devices(device, match=SignalRW)
+    return {path: sig for path, sig in signals.items() if sig in config_signals}
 
 
 #: The readable formats of the `StandardReadable`s in a Device tree:

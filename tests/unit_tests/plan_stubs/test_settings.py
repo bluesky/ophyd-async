@@ -10,6 +10,7 @@ from ophyd_async.core import (
     Device,
     DeviceSnapshot,
     ReadableFormats,
+    Reference,
     Settings,
     SignalRW,
     StandardReadable,
@@ -22,6 +23,7 @@ from ophyd_async.plan_stubs import (
     apply_readable_formats,
     apply_settings,
     apply_settings_if_different,
+    apply_snapshot,
     get_current_settings,
     retrieve_settings,
     retrieve_snapshot,
@@ -271,8 +273,7 @@ async def test_snapshot_round_trip_through_yaml(RE, beamline: _Beamline, tmp_pat
 
         # Restores the values and the formats
         snapshot = yield from retrieve_snapshot(provider, "scan", beamline)
-        yield from apply_settings(snapshot.settings)
-        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+        yield from apply_snapshot(snapshot)
         assert (yield from bps.rd(beamline.energy)) == 9.0
         assert _formats(beamline) == scanning
 
@@ -358,6 +359,98 @@ async def test_apply_readable_formats_keeps_defaults_for_what_the_file_omits(
     RE(my_plan())
 
     assert _formats(beamline) == expected(beamline)
+
+
+async def test_apply_snapshot_applies_the_settings_with_the_given_plan(
+    RE, beamline: _Beamline, tmp_path
+):
+    provider = YamlSettingsProvider(tmp_path)
+    applied = []
+
+    def my_apply_settings(settings):
+        applied.append(dict(settings.items()))
+        yield from bps.null()
+
+    def my_plan():
+        beamline.set_readable_format(beamline.temperature, None)
+        yield from store_snapshot(provider, "scan", beamline)
+        beamline.reset_readable_formats()
+        snapshot = yield from retrieve_snapshot(provider, "scan", beamline)
+        yield from apply_snapshot(snapshot, apply_settings_plan=my_apply_settings)
+
+    RE(my_plan())
+
+    assert [sig.name for sig in applied[0]] == [
+        "beamline-energy",
+        "beamline-mirror-pitch",
+        "beamline-temperature",
+    ]
+    assert _formats(beamline)[0] == [
+        (beamline.energy, Format.CONFIG_SIGNAL),
+        (beamline.mirror, Format.CHILD),
+    ]
+
+
+async def test_only_config_applies_and_retrieves_just_the_config_signals(
+    RE, beamline: _Beamline, tmp_path
+):
+    provider = YamlSettingsProvider(tmp_path)
+    # Energy is not a config signal once hinted, and the snapshot records that
+    beamline.set_readable_format(beamline.energy, Format.HINTED_SIGNAL)
+
+    def my_plan():
+        yield from store_snapshot(provider, "all", beamline)
+        yield from bps.abs_set(beamline.energy, 1.0, wait=True)
+        yield from bps.abs_set(beamline.temperature, 2.0, wait=True)
+
+        with pytest.warns(DeprecationWarning):
+            retrieved = yield from retrieve_settings(
+                provider, "all", beamline, only_config=True
+            )
+        assert dict(retrieved) == {
+            beamline.temperature: 20.0,
+            beamline.mirror.pitch: 1.0,
+        }
+
+        beamline.reset_readable_formats()
+        snapshot = yield from retrieve_snapshot(provider, "all", beamline)
+        yield from apply_snapshot(snapshot, only_config=True)
+        # Energy is hinted again, so it is left as it was
+        assert (yield from bps.rd(beamline.energy)) == 1.0
+        assert (yield from bps.rd(beamline.temperature)) == 20.0
+
+    RE(my_plan())
+
+
+async def test_only_config_finds_unregistered_readables_but_not_outsiders(RE):
+    class Plugin(StandardReadable):
+        def __init__(self):
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.enable = soft_signal_rw(bool, False)
+            super().__init__()
+
+    outsider = soft_signal_rw(int, 0, name="outsider")
+
+    class Detector(StandardReadable):
+        def __init__(self):
+            # Not registered as a readable, but its config is still config
+            self.plugin = Plugin()
+            self.outsider_ref = Reference(outsider)
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.exposure = soft_signal_rw(float, 0.1)
+            # The outsider is registered, but is not in this tree to be found
+            self.set_readable_format(outsider, Format.CONFIG_SIGNAL)
+            super().__init__()
+
+    detector = Detector()
+
+    def my_plan():
+        all_settings = yield from get_current_settings(detector)
+        config = yield from get_current_settings(detector, only_config=True)
+        assert set(config) <= set(all_settings)
+        assert set(config) == {detector.plugin.enable, detector.exposure}
+
+    RE(my_plan())
 
 
 def test_apply_readable_formats_resets_a_tree_under_a_plain_device(RE):
@@ -599,10 +692,7 @@ async def test_deprecated_settings_stubs_warn_and_still_work(
             assert stored["formats"]["energy"] == "CONFIG_SIGNAL"
         else:
             with pytest.warns(DeprecationWarning, match="retrieve_snapshot"):
-                # only_config has no effect, so the non-config energy is retrieved
-                settings = yield from retrieve_settings(
-                    provider, "old", beamline, only_config=True
-                )
+                settings = yield from retrieve_settings(provider, "old", beamline)
             # The formats are ignored
             assert dict(settings) == {beamline.energy: 3.0}
 
