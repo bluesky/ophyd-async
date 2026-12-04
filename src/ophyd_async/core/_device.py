@@ -3,7 +3,13 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from collections.abc import Awaitable, Callable, Iterator, Mapping, MutableMapping
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Iterator,
+    Mapping,
+    MutableMapping,
+)
 from functools import cached_property
 from logging import LoggerAdapter, getLogger
 from typing import Any, Generic, TypeVar
@@ -423,7 +429,8 @@ class DeviceMap(MutableMapping[str, DeviceT], Device):
     """Defines a dictionary of Device children with arbitrary string keys.
 
     Like [](#DeviceVector) but indexed by `str` rather than `int`, for when
-    sub-devices are more naturally addressed by name than by number.
+    sub-devices are more naturally addressed by name than by number. Keys must not
+    contain `.` or `:`, which separate the parts of a child's path.
 
     :see-also: [](#implementing-devices) for examples of how to use this class.
     """
@@ -447,6 +454,9 @@ class DeviceMap(MutableMapping[str, DeviceT], Device):
         if not isinstance(key, str):
             msg = f"Expected str, got {key}"
             raise TypeError(msg)
+        if "." in key or ":" in key:
+            msg = f"DeviceMap key {key!r} must not contain '.' or ':'"
+            raise ValueError(msg)
         if not isinstance(value, Device):
             msg = f"Expected Device, got {value}"
             raise TypeError(msg)

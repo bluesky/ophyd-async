@@ -1,12 +1,11 @@
 [build-system]
-requires = ["setuptools>=64", "setuptools_scm[toml]>=8"]
+requires = ["setuptools>=77.0.3", "setuptools_scm[toml]>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ophyd-async"
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -24,9 +23,11 @@ dependencies = [
     "stamina>=23.1.0",
     "scanspec>=1.0.0",
     "velocity-profile",
+    "typing-extensions>=4.14",
 ]
 dynamic = ["version"]
-license.file = "LICENSE"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 
@@ -59,7 +60,7 @@ dev = [
     "pre-commit",
     "pydata-sphinx-theme>=0.12",
     "pyepics>=3.4.2",
-    "pyright",
+    "pyright>=1.1.410",
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
@@ -85,12 +86,17 @@ GitHub = "https://github.com/bluesky/ophyd-async"
 email = "tom.cobb@diamond.ac.uk"
 name = "Tom Cobb"
 
+[tool.uv]
+# Minimum uv to fix eMudhra CA cert incident (see discuss.python.org/t/109576)
+required-version = ">=0.13.5"
+
 [tool.setuptools_scm]
 version_file = "src/ophyd_async/_version.py"
 
 [tool.pyright]
 typeCheckingMode = "standard"
 reportMissingImports = false  # Ignore missing stubs in imported modules
+reportUnnecessaryTypeIgnoreComment = "error"
 
 [tool.pytest.ini_options]
 # Run pytest with all our checkers, and don't spam us with massive tracebacks on error
@@ -135,13 +141,12 @@ env_list = ["pre-commit", "type-checking", "tests", "docs"]
 [tool.tox.env_run_base]
 # Pass all environment variables to the test environments
 passenv = ["*"]
-# Allow binaries from the base env to be run
 allowlist_externals = [
+    "pyright",
     "pytest",
     "pre-commit",
     "sphinx-build",
     "sphinx-autobuild",
-    "pyright",
 ]
 
 [tool.tox.env.pre-commit]
@@ -163,9 +168,7 @@ commands = [
     [
         "pyright",
         "src",
-        # Its `assert_type` guards only bite if pyright checks them; `tests` as a
-        # whole is not clean enough to check, so this is listed by name
-        "tests/unit_tests/core/test_status_types.py",
+        "tests",
         "--pythonpath",
         "{env:VIRTUAL_ENV}/bin/python",
         { replace = "posargs", default = [
