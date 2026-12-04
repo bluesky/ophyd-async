@@ -463,7 +463,7 @@ class StandardReadable(
             case None:
                 self._readables.pop(device, None)
             case Format.CHILD:
-                self.__register(device, format)
+                self.__register((device, format))
             case (
                 Format.CONFIG_SIGNAL
                 | Format.HINTED_SIGNAL
@@ -475,12 +475,12 @@ class StandardReadable(
                         raise TypeError(f"{device} is not declared to hold SignalR")
                 elif not isinstance(device, SignalR):
                     raise TypeError(f"{device} is not a SignalR")
-                self.__register(device, format)
+                self.__register((device, format))
             case _:
                 raise TypeError(f"{format!r} is not a StandardReadableFormat or None")
 
-    def __register(self, device: Device, format: StandardReadableFormat) -> None:
-        readables = {**self._readables, device: (device, format)}
+    def __register(self, entry: ReadableEntry) -> None:
+        readables = {**self._readables, entry[0]: entry}
         # Children registered during construction keep their construction
         # order, even if removed and re-added; later children follow in
         # the order they were added, as kind toggles do in ophyd
