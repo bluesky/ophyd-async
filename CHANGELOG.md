@@ -13,6 +13,35 @@
 - The areaDetector driver and plugin classes declare their own read and configuration signals, so a plugin registered as a `CHILD` of an `AreaDetector` adds them to `read()` and `read_configuration()`.
 - `ADAcquireLogic` sets `WaitForPlugins` at `stage()`, from its new `wait_for_plugins` argument (default on), rather than `AreaDetector` hiding it.
 
+### Migrating detectors
+
+These names are removed with no deprecation period:
+
+- `adcore.PluginSignalDataLogic`: register the plugin signal on the detector. `ADAcquireLogic` already sets `WaitForPlugins`, which the data logic used to do.
+
+  ```python
+  # old
+  det.add_detector_logics(PluginSignalDataLogic(det.driver, det.stats.total))
+  # new
+  det.set_readable_format(det.stats.total, StandardReadableFormat.HINTED_UNCACHED_SIGNAL)
+  ```
+
+  For the old `hinted=False`, use `UNCACHED_SIGNAL`.
+- `SignalDataProvider` and `ReadableDataProvider`, with `DetectorDataLogic.prepare_single()`: a data logic that returned one from `prepare_single()` is deleted, and the signals it read are registered on the detector as above. `prepare_unbounded()` and `StreamableDataProvider` are unchanged.
+- `DetectorTriggerLogic.config_sigs()`: delete the method and register each signal it returned as configuration, on the detector or on the child that declares it. `get_deadtime()` still looks them up by signal.
+
+  ```python
+  # old
+  class MyTriggerLogic(DetectorTriggerLogic):
+      def config_sigs(self) -> set[SignalR]:
+          return {self.driver.model}
+
+  # new: declare it on the driver IO class...
+  model: A[SignalR[str], PvSuffix("Model_RBV"), StandardReadableFormat.CONFIG_SIGNAL]
+  # ...or register it on the detector
+  det.set_readable_format(det.driver.model, StandardReadableFormat.CONFIG_SIGNAL)
+  ```
+
 ### Added
 
 - `walk_devices(device, match, recurse_on_match)` returns only the Devices that are instances of `match`, which defaults to `Device`. With `recurse_on_match=False` it does not look below a match, so `walk_devices(device, match=StandardReadable, recurse_on_match=False)` finds the nearest `StandardReadable`s.
