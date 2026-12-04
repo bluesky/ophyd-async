@@ -11,7 +11,9 @@ from bluesky.utils import MsgGenerator, plan
 
 from ophyd_async.core import (
     Device,
+    DeviceMap,
     DeviceSnapshot,
+    DeviceVector,
     ReadableFormats,
     Settings,
     SettingsProvider,
@@ -176,8 +178,9 @@ def apply_readable_formats(
         The formats as `{StandardReadable: {child: format}}`, such as
         [](#DeviceSnapshot.formats). `None` leaves the formats alone.
     :raises TypeError:
-        If a signal format is given for a child that is not a `SignalR`. Every
-        such child is listed, and no format is changed.
+        If a signal format is given for a child that is not a `SignalR`, a
+        `DeviceVector` or a `DeviceMap`. Every such child is listed, and no format
+        is changed.
     """
     if formats is not None:
         not_signals = [
@@ -185,7 +188,7 @@ def apply_readable_formats(
             for owner_formats in formats.values()
             for child, format in owner_formats.items()
             if format not in (None, StandardReadableFormat.CHILD)
-            and not isinstance(child, SignalR)
+            and not isinstance(child, SignalR | DeviceVector | DeviceMap)
         ]
         if not_signals:
             raise TypeError(f"Signal formats given for non-SignalR {not_signals}")
