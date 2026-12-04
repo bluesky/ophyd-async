@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.fastcs.panda._fly_logic &#8212; ophyd-async 0.22.1.dev1+gc9b952835 documentation</title>
+    <title>ophyd_async.fastcs.panda._fly_logic &#8212; ophyd-async 0.22.1.dev2+g35de1214d documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=f746b395"></script>
+    <script src="../../../../_static/documentation_options.js?v=5b7dc009"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev1+gc9b952835 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev1+gc9b952835 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev2+g35de1214d documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev2+g35de1214d documentation - Home"/>
   
   
 </a></div>
@@ -883,6 +883,16 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_set_prescale_us</span><span class="p">(</span><span class="n">seq</span><span class="p">:</span> <span class="n">SeqBlock</span><span class="p">,</span> <span class="n">prescale_us</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Set the seq block prescale to a value given in microseconds."""</span>
+    <span class="k">if</span> <span class="n">seq</span><span class="o">.</span><span class="n">prescale_units</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># newer servers have no units PV and are fixed in seconds</span>
+        <span class="k">await</span> <span class="n">seq</span><span class="o">.</span><span class="n">prescale</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">prescale_us</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">seq</span><span class="o">.</span><span class="n">prescale_units</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaTimeUnits</span><span class="o">.</span><span class="n">US</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">seq</span><span class="o">.</span><span class="n">prescale</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">prescale_us</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="StaticSeqTableFlyableLogic">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.fastcs.panda.html#ophyd_async.fastcs.panda.StaticSeqTableFlyableLogic">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -898,11 +908,10 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
         <span class="k">yield</span> <span class="kc">None</span>
         <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">prescale_units</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaTimeUnits</span><span class="o">.</span><span class="n">US</span><span class="p">),</span>
+            <span class="n">_set_prescale_us</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="n">value</span><span class="o">.</span><span class="n">prescale_as_us</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">enable</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaBitMux</span><span class="o">.</span><span class="n">ZERO</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">prescale</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">prescale_as_us</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">repeats</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">repeats</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">sequence_table</span><span class="p">),</span>
         <span class="p">)</span></div>
@@ -1013,11 +1022,9 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">outa1</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                 <span class="n">outa2</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="c1"># Need to do units before value for PandA, otherwise it scales the current value</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">prescale_units</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaTimeUnits</span><span class="o">.</span><span class="n">US</span><span class="p">)</span>
         <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="n">_set_prescale_us</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">posa</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">compare_pos_name</span><span class="p">),</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">prescale</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">repeats</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="o">.</span><span class="n">table</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span>
         <span class="p">)</span></div>

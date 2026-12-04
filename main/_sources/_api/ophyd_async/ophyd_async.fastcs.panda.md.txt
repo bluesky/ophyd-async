@@ -745,7 +745,7 @@ Bases: {py:obj}`ophyd_async.core.Device`
 
 ````{py:attribute} prescale_units
 :canonical: ophyd_async.fastcs.panda._block.SeqBlock.prescale_units
-:type: ~ophyd_async.core.SignalRW[~ophyd_async.fastcs.panda._block.PandaTimeUnits]
+:type: ~ophyd_async.core.SignalRW[~ophyd_async.fastcs.panda._block.PandaTimeUnits] | None
 :value: >
    None
 
