@@ -1,6 +1,6 @@
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Generic, TypeVar, get_args, get_origin
+from typing import Any, Generic, get_args, get_origin
 
 import numpy as np
 
@@ -12,18 +12,12 @@ from ophyd_async.core import (
     SignalDatatypeT,
     SignalR,
     SignalRW,
-    StrictEnum,
-    SubsetEnum,
-    SupersetEnum,
     get_dtype,
-    get_enum_cls,
     get_ndim,
     get_unaliased_origin,
     observe_value,
     wait_for_value,
 )
-
-T = TypeVar("T")
 
 
 @dataclass
@@ -50,35 +44,6 @@ def get_pv_basename_and_field(pv: str) -> tuple[str, str | None]:
     else:
         record, field = pv, None
     return (record, field)
-
-
-def get_supported_values(
-    pv: str,
-    datatype: type[T],
-    pv_choices: Sequence[str],
-) -> Mapping[str, T | str]:
-    enum_cls = get_enum_cls(datatype)
-    if not enum_cls:
-        raise TypeError(f"{datatype} is not an Enum")
-    choices = [v.value for v in enum_cls]
-    error_msg = f"{pv} has choices {pv_choices}, but {datatype} requested {choices} "
-    if issubclass(enum_cls, StrictEnum):
-        if set(choices) != set(pv_choices):
-            raise TypeError(error_msg + "to be strictly equal to them.")
-    elif issubclass(enum_cls, SubsetEnum):
-        if not set(choices).issubset(pv_choices):
-            raise TypeError(error_msg + "to be a subset of them.")
-    elif issubclass(enum_cls, SupersetEnum):
-        if not set(pv_choices).issubset(choices):
-            raise TypeError(error_msg + "to be a superset of them.")
-    else:
-        raise TypeError(f"{datatype} is not a StrictEnum, SubsetEnum, or SupersetEnum")
-    # Create a map from the string value to the enum instance
-    # For StrictEnum and SupersetEnum, all values here will be enum values
-    # For SubsetEnum, only the values in choices will be enum values, the rest will be
-    # strings
-    supported_values = {x: enum_cls(x) for x in pv_choices}
-    return supported_values
 
 
 def format_datatype(datatype: Any) -> str:

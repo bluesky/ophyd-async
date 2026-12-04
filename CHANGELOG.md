@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- Tango enum signals map by the server's labels, as EPICS does, and support `SubsetEnum` and `SupersetEnum`. A datatype that does not match the labels, or an enum on an attribute that is not a `DevEnum`, raises `TypeError` on connect. A `DevEnum` signal with no datatype is inferred as `str` (#1287).
+
 ### Changed
 
 - `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.

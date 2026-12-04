@@ -32,6 +32,7 @@ from ophyd_async.core import (
     SignalDatatypeT,
     SignalMetadata,
     get_enum_cls,
+    get_supported_values,
     get_unique,
     make_datakey,
     wait_for_connection,
@@ -42,7 +43,6 @@ from ._util import (
     EpicsOptions,
     EpicsSignalBackend,
     format_datatype,
-    get_supported_values,
 )
 
 logger = logging.getLogger("ophyd_async")

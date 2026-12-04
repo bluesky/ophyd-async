@@ -8,10 +8,10 @@ from ophyd_async.tango.core import TangoDevice, TangoPolling
 class EnergyMode(StrictEnum):
     """Energy mode for `DemoPointDetectorChannel`."""
 
-    LOW = "Low Energy"
+    LOW = "LOW"
     """Low energy mode"""
 
-    HIGH = "High Energy"
+    HIGH = "HIGH"
     """High energy mode"""
 
 
