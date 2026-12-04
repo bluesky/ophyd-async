@@ -67,10 +67,11 @@ from ophyd_async.epics.testing import (
     start_ioc,
 )
 from ophyd_async.plan_stubs import (
+    apply_readable_formats,
     apply_settings,
     ensure_connected,
-    retrieve_settings,
-    store_settings,
+    retrieve_snapshot,
+    store_snapshot,
 )
 from ophyd_async.testing import MonitorQueue, approx_value, assert_describe_signal
 
@@ -581,7 +582,7 @@ async def test_retrieve_apply_store_settings(
     """Settings YAML round-trip, genericised onto the same widened device the
     rest of this file uses (this test itself is unchanged in substance from
     the old test_signals.py - the device it exercises was already exhaustive
-    there too; `retrieve`/`apply`/`store_settings` operate on the whole
+    there too; `retrieve`/`apply`/`store_snapshot` operate on the whole
     Device regardless of which fields a given test file's sweep happens to
     touch individually, so the golden YAML files needed no regeneration).
 
@@ -597,17 +598,22 @@ async def test_retrieve_apply_store_settings(
 
     def a_plan():
         yield from ensure_connected(device)
-        settings = yield from retrieve_settings(
+        snapshot = yield from retrieve_snapshot(
             expected_provider, f"test_yaml_save_{protocol}", device
         )
-        yield from apply_settings(settings)
-        yield from store_settings(tmp_provider, "test_file", device)
+        yield from apply_settings(snapshot.settings)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+        yield from store_snapshot(tmp_provider, "test_file", device)
         with open(tmp_path / "test_file.yaml") as actual_file:
-            with open(HERE / f"test_yaml_save_{protocol}.yaml") as expected_file:
-                # If this test fails because you added a signal, then you can regenerate
-                # the test data with:
-                # cp /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett0/test_file.yaml tests/system_tests/epics/core/test_yaml_save_ca.yaml  # noqa: E501
-                # cp /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett1/test_file.yaml tests/system_tests/epics/core/test_yaml_save_pva.yaml  # noqa: E501
-                assert yaml.safe_load(actual_file) == yaml.safe_load(expected_file)
+            actual = yaml.safe_load(actual_file)
+        with open(HERE / f"test_yaml_save_{protocol}.yaml") as expected_file:
+            expected = yaml.safe_load(expected_file)
+        # The golden file is signal values only, the layout stored before readable
+        # formats were, so retrieving it checks that layout still loads. If this
+        # fails because you changed a signal, regenerate the golden file from the
+        # `settings` section of the stored file, at:
+        # /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett0/test_file.yaml  # noqa: E501
+        # /tmp/pytest-of-root/pytest-current/test_retrieve_apply_store_sett1/test_file.yaml  # noqa: E501
+        assert actual["settings"] == expected
 
     RE(a_plan())
