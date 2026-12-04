@@ -45,6 +45,16 @@ class ScanSpecInfo(ConfinedModel):
     deadtime: float
 
 
+async def _set_prescale_us(seq: SeqBlock, prescale_us: float) -> None:
+    """Set the seq block prescale to a value given in microseconds."""
+    if seq.prescale_units is None:
+        # newer servers have no units PV and are fixed in seconds
+        await seq.prescale.set(prescale_us / 1e6)
+    else:
+        await seq.prescale_units.set(PandaTimeUnits.US)
+        await seq.prescale.set(prescale_us)
+
+
 @dataclass
 class StaticSeqTableFlyableLogic(FlyableLogic[SeqTableInfo]):
     """For controlling the PandA `SeqTable` when fly scanning."""
@@ -56,11 +66,10 @@ class StaticSeqTableFlyableLogic(FlyableLogic[SeqTableInfo]):
     ) -> AsyncGenerator[None, None]:
         yield None
         await asyncio.gather(
-            self.seq.prescale_units.set(PandaTimeUnits.US),
+            _set_prescale_us(self.seq, value.prescale_as_us),
             self.seq.enable.set(PandaBitMux.ZERO),
         )
         await asyncio.gather(
-            self.seq.prescale.set(value.prescale_as_us),
             self.seq.repeats.set(value.repeats),
             self.seq.table.set(value.sequence_table),
         )
@@ -153,11 +162,9 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo]):
                 outa1=True,
                 outa2=False,
             )
-        # Need to do units before value for PandA, otherwise it scales the current value
-        await self.seq.prescale_units.set(PandaTimeUnits.US)
         await asyncio.gather(
+            _set_prescale_us(self.seq, 1.0),
             self.seq.posa.set(compare_pos_name),
-            self.seq.prescale.set(1.0),
             self.seq.repeats.set(1),
             self.seq.table.set(rows),
         )
