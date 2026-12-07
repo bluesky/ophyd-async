@@ -1,5 +1,4 @@
 import asyncio
-import logging
 from dataclasses import dataclass
 
 from ophyd_async.core import DetectorTriggerLogic, SignalDict, SignalRW
@@ -10,8 +9,6 @@ from ._io import AcquisitionType, JungfrauDriverIO, JungfrauTriggerMode, Pedesta
 # but this is safe upper-limit
 JUNGFRAU_DEADTIME_S = 2e-5
 
-logger = logging.getLogger("ophyd_async")
-
 
 async def get_and_reset_acquisition_type(
     acquisition_type: SignalRW[AcquisitionType],
@@ -19,7 +16,7 @@ async def get_and_reset_acquisition_type(
     acquisition_type_value = await acquisition_type.get_value()
     # Pedestal mode is one-shot, so set back the request value
     await acquisition_type.set(AcquisitionType.STANDARD)
-    logger.info(f"Preparing Jungfrau in {acquisition_type_value} mode.")
+    acquisition_type.log.info(f"Preparing Jungfrau in {acquisition_type_value} mode.")
     return acquisition_type_value
 
 
@@ -31,7 +28,7 @@ async def prepare_exposures(
     if not livetime:
         livetime = await detector.exposure_time.get_value()
     if livetime < 2e-6:
-        logger.warning("Exposure time shorter than 2μs is not recommended")
+        detector.log.warning("Exposure time shorter than 2μs is not recommended")
     if not deadtime:
         deadtime = JUNGFRAU_DEADTIME_S
     period_between_frames = livetime + deadtime

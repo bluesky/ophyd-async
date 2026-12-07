@@ -26,8 +26,6 @@ from bluesky.protocols import (
 from event_model import DataKey
 from pydantic import Field, NonNegativeInt, PositiveInt, computed_field
 
-from ophyd_async.core._log import logger
-
 from ._data_providers import ReadableDataProvider, StreamableDataProvider
 from ._device import Device
 from ._protocol import AsyncConfigurable, AsyncReadable
@@ -504,7 +502,7 @@ class StandardDetector(
                             dl.prepare_single(self.name + dl.datakey_suffix)
                         )
                     else:
-                        logger.warning(
+                        self.log.warning(
                             f"DataLogic {dl} only supports a single collection, but "
                             "the detector was prepared for "
                             f"{trigger_info.number_of_collections} collections."

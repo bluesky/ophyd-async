@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import inspect
-import logging
 import types
 from abc import abstractmethod
 from collections.abc import Callable, Iterator, Sequence
@@ -30,9 +29,6 @@ from ._device import (
 from ._signal import Ignore, Signal, SignalX
 from ._signal_backend import SignalBackend, SignalDatatype
 from ._utils import T, V, cached_get_origin, cached_get_type_hints, get_origin_class
-
-logger = logging.getLogger("ophyd_async")
-
 
 SignalBackendT = TypeVar("SignalBackendT", bound=SignalBackend)
 DeviceConnectorT = TypeVar("DeviceConnectorT", bound=DeviceConnector)
@@ -504,7 +500,7 @@ class DeviceFiller(Generic[SignalBackendT, DeviceConnectorT, CommandBackendT]):
             # Prevent shadowing bluesky protocol with new signal by
             # adding a trailing underscore
             if name in DEVICE_RESERVED_ATTRS:
-                logger.info(
+                self._device.log.info(
                     f"Signal `{name}` is used in one of the bluesky protocols. "
                     f"Using `{name}_` instead."
                 )
