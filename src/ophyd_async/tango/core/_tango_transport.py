@@ -72,7 +72,7 @@ from ._utils import (
     try_to_cast_as_float,
 )
 
-logger = logging.getLogger("ophyd_async")
+logger = logging.getLogger("ophyd_async.tango.core")
 
 # time constant to wait for timeout
 A_BIT = 1e-5

@@ -45,7 +45,7 @@ from ._util import (
     get_supported_values,
 )
 
-logger = logging.getLogger("ophyd_async")
+logger = logging.getLogger("ophyd_async.epics.core")
 
 
 def _all_updates() -> bool:

@@ -252,9 +252,24 @@ class Device(HasName):
 
     @cached_property
     def log(self) -> LoggerAdapter:
-        """A logger configured with the device name."""
+        """A logger named after the Device's place in the Device tree.
+
+        A Device with no parent logs to `ophyd_async.devices.<name>` (or
+        `ophyd_async.devices._unnamed` if it has no name), and a child logs to its
+        parent's logger name plus its attribute name in the parent, e.g.
+        `ophyd_async.devices.det.drv.acquire_time`. A level set on a Device's
+        logger therefore also applies to its children.
+
+        See [](#configure-logging) for how to set levels on these loggers.
+        """
+        logger_name = f"ophyd_async.devices.{self.name or '_unnamed'}"
+        if self.parent is not None:
+            for attr_name, child in self.parent.children():
+                if child is self:
+                    logger_name = f"{self.parent.log.logger.name}.{attr_name}"
+                    break
         return LoggerAdapter(
-            getLogger("ophyd_async.devices"), {"ophyd_async_device_name": self.name}
+            getLogger(logger_name), {"ophyd_async_device_name": self.name}
         )
 
     def set_name(self, name: str, *, child_name_separator: str | None = None) -> None:

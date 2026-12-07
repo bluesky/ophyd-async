@@ -1,5 +1,4 @@
 import asyncio
-import logging
 
 import numpy as np
 
@@ -12,8 +11,6 @@ from ophyd_async.core import (
 )
 
 from ._block import DataBlock, PandaCaptureMode
-
-logger = logging.getLogger("ophyd_async")
 
 
 class PandaHDFDataLogic(DetectorDataLogic):
@@ -52,7 +49,7 @@ class PandaHDFDataLogic(DetectorDataLogic):
         # representation of datasets that the panda will write.
         capture_table = await self.data_block.datasets.get_value()
         if len(capture_table) == 0:
-            logger.warning(
+            self.data_block.log.warning(
                 f"PandA {datakey_name} DATASETS table is empty! "
                 "No stream resource docs will be generated. "
                 "Make sure captured positions have their corresponding "

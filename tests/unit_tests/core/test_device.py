@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 import time
 from unittest.mock import AsyncMock, MagicMock, Mock
@@ -280,12 +281,27 @@ async def test_wait_for_connection_propagates_error(
     assert list(exc.value.sub_errors) == ["failing"]
 
 
-async def test_device_log_has_correct_name():
-    device = DummyBaseDevice()
-    assert device.log.extra is not None
-    assert device.log.extra["ophyd_async_device_name"] == ""
-    device.set_name("device")
-    assert device.log.extra["ophyd_async_device_name"] == "device"
+def test_device_log_follows_device_tree():
+    device = DummyDeviceGroup("")
+    assert device.log.logger.name == "ophyd_async.devices._unnamed"
+    assert device.log.extra == {"ophyd_async_device_name": ""}
+    device.set_name("parent")
+    vector_log = device.dict_with_children.log
+    grandchild_log = device.dict_with_children[123].log
+    assert (
+        grandchild_log.logger.name
+        == "ophyd_async.devices.parent.dict_with_children.123"
+    )
+    assert grandchild_log.extra == {
+        "ophyd_async_device_name": "parent-dict_with_children-123"
+    }
+    # A level set on a parent applies to its children only
+    vector_log.logger.setLevel(logging.ERROR)
+    try:
+        assert not grandchild_log.isEnabledFor(logging.WARNING)
+        assert device.child1.log.isEnabledFor(logging.WARNING)
+    finally:
+        vector_log.logger.setLevel(logging.NOTSET)
 
 
 class MotorBundle(Device):
