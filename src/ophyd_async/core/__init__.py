@@ -52,7 +52,6 @@ from ._enums import (
     YesNo,
 )
 from ._flyable import KICKED_OFF, FlyableLogic, FlyMotorInfo, StandardFlyable
-from ._log import config_ophyd_async_logging, logger
 from ._mock_signal_backend import MockSignalBackend
 from ._mock_signal_utils import (
     MockPutHandle,
@@ -315,8 +314,6 @@ __all__ = [
     "SettingsProvider",
     "YamlSettingsProvider",
     # Utils
-    "config_ophyd_async_logging",
-    "logger",
     "CALCULATE_TIMEOUT",
     "CalculatableTimeout",
     "DEFAULT_TIMEOUT",

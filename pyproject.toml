@@ -17,7 +17,6 @@ dependencies = [
     "bluesky>=1.16",
     "event-model>=1.23",
     "pyyaml",
-    "colorlog",
     "pydantic>=2.0",
     "pydantic-numpy",
     "stamina>=23.1.0",

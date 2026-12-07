@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import warnings
 
 from tango import AttrWriteType, CmdArgType, DeviceProxy
@@ -26,8 +25,6 @@ from ._tango_transport import (
     get_python_type,
 )
 from ._utils import get_device_trl_and_attr
-
-logger = logging.getLogger("ophyd_async")
 
 
 def make_backend(

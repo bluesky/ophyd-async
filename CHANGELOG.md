@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- ophyd-async no longer helps configure logging: `config_ophyd_async_logging` and `logger` are removed from `ophyd_async.core`, along with the `colorlog` dependency. Configure its loggers with the standard `logging` module instead, as described in the new "How to configure logging" guide.
+- `Device.log` logs to `ophyd_async.devices.<device path>` (e.g. `ophyd_async.devices.det.drv.acquire_time`) instead of `ophyd_async.devices`, so a level set on a Device's logger also applies to its children.
+- Module loggers are named after their public package (e.g. `ophyd_async.epics.core`) instead of `ophyd_async`.
+
 ### Added
 
 - `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.

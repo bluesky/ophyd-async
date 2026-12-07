@@ -37,7 +37,7 @@ P = ParamSpec("P")
 Callback = Callable[[T], None]
 DEFAULT_TIMEOUT = 10.0
 
-logger = logging.getLogger("ophyd_async")
+logger = logging.getLogger("ophyd_async.core")
 
 
 class UppercaseNameEnumMeta(EnumMeta):
