@@ -255,7 +255,7 @@ async def test_sim_motor_move(target: float, direction: int):
     def on_readback(value: dict[str, Reading[float]]) -> None:
         readbacks.append(value[motor.user_readback.name]["value"])
 
-    motor.user_readback.subscribe(on_readback)
+    motor.user_readback.subscribe_reading(on_readback)
 
     await motor.set(target)
     readback, setpoint = await asyncio.gather(
@@ -287,7 +287,7 @@ async def test_sim_motor_move_mode(instant: bool):
     def on_readback(value: dict[str, Reading[float]]) -> None:
         readbacks.append(value[motor.user_readback.name]["value"])
 
-    motor.user_readback.subscribe(on_readback)
+    motor.user_readback.subscribe_reading(on_readback)
 
     await motor.set(600.05)
 

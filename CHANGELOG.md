@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- The `subscribe` alias on `SignalR` and `StandardMovable` is removed; call `subscribe_reading` instead.
+
 ### Added
 
 - `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
