@@ -12,6 +12,7 @@ from bluesky.protocols import Reading
 from ophyd_async.core import (
     Array1D,
     SignalDatatypeT,
+    SignalRW,
     SoftSignalBackend,
     StrictEnum,
     soft_signal_rw,
@@ -149,7 +150,7 @@ async def test_soft_signal_backend_get_put_monitor(
         await q.assert_updates(initial_value)
 
         # Put to new value and check that
-        await backend.put(put_value)
+        await backend.set(put_value)
         await q.assert_updates(put_value)
 
 
@@ -171,9 +172,9 @@ async def test_soft_signal_backend_checks_shape(
     await backend.connect(timeout=1)
     if isinstance(expected, str):
         with pytest.raises(ValueError, match=expected):
-            await backend.put(put_value)
+            await backend.set(put_value)
     else:
-        await backend.put(put_value)
+        await backend.set(put_value)
         assert (await backend.get_value()).shape == expected
 
 
@@ -181,7 +182,7 @@ async def test_soft_signal_backend_enum_value_equivalence():
     soft_backend = SoftSignalBackend(MyEnum)
     await soft_backend.connect(timeout=1)
     assert (await soft_backend.get_value()) is MyEnum.A
-    await soft_backend.put(MyEnum.B)
+    await soft_backend.set(MyEnum.B)
     assert (await soft_backend.get_value()) is MyEnum.B
 
 
@@ -202,7 +203,7 @@ async def test_soft_signal_backend_set_callback():
 async def test_soft_signal_backend_with_numpy_typing():
     soft_backend = SoftSignalBackend(Array1D[np.float64])
     await soft_backend.connect(timeout=1)
-    await soft_backend.put(np.array([1, 2]))
+    await soft_backend.set(np.array([1, 2]))
     array = await soft_backend.get_value()
     assert array.shape == (2,)
     assert array[0] == 1
@@ -289,7 +290,7 @@ async def test_soft_signal_backend_getter_does_not_affect_setpoint():
     store = [1.0]
     backend = SoftSignalBackend(float, getter=lambda: store[0])
     await backend.connect(timeout=1)
-    await backend.put(5.0)
+    await backend.set(5.0)
     store[0] = 99.0
     assert (await backend.get_location())["setpoint"] == 5.0
     assert await backend.get_value() == 99.0
@@ -304,7 +305,7 @@ async def test_soft_signal_backend_setter_homogeneous_types():
 
     backend = SoftSignalBackend(float, setter=setter)
     await backend.connect(timeout=1)
-    await backend.put(7.0)
+    await backend.set(7.0)
     assert store[0] == 7.0
 
 
@@ -316,7 +317,7 @@ async def test_soft_signal_backend_async_setter():
 
     backend = SoftSignalBackend(float, setter=setter)
     await backend.connect(timeout=1)
-    await backend.put(7.0)
+    await backend.set(7.0)
     assert store[0] == 7.0
 
 
@@ -326,7 +327,7 @@ async def test_soft_signal_backend_setter_returns_settled_value():
 
     backend = SoftSignalBackend(float, setter=clamping_setter)
     await backend.connect(timeout=1)
-    await backend.put(50.0)
+    await backend.set(50.0)
     assert await backend.get_value() == 10.0
 
 
@@ -338,7 +339,7 @@ async def test_soft_signal_backend_setter_none_with_getter_refreshes():
 
     backend = SoftSignalBackend(float, setter=setter, getter=lambda: store[0])
     await backend.connect(timeout=1)
-    await backend.put(3.0)
+    await backend.set(3.0)
     assert await backend.get_value() == 3.0
 
 
@@ -350,7 +351,7 @@ async def test_soft_signal_backend_setter_none_without_getter_stores_write_value
 
     backend = SoftSignalBackend(float, setter=setter)
     await backend.connect(timeout=1)
-    await backend.put(6.0)
+    await backend.set(6.0)
     assert called_with == [6.0]
     assert await backend.get_value() == 6.0
 
@@ -402,3 +403,19 @@ async def test_soft_signal_backend_no_poll_without_poll_period():
     backend.set_callback(updates.put_nowait)
     assert backend._poll_task is None
     backend.set_callback(None)
+
+
+async def test_signal_backend_put_is_deprecated_and_becomes_set():
+    puts = []
+
+    with pytest.deprecated_call(match=r"OldPutBackend.put\(\) is deprecated"):
+
+        class OldPutBackend(SoftSignalBackend[float]):
+            async def put(self, value: float | None) -> None:
+                puts.append(value)
+
+    signal = SignalRW(OldPutBackend(float))
+    await signal.connect()
+    await signal.set(3.0)
+
+    assert puts == [3.0]

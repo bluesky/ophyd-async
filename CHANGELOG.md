@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Deprecated
+
+- `SignalBackend.put()`: implement `set()` instead, which `SignalRW.set()` now calls. A subclass that defines `put()` warns, and its `put()` is used as `set()`. The mock helpers keep their names, and mock calls are still recorded as `put`.
+
 ### Changed
 
 - Requires `bluesky>=1.16` and `aioca>=2.0` (with the `ca` extra), replacing the pre-release lower bounds, and `scanspec<2`, as scanspec 2.0 removes the API ophyd-async uses.

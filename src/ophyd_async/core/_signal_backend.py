@@ -1,3 +1,4 @@
+import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from typing import Generic, TypedDict, TypeVar
@@ -83,6 +84,17 @@ class SignalBackend(ABC, Generic[SignalDatatypeT]):
     def __init__(self, datatype: type[SignalDatatypeT] | None):
         self.datatype = datatype
 
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+        if "put" in cls.__dict__:
+            warnings.warn(
+                f"{cls.__name__}.put() is deprecated: rename it to set()",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            if "set" not in cls.__dict__:
+                cls.set = cls.__dict__["put"]
+
     @abstractmethod
     def source(self, name: str, read: bool) -> str:
         """Return source of signal.
@@ -96,8 +108,11 @@ class SignalBackend(ABC, Generic[SignalDatatypeT]):
         """Connect to underlying hardware."""
 
     @abstractmethod
-    async def put(self, value: SignalDatatypeT | None):
-        """Put a value to the PV, if wait then wait for completion."""
+    async def set(self, value: SignalDatatypeT | None):
+        """Write a value to the control system.
+
+        `None` writes the backend's default value, as `SignalX.trigger()` does.
+        """
 
     @abstractmethod
     async def get_datakey(self, source: str) -> DataKey:

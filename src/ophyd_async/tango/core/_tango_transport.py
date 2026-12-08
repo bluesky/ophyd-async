@@ -979,7 +979,7 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         self.converter = make_converter(self.trl_configs[self.read_trl], self.datatype)
         self.proxies[self.read_trl].set_converter(self.converter)  # type: ignore
 
-    async def put(self, value: SignalDatatypeT | None, timeout=None) -> None:
+    async def set(self, value: SignalDatatypeT | None, timeout=None) -> None:
         if self.proxies[self.write_trl] is None:
             raise NotConnectedError(f"Not connected to {self.write_trl}")
         self.status = None

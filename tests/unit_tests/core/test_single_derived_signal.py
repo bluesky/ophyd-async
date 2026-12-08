@@ -247,7 +247,7 @@ async def test_set_derived_not_initialized():
         RuntimeError,
         match="Cannot put as no set_derived method given",
     ):
-        await sig._connector.backend.put(1.0)
+        await sig._connector.backend.set(1.0)
 
 
 async def test_derived_update_cached_reading_not_initialized(

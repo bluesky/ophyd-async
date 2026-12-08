@@ -295,7 +295,7 @@ class DerivedSignalBackend(SignalBackend[SignalDatatypeT]):
         )
         raise RuntimeError(msg)
 
-    async def put(self, value: SignalDatatypeT | None) -> None:
+    async def set(self, value: SignalDatatypeT | None) -> None:
         value = error_if_none(
             value,
             "Must be given a value to put",
