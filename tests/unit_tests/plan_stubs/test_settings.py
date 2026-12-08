@@ -9,7 +9,6 @@ import yaml
 from ophyd_async.core import (
     Device,
     DeviceSnapshot,
-    ReadableFormats,
     Reference,
     Settings,
     SignalRW,
@@ -486,20 +485,6 @@ def test_apply_no_readable_formats_leaves_them_alone(RE, beamline: _Beamline):
     before = _formats(beamline)
 
     RE(apply_readable_formats(beamline, None))
-
-    assert _formats(beamline) == before
-
-
-def test_apply_readable_formats_with_a_non_signal_raises_before_changing_any(
-    RE, beamline: _Beamline
-):
-    before = _formats(beamline)
-    formats: ReadableFormats = {
-        beamline: {beamline.energy: Format.CHILD, beamline.mirror: Format.HINTED_SIGNAL}
-    }
-
-    with pytest.raises(TypeError, match=r"non-SignalR \['beamline-mirror'\]"):
-        RE(apply_readable_formats(beamline, formats))
 
     assert _formats(beamline) == before
 

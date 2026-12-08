@@ -15,7 +15,6 @@ from ophyd_async.core import (
     ReadableFormats,
     Settings,
     SettingsProvider,
-    SignalR,
     SignalRW,
     StandardReadable,
     StandardReadableFormat,
@@ -186,19 +185,10 @@ def apply_readable_formats(
         The formats as `{StandardReadable: {child: format}}`, such as
         [](#DeviceSnapshot.formats). `None` leaves the formats alone.
     :raises TypeError:
-        If a signal format is given for a child that is not a `SignalR`. Every
-        such child is listed, and no format is changed.
+        If a signal format is given for a child that is not a `SignalR`. The tree
+        has been reset and the formats before it applied.
     """
     if formats is not None:
-        not_signals = [
-            child.name or repr(child)
-            for owner_formats in formats.values()
-            for child, format in owner_formats.items()
-            if format not in (None, StandardReadableFormat.CHILD)
-            and not isinstance(child, SignalR)
-        ]
-        if not_signals:
-            raise TypeError(f"Signal formats given for non-SignalR {not_signals}")
         # Reset the whole tree first, so anything the formats do not mention is
         # at its construction default, then set what they do mention
         # Each reset covers the StandardReadables below it, so only the nearest
