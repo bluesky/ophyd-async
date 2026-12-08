@@ -78,8 +78,12 @@ def set_mock_value(
     backend.set_value(value, timestamp, alarm_severity)
 
 
-def set_mock_units(signal: Signal, units: str):
-    """Set the units to be read back from a signal in mock mode."""
+def set_mock_units(signal: Signal, units: str | None):
+    """Set the units to be read back from a signal in mock mode.
+
+    :param signal: A signal connected in mock mode.
+    :param units: The units, or `None` for a signal with no units.
+    """
     backend = _get_mock_signal_backend(signal)
     backend.set_units(units)
 

@@ -2,10 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- `set_mock_units()` accepts `None` to give a mock signal no units.
+
 ### Changed
 
 - Requires `bluesky>=1.16` and `aioca>=2.0` (with the `ca` extra), replacing the pre-release lower bounds, and `scanspec<2`, as scanspec 2.0 removes the API ophyd-async uses.
 - `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.
+
+### Fixed
+
+- `Motor` limit errors no longer show `None` as the units of a motor without units, and give the units of the upper dial limit.
 
 ## [0.22.0] - 2026-12-01
 

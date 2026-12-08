@@ -88,8 +88,11 @@ class MockSignalBackend(SignalBackend[SignalDatatypeT]):
         """
         self.soft_backend.set_value(value, timestamp, alarm_severity)
 
-    def set_units(self, units: str):
-        self.soft_backend.metadata["units"] = units
+    def set_units(self, units: str | None):
+        if units is None:
+            self.soft_backend.metadata.pop("units", None)
+        else:
+            self.soft_backend.metadata["units"] = units
 
     def set_precision(self, precision: int):
         self.soft_backend.metadata["precision"] = precision
