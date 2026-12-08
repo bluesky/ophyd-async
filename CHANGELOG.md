@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- Tango enum signals map by the server's labels, as EPICS does, and support `SubsetEnum` and `SupersetEnum`. A datatype that does not match the labels, or an enum on an attribute that is not a `DevEnum`, raises `TypeError` on connect. A `DevEnum` signal with no datatype is inferred as `str` (#1287).
+
 ### Changed
 
 - Requires `bluesky>=1.16` and `aioca>=2.0` (with the `ca` extra), replacing the pre-release lower bounds, and `scanspec<2`, as scanspec 2.0 removes the API ophyd-async uses.

@@ -48,6 +48,8 @@ from ophyd_async.core import (
     SignalMetadata,
     StrictEnum,
     get_dtype,
+    get_enum_cls,
+    get_supported_values,
     get_unaliased_origin,
     make_datakey,
     wait_for_connection,
@@ -177,20 +179,12 @@ def get_python_type(
             raise TypeError("Images of type str or enum are not supported")
         return npt.NDArray[attr_type]
     elif tango_format == AttrDataFormat.SPECTRUM:
-        if attr_type is str or attr_type is np.str_:
+        if attr_type in (str, np.str_, StrictEnum):
             return Sequence[str]
-        elif attr_type is StrictEnum:
-            if not isinstance(config, (AttributeConfig, CommandConfig)):
-                raise TypeError(f"Cannot create enum type from {type(config).__name__}")
-            return Sequence[_create_enum_type(config)]
         else:
             return Array1D[attr_type]
     elif tango_format == AttrDataFormat.SCALAR:
-        if attr_type is StrictEnum:
-            if not isinstance(config, (AttributeConfig, CommandConfig)):
-                raise TypeError(f"Cannot create enum type from {type(config).__name__}")
-            return _create_enum_type(config)
-        return attr_type
+        return str if attr_type is StrictEnum else attr_type
     elif tango_format is None:
         return TANGO_TO_PYTHON_CMD_TYPE[tango_type]
     else:
@@ -211,18 +205,6 @@ def _extract_tango_info(
             return config.out_type, None
     else:
         raise TypeError("Unrecognized Tango resource configuration")
-
-
-def _create_enum_type(
-    config: AttributeConfig | CommandConfig,
-) -> type[StrictEnum]:
-    """Create an Enum type from the configuration's enum labels."""
-    if isinstance(config, AttributeConfig):
-        enum_labels = config.enum_labels
-    else:
-        raise TypeError(f"Cannot create enum type from {type(config).__name__}")
-    enum_dict = {label: str(label) for label in enum_labels}
-    return cast(type[StrictEnum], StrictEnum("TangoEnum", enum_dict))
 
 
 class TangoProxy(ABC):
@@ -752,10 +734,9 @@ def make_converter(info: AttributeConfig | CommandConfig, datatype) -> TangoConv
     if isinstance(info, AttributeConfig):
         match info.data_type:
             case CmdArgType.DevEnum:
-                if datatype and issubclass(datatype, StrictEnum):
-                    labels = [e.value for e in datatype]
-                else:  # get from enum_labels metadata
-                    labels = list(info.enum_labels)
+                # Tango sends the index into the server's labels, so map by those.
+                # A datatype's labels are checked in _verify_datatype_matches
+                labels = list(info.enum_labels)
                 if info.data_format == AttrDataFormat.SCALAR:
                     return TangoEnumConverter(labels)
                 elif info.data_format in [
@@ -817,7 +798,6 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         )
         self.support_events: bool = True
         self.status: AsyncStatus | None = None
-        self.converter = TangoConverter()  # gets replaced at connect
         super().__init__(datatype)
 
     @classmethod
@@ -898,19 +878,24 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
     ):
         if signal_type is tr_dtype:
             return
-        if isinstance(signal_type, type) and issubclass(signal_type, StrictEnum):
-            return
         raise TypeError(
             f"{tango_resource} has type {tr_dtype!r}, expected {self.datatype!r}"
         )
 
-    def _verify_datatype_matches(self, config: AttributeConfig | CommandConfig):
+    def _verify_datatype_matches(
+        self, config: AttributeConfig | CommandConfig, trl: str
+    ):
         """Verify that the datatype of the config matches the datatype of the signal."""
         tr_dtype = get_python_type(config)
         tango_resource = self.source(name="", read=True)
         signal_type = self.datatype
         if isinstance(config, AttributeConfig | AttributeConfig):
             tr_format = config.data_format
+            enum_cls = get_enum_cls(signal_type)
+            if enum_cls and config.data_type == CmdArgType.DevEnum:
+                # Raises if the enum does not match the server's labels
+                get_supported_values(trl, enum_cls, list(config.enum_labels))
+                tr_dtype = enum_cls if tr_dtype is str else Sequence[enum_cls]
             if tr_format in [AttrDataFormat.SPECTRUM, AttrDataFormat.IMAGE]:
                 self._type_match_array(signal_type, tr_dtype, tango_resource)
             elif tr_format is AttrDataFormat.SCALAR:
@@ -949,7 +934,7 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
 
             # Perform signal verification
             if self.datatype is not None:
-                self._verify_datatype_matches(config)
+                self._verify_datatype_matches(config, trl)
 
             if isinstance(config, AttributeConfig):
                 if (
@@ -976,8 +961,14 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
             # The same, so only need to connect one
             await self._connect_and_store_config(self.read_trl, timeout)
         self.proxies[self.read_trl].set_polling(*self._polling)  # type: ignore
-        self.converter = make_converter(self.trl_configs[self.read_trl], self.datatype)
-        self.proxies[self.read_trl].set_converter(self.converter)  # type: ignore
+        # Each proxy converts its own values, using its own attribute's config
+        read_converter = make_converter(self.trl_configs[self.read_trl], self.datatype)
+        self.proxies[self.read_trl].set_converter(read_converter)  # type: ignore
+        if self.read_trl != self.write_trl:
+            write_converter = make_converter(
+                self.trl_configs[self.write_trl], self.datatype
+            )
+            self.proxies[self.write_trl].set_converter(write_converter)  # type: ignore
 
     async def put(self, value: SignalDatatypeT | None, timeout=None) -> None:
         if self.proxies[self.write_trl] is None:

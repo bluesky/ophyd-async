@@ -330,6 +330,44 @@ def get_enum_cls(datatype: type | None) -> type[EnumTypes] | None:
     return None
 
 
+def get_supported_values(
+    source: str,
+    datatype: type[T],
+    source_choices: Sequence[str],
+) -> Mapping[str, T | str]:
+    """Map each choice of the source to a member of the enum datatype.
+
+    :param source: the PV or TRL, for the error message
+    :param datatype: the enum class, or a sequence of it
+    :param source_choices: the choices the control system has
+    :raises TypeError: if the enum members do not match the choices
+    """
+    enum_cls = get_enum_cls(datatype)
+    if not enum_cls:
+        raise TypeError(f"{datatype} is not an Enum")
+    choices = [v.value for v in enum_cls]
+    error_msg = (
+        f"{source} has choices {source_choices}, but {datatype} requested {choices} "
+    )
+    if issubclass(enum_cls, StrictEnum):
+        if set(choices) != set(source_choices):
+            raise TypeError(error_msg + "to be strictly equal to them.")
+    elif issubclass(enum_cls, SubsetEnum):
+        if not set(choices).issubset(source_choices):
+            raise TypeError(error_msg + "to be a subset of them.")
+    elif issubclass(enum_cls, SupersetEnum):
+        if not set(source_choices).issubset(choices):
+            raise TypeError(error_msg + "to be a superset of them.")
+    else:
+        raise TypeError(f"{datatype} is not a StrictEnum, SubsetEnum, or SupersetEnum")
+    # Create a map from the string value to the enum instance
+    # For StrictEnum and SupersetEnum, all values here will be enum values
+    # For SubsetEnum, only the values in choices will be enum values, the rest will be
+    # strings
+    supported_values = {x: enum_cls(x) for x in source_choices}
+    return supported_values
+
+
 def get_unique(values: Mapping[str, T], types: str) -> T:
     """If all values are the same, return that value, otherwise raise TypeError.
 
