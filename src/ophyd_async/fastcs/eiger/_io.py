@@ -1,6 +1,7 @@
 import inspect
 
 from ophyd_async.core import (
+    DEFAULT_TIMEOUT,
     Device,
     DeviceConnector,
     Reference,
@@ -46,9 +47,7 @@ class HVResetTrigger(TriggerableCommand):
 
     async def _trigger(self) -> None:
         reset_time = await self.hv_reset_duration().get_value()
-        await self.underlying_trigger().trigger(
-            (reset_time + self._timeout) if self._timeout else reset_time
-        )
+        await self.underlying_trigger().trigger(reset_time + DEFAULT_TIMEOUT)
 
     def __init__(
         self,
@@ -61,7 +60,7 @@ class HVResetTrigger(TriggerableCommand):
         backend = SoftCommandBackend(command, sig)
         self.underlying_trigger = underlying_trigger
         self.hv_reset_duration = hv_reset_duration
-        super().__init__(backend, name=name)
+        super().__init__(backend, name=name, timeout=None)
 
 
 class EigerDetectorIO(Device):

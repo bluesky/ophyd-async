@@ -108,3 +108,8 @@ async def test_hv_reset_triggers_with_expected_timeout(
     await detector.detector.hv_reset_duration.set(duration)
     await detector.detector.hv_reset.trigger()
     raw_trigger.assert_awaited_once_with(duration + 10)
+
+
+async def test_hv_reset_triggers_otherwise_has_no_timeout(detector: EigerDetector):
+    """The outer timeout must be infinite so we wait for the specified timeout"""
+    assert detector.detector.hv_reset._timeout is None
