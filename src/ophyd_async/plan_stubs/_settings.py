@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import warnings
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -10,16 +11,62 @@ from bluesky.utils import MsgGenerator, plan
 
 from ophyd_async.core import (
     Device,
+    DeviceMap,
+    DeviceSnapshot,
+    DeviceVector,
+    ReadableFormats,
     Settings,
     SettingsProvider,
+    SignalR,
     SignalRW,
+    StandardReadable,
+    StandardReadableFormat,
     Table,
     walk_config_signals,
+    walk_devices,
     walk_rw_signals,
 )
 
 from ._utils import T
 from ._wait_for_awaitable import wait_for_awaitable
+
+#: The version of the snapshot layout written by `store_snapshot`. A snapshot
+#: with no version is an older file of signal values only.
+_SNAPSHOT_VERSION = 1
+
+#: Separates the path of the owning `StandardReadable` from the path of the
+#: child in a stored readable format key.
+_OWNER_SEPARATOR = ":"
+
+
+def _format_key(owner_path: str, child_path: str) -> str:
+    return f"{owner_path}{_OWNER_SEPARATOR}{child_path}" if owner_path else child_path
+
+
+def _parse_format_key(key: str) -> tuple[str, str]:
+    owner_path, _, child_path = key.rpartition(_OWNER_SEPARATOR)
+    return owner_path, child_path
+
+
+def _stored_formats(device: Device) -> dict[str, str | None]:
+    """The readable formats of every `StandardReadable` in a Device tree.
+
+    A default child that has been removed is stored as `None`. A child that is not
+    within its owner has no path to store it against, so it is skipped.
+    """
+    paths: dict[Device, str] = {device: ""}
+    paths.update({dev: path for path, dev in walk_devices(device).items()})
+    readables = [dev for dev in paths if isinstance(dev, StandardReadable)]
+    stored: dict[str, str | None] = {}
+    for owner in readables:
+        child_paths = {child: path for path, child in walk_devices(owner).items()}
+        for child, format in owner.get_readable_formats(include_removed=True):
+            child_path = child_paths.get(child)
+            if child_path is not None:
+                stored[_format_key(paths[owner], child_path)] = (
+                    None if format is None else format.value
+                )
+    return stored
 
 
 @plan
@@ -50,49 +97,163 @@ def get_current_settings(
 
 
 @plan
+def store_snapshot(
+    provider: SettingsProvider, name: str, device: Device, only_config: bool = False
+) -> MsgGenerator[None]:
+    """Store the values of a Device's SignalRWs and its readable formats.
+
+    The stored data has a `version`, the signal values by path under `settings`,
+    and the format of every child registered with each `StandardReadable` in the
+    tree under `formats`, keyed by `owner:child` path. A child registered at
+    construction and since removed is stored as `null`.
+
+    :param provider: The provider to store the snapshot with.
+    :param name: The name to store the snapshot under.
+    :param device: The Device to walk for SignalRWs.
+    :param only_config:
+        If True, store only the values of configuration signals. Readable formats
+        are always stored.
+    """
+    if only_config:
+        signals = yield from wait_for_awaitable(walk_config_signals(device))
+    else:
+        signals = walk_rw_signals(device)
+    values = yield from _get_values_of_signals(signals)
+    data = {
+        "version": _SNAPSHOT_VERSION,
+        "settings": values,
+        "formats": _stored_formats(device),
+    }
+    yield from wait_for_awaitable(provider.store(name, data))
+
+
+@plan
+def retrieve_snapshot(
+    provider: SettingsProvider, name: str, device: Device
+) -> MsgGenerator[DeviceSnapshot]:
+    """Retrieve the named snapshot from a provider, bound to a Device.
+
+    A snapshot with no `version`, stored before readable formats were, is read as
+    signal values only, and its `formats` are `None`.
+
+    :param provider: The provider to retrieve the snapshot from.
+    :param name: The name of the snapshot to retrieve.
+    :param device: The Device the snapshot is for.
+    :raises ValueError:
+        If the snapshot has an unknown version, or a stored readable format is
+        neither `null` nor a `StandardReadableFormat`.
+    :raises NameError: If a stored path does not name anything in the Device.
+    """
+    data = yield from wait_for_awaitable(provider.retrieve(name))
+    match data.get("version"):
+        case None:
+            settings = data
+            formats = None
+        case 1:
+            settings = data["settings"]
+            formats = {
+                _parse_format_key(key): (
+                    None if value is None else StandardReadableFormat(value)
+                )
+                for key, value in data["formats"].items()
+            }
+        case version:
+            raise ValueError(f"Snapshot {name!r} has unknown version {version!r}")
+    return DeviceSnapshot(device, settings, formats)
+
+
+@plan
+def apply_readable_formats(
+    device: Device, formats: ReadableFormats | None
+) -> MsgGenerator[None]:
+    """Apply a full set of readable formats to a Device tree.
+
+    Every `StandardReadable` in the tree is first reset to the formats it was
+    constructed with, then each given format is set, where `None` removes the
+    child. This is not a merge: anything the formats do not mention is left at its
+    construction default, so a snapshot stored before a child existed still loads.
+
+    :param device: The root of the tree.
+    :param formats:
+        The formats as `{StandardReadable: {child: format}}`, such as
+        [](#DeviceSnapshot.formats). `None` leaves the formats alone.
+    :raises TypeError:
+        If a signal format is given for a child that is not a `SignalR`, a
+        `DeviceVector` or a `DeviceMap`. Every such child is listed, and no format
+        is changed.
+    """
+    if formats is not None:
+        not_signals = [
+            child.name or repr(child)
+            for owner_formats in formats.values()
+            for child, format in owner_formats.items()
+            if format not in (None, StandardReadableFormat.CHILD)
+            and not isinstance(child, SignalR | DeviceVector | DeviceMap)
+        ]
+        if not_signals:
+            raise TypeError(f"Signal formats given for non-SignalR {not_signals}")
+        # Reset the whole tree first, so anything the formats do not mention is
+        # at its construction default, then set what they do mention
+        for readable in (device, *walk_devices(device).values()):
+            if isinstance(readable, StandardReadable):
+                readable.reset_readable_formats()
+        for owner, owner_formats in formats.items():
+            for child, format in owner_formats.items():
+                owner.set_readable_format(child, format)
+    # Nothing to send to the RunEngine, but a plan must still be a generator
+    yield from bps.null()
+
+
 def store_settings(
     provider: SettingsProvider, name: str, device: Device, only_config: bool = False
 ) -> MsgGenerator[None]:
     """Walk a Device for SignalRWs and store their values.
 
-    If `only_config` is True, store only configuration settings on `Configurable`.
+    Deprecated: use [](#store_snapshot). This delegates to it, so it also stores
+    readable formats.
 
     :param provider: The provider to store the settings with.
     :param name: The name to store the settings under.
     :param device: The Device to walk for SignalRWs.
-    :param only_config: If True, store only configuration settings.
+    :param only_config: If True, store only the values of configuration signals.
     """
-    if only_config:
-        signals = yield from wait_for_awaitable(walk_config_signals(device))
-    else:
-        signals = walk_rw_signals(device)
-    named_values = yield from _get_values_of_signals(signals)
-    yield from wait_for_awaitable(provider.store(name, named_values))
+    # Not a generator, so the warning is raised at the call and points at the caller
+    warnings.warn(
+        DeprecationWarning("store_settings is deprecated, use store_snapshot instead"),
+        stacklevel=2,
+    )
+    return store_snapshot(provider, name, device, only_config)
 
 
-@plan
 def retrieve_settings(
     provider: SettingsProvider, name: str, device: Device, only_config: bool = False
 ) -> MsgGenerator[Settings]:
     """Retrieve named Settings for a Device from a provider.
 
-    If `only_config` is True, retrieve only configuration settings on `Configurable`.
+    Deprecated: use `(yield from retrieve_snapshot(...)).settings`
+    ([](#retrieve_snapshot)). Reads a snapshot of either layout and returns only its
+    settings.
 
     :param provider: The provider to retrieve the settings from.
     :param name: The name of the settings to retrieve.
     :param device: The Device to retrieve the settings for.
-    :param only_config: If True, retrieve only configuration settings.
+    :param only_config: Has no effect, and is kept for compatibility.
     """
-    named_values = yield from wait_for_awaitable(provider.retrieve(name))
-    if only_config:
-        signals = yield from wait_for_awaitable(walk_config_signals(device))
-    else:
-        signals = walk_rw_signals(device)
-    unknown_names = set(named_values) - set(signals)
-    if unknown_names:
-        raise NameError(f"Unknown signal names {sorted(unknown_names)}")
-    signal_values = {signals[name]: value for name, value in named_values.items()}
-    return Settings(device, signal_values)
+    # Not a generator, so the warning is raised at the call and points at the caller
+    warnings.warn(
+        DeprecationWarning(
+            "retrieve_settings is deprecated, use "
+            "(yield from retrieve_snapshot(...)).settings instead"
+        ),
+        stacklevel=2,
+    )
+
+    @plan
+    def retrieve_snapshot_settings() -> MsgGenerator[Settings]:
+        snapshot = yield from retrieve_snapshot(provider, name, device)
+        return snapshot.settings
+
+    return retrieve_snapshot_settings()
 
 
 @plan
