@@ -92,7 +92,8 @@ def get_current_settings(
 ) -> MsgGenerator[Settings]:
     """Get current settings on `Device`.
 
-    If `only_config` is True, get current configuration settings on `Configurable`.
+    If `only_config` is True, get only the SignalRWs that a `StandardReadable` in the
+    tree marks as `StandardReadableFormat.CONFIG_SIGNAL`.
     """
     if only_config:
         signals = walk_config_signals(device)

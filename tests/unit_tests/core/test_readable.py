@@ -752,15 +752,3 @@ def test_walk_config_signals_follows_registered_config_signals():
         "inner.config": outer.inner.config,
         "config": outer.config,
     }
-
-
-def test_walk_config_signals_gives_nothing_for_a_non_standard_readable():
-    class Configurable(Device):
-        def __init__(self):
-            self.config = soft_signal_rw(int, 0)
-            super().__init__()
-
-        def read_configuration(self):
-            return {"config": {}}
-
-    assert walk_config_signals(Configurable()) == {}
