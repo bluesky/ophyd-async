@@ -36,7 +36,7 @@ async def test_mock_signal_backend():
     assert isinstance(mock_signal._connector.backend, MockSignalBackend)
 
     assert await mock_signal._connector.backend.get_value() == ""
-    await mock_signal._connector.backend.put("test")
+    await mock_signal._connector.backend.set("test")
     assert await mock_signal._connector.backend.get_value() == "test"
     assert mock_signal._connector.backend.put_mock.call_args_list == [
         call("test"),

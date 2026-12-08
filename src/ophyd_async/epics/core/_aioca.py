@@ -323,7 +323,7 @@ class CaSignalBackend(EpicsSignalBackend[SignalDatatypeT]):
             "alarm_severity": -1 if value.severity > 2 else value.severity,
         }
 
-    async def put(self, value: SignalDatatypeT | None):
+    async def set(self, value: SignalDatatypeT | None):
         if value is None:
             write_value = self.initial_values[self.write_pv]
         else:

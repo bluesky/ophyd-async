@@ -672,12 +672,12 @@ async def test_tango_transport_put(tango_test_device):
     transport = await make_backend(float, source, connect=False)
 
     with pytest.raises(NotConnectedError) as exc:
-        await transport.put(1.0)
+        await transport.set(1.0)
     assert "Not connected" in str(exc.value)
 
     await transport.connect(1)
     source = transport.source("", True)
-    await transport.put(2.0)
+    await transport.set(2.0)
     proxy = transport.proxies[source]
     assert proxy is not None
     val = await proxy.get_w_value()
@@ -741,7 +741,7 @@ async def test_tango_transport_get_reading(tango_test_device):
     transport = await make_backend(float, source, connect=False)
 
     with pytest.raises(NotConnectedError) as exc:
-        await transport.put(1.0)
+        await transport.set(1.0)
     assert "Not connected" in str(exc.value)
 
     await transport.connect(1)
@@ -756,7 +756,7 @@ async def test_tango_transport_get_value(tango_test_device):
     transport = await make_backend(float, source, connect=False)
 
     with pytest.raises(NotConnectedError) as exc:
-        await transport.put(1.0)
+        await transport.set(1.0)
     assert "Not connected" in str(exc.value)
 
     await transport.connect(1)
@@ -771,12 +771,12 @@ async def test_tango_transport_get_location(tango_test_device):
     transport = await make_backend(float, source, connect=False)
 
     with pytest.raises(NotConnectedError) as exc:
-        await transport.put(1.0)
+        await transport.set(1.0)
     assert "Not connected" in str(exc.value)
 
     await transport.connect(1)
     new_setpoint = 2.0
-    await transport.put(new_setpoint)
+    await transport.set(new_setpoint)
     location = await transport.get_location()
     assert location["setpoint"] == new_setpoint
 
@@ -795,7 +795,7 @@ async def test_tango_transport_read_and_write_trl(tango_test_device):
     reading = await transport.get_reading()
     initial_value = reading["value"]
     new_value = initial_value + 1.0
-    await transport.put(new_value)
+    await transport.set(new_value)
     updated_value = await transport.get_value()
     assert updated_value == new_value
 
@@ -805,7 +805,7 @@ async def test_tango_transport_read_and_write_trl(tango_test_device):
     reading = await transport.get_reading()
     initial_value = reading["value"]
     new_value = initial_value + 1.0
-    await transport.put(new_value)
+    await transport.set(new_value)
     updated_value = await transport.get_value()
     assert updated_value == new_value
 
@@ -820,7 +820,7 @@ async def test_tango_transport_read_only_trl(tango_test_device):
     transport = TangoSignalBackend(int, read_trl, read_trl, device_proxy)
     await transport.connect(1)
     with pytest.raises(RuntimeError) as exc:
-        await transport.put(1)
+        await transport.set(1)
     assert "is not writable" in str(exc.value)
 
 
@@ -1023,7 +1023,7 @@ async def assert_monitor_then_put(
         # Check initial value
         await q.assert_updates(initial_value)
         # Put to new value and check that
-        await backend.put(put_value)
+        await backend.set(put_value)
         await q.assert_updates(put_value)
 
 
@@ -1072,7 +1072,7 @@ async def test_set_callback(everything_device_trl):
     transport = await make_backend(float, source, connect=False)
 
     with pytest.raises(NotConnectedError) as exc:
-        await transport.put(1.0)
+        await transport.set(1.0)
     assert "Not connected" in str(exc.value)
 
     await transport.connect(1)
@@ -1086,7 +1086,7 @@ async def test_set_callback(everything_device_trl):
     transport.set_callback(callback)
     current_value = await transport.get_value()
     new_value = current_value + 2
-    await transport.put(new_value)
+    await transport.set(new_value)
     await asyncio.sleep(0.1)
     # approx, not ==: "float32" is a real DevFloat (server-side float32)
     # attribute, so `new_value` (float64-precision Python arithmetic) loses

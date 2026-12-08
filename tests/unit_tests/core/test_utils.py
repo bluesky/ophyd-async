@@ -546,7 +546,7 @@ class StuckPutBackend(SoftSignalBackend):
         self.cleanup_error = cleanup_error
         super().__init__(datatype=int)
 
-    async def put(self, value: int | None) -> None:
+    async def set(self, value: int | None) -> None:
         try:
             await asyncio.Future()
         except asyncio.CancelledError:

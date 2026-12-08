@@ -63,7 +63,7 @@ class MockSignalBackend(SignalBackend[SignalDatatypeT]):
 
     @cached_property
     def put_mock(self) -> AsyncMock:
-        """The mock that will track calls to `put()`."""
+        """The mock that will track calls to `set()`."""
         put_mock = AsyncMock(
             name="put",
             spec=Callable,
@@ -102,19 +102,19 @@ class MockSignalBackend(SignalBackend[SignalDatatypeT]):
 
     @cached_property
     def put_proceeds(self) -> asyncio.Event:
-        """An Event that will block `put()` until set.
+        """An Event that will block `set()` until set.
 
-        The Event is initially set, but can be unset to block `put()`.
+        The Event is initially set, but can be unset to block `set()`.
         """
         put_proceeds = asyncio.Event()
         put_proceeds.set()
         return put_proceeds
 
-    async def put(self, value: SignalDatatypeT | None):
+    async def set(self, value: SignalDatatypeT | None):
         new_value = await self.put_mock(value)
         if new_value is None:
             new_value = value
-        await self.soft_backend.put(new_value)
+        await self.soft_backend.set(new_value)
         await self.put_proceeds.wait()
 
     async def get_reading(self) -> Reading:

@@ -232,7 +232,7 @@ class SoftSignalBackend(SignalBackend[SignalDatatypeT]):
     async def connect(self, timeout: float):
         pass
 
-    async def put(self, value: Any) -> None:
+    async def set(self, value: Any) -> None:
         self._setpoint = (
             self.initial_value if value is None else self.converter.write_value(value)
         )
