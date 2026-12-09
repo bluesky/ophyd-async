@@ -42,7 +42,7 @@ class HVResetTrigger(TriggerableCommand):
 
     The reset trigger only calls back when the reset has completed i.e. after the time
     specified by `hv_reset_duration`. Therefore, this command uses that duration (plus
-    5 seconds) as a timeout.
+    `DEFAULT_TIMEOUT`) as a timeout.
     """
 
     async def _trigger(self) -> None:
@@ -88,7 +88,7 @@ class EigerDetectorIO(Device):
     disarm: TriggerableCommand
     trigger_: TriggerableCommand
     hv_reset_duration: SignalRW[int]
-    hv_reset_: TriggerableCommand
+    hv_reset_: TriggerableCommand  # Raw; use `hv_reset`, which waits for the reset
 
     def __init__(
         self, name: str = "", connector: DeviceConnector | None = None

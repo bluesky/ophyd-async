@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
+
 ### Changed
 
 - `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.
