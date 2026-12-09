@@ -656,19 +656,28 @@ async def test_set_readable_format_affects_staging_of_later_runs():
 
 
 @pytest.mark.parametrize(
-    "make_child, message",
+    "make_child, format, message",
     [
-        (lambda: Device(name="child"), "is not a SignalR"),
-        (lambda: DeviceMap[_Axis]({}), "is not declared to hold SignalR"),
-        (lambda: DeviceVector[Device]({}), "is not declared to hold SignalR"),
+        (lambda: Device(name="child"), Format.CONFIG_SIGNAL, "is not a SignalR"),
+        (lambda: DeviceMap[_Axis]({}), Format.CONFIG_SIGNAL, "is not a SignalR"),
+        (lambda: DeviceMap({"x": _Axis()}), Format.HINTED_SIGNAL, "is not a SignalR"),
+        (lambda: DeviceVector({}), Format.CHILD, "is empty: declare its entry type"),
+        (
+            lambda: DeviceVector[DeviceVector[SignalR]]({}),
+            Format.CHILD,
+            "holds containers",
+        ),
+        (lambda: DeviceVector({1: DeviceVector({})}), Format.CHILD, "holds containers"),
     ],
 )
-def test_set_readable_format_rejects_non_signal_for_signal_format(make_child, message):
-    """Refuse a signal format for a non-signal or a container of non-signals."""
+def test_set_readable_format_rejects_a_child_that_cannot_contribute(
+    make_child, format, message
+):
+    """Refuse a format that a child, or what a container holds, cannot take."""
     sr = StandardReadable(name="sr")
     sr.child = child = make_child()
     with pytest.raises(TypeError, match=message):
-        sr.set_readable_format(child, Format.CONFIG_SIGNAL)
+        sr.set_readable_format(child, format)
 
 
 @pytest.mark.parametrize(
@@ -804,22 +813,31 @@ async def test_containers_contribute_the_entries_they_hold_when_a_verb_runs():
     assert list(await stage.describe()) == ["stage-readbacks-1"]
     assert list(await stage.read()) == ["stage-readbacks-1"]
     assert stage.hints == {"fields": ["stage-readbacks-1"]}
+    assert sorted(walk_config_signals(stage)) == ["axes.x.limit", "settings.gain"]
     await stage.stage()
     assert await stage.readbacks[1].read(cached=True)
     await stage.unstage()
 
 
-async def test_an_entry_with_its_own_format_is_not_counted_twice():
-    """Contribute an entry given a format of its own once, with that format."""
+@pytest.mark.parametrize("format", [Format.HINTED_SIGNAL, None])
+def test_an_entry_of_a_registered_container_cannot_take_a_format(format):
+    """Refuse to set or remove the format of an entry of a registered container."""
     stage = _Stage(name="stage")
     stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
-    stage.settings["gain"] = soft_signal_rw(float, 4.0)
-    stage.settings["count"] = soft_signal_rw(float, 3.0)
-    stage.set_name("stage")
-    stage.set_readable_format(stage.settings["count"], Format.HINTED_SIGNAL)
+    stage.settings["gain"] = gain = soft_signal_rw(float, 4.0)
 
-    assert list(await stage.read_configuration()) == ["stage-settings-gain"]
-    assert list(await stage.read()) == ["stage-settings-count"]
+    with pytest.raises(ValueError, match="is an entry of"):
+        stage.set_readable_format(gain, format)
+
+
+def test_a_container_holding_a_registered_entry_cannot_take_a_format():
+    """Refuse a format for a container while one of its entries has its own."""
+    stage = _Stage(name="stage")
+    stage.settings["gain"] = gain = soft_signal_rw(float, 4.0)
+    stage.set_readable_format(gain, Format.HINTED_SIGNAL)
+
+    with pytest.raises(ValueError, match="holds registered entries"):
+        stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
 
 
 async def test_a_container_answering_the_verbs_itself_is_not_expanded():
@@ -840,17 +858,6 @@ async def test_a_container_answering_the_verbs_itself_is_not_expanded():
 
     assert list(await sr.read_configuration()) == ["board-settings-gain"]
     assert await sr.read() == {}
-
-
-async def test_a_container_with_a_signal_format_refuses_a_non_signal_entry():
-    """Raise when a verb finds a non-signal in a container with a signal format."""
-    sr = StandardReadable(name="sr")
-    sr.settings = settings = DeviceMap({})
-    sr.set_readable_format(settings, Format.CONFIG_SIGNAL)
-    settings["axis"] = _Axis()
-
-    with pytest.raises(TypeError, match="is not a SignalR"):
-        await sr.read_configuration()
 
 
 def test_a_container_format_survives_a_snapshot_round_trip(RE, tmp_path):
