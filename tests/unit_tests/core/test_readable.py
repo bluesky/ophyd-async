@@ -820,35 +820,38 @@ async def test_containers_contribute_the_entries_they_hold_when_a_verb_runs():
 
 
 @pytest.mark.parametrize("format", [Format.HINTED_SIGNAL, None])
-def test_an_entry_of_a_registered_container_cannot_take_a_format(format):
+@pytest.mark.parametrize(
+    "container, key",
+    [(lambda stage: stage.settings, "gain"), (lambda stage: stage.readbacks, 1)],
+)
+def test_an_entry_of_a_registered_container_cannot_take_a_format(
+    container, key, format
+):
     """Refuse to set or remove the format of an entry of a registered container."""
     stage = _Stage(name="stage")
     stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
-    stage.settings["gain"] = gain = soft_signal_rw(float, 4.0)
+    container(stage)[key] = entry = soft_signal_rw(float, 4.0)
 
     with pytest.raises(ValueError, match="is an entry of"):
-        stage.set_readable_format(gain, format)
+        stage.set_readable_format(entry, format)
 
 
-async def test_a_member_of_a_registered_container_can_take_a_format():
-    """Accept a format for a signal declared on a container, which is no entry."""
+async def test_a_member_of_a_registered_vector_can_take_a_format():
+    """Accept a format for a signal declared on a vector, which is no entry."""
 
-    class Lasers(DeviceVector[SignalRW[bool]]):
+    class VectorWithMember(DeviceVector[SignalRW[bool]]):
         def __init__(self) -> None:
-            self.off_after_run = soft_signal_rw(bool)
+            self.member = soft_signal_rw(bool)
             super().__init__({})
 
     sr = StandardReadable(name="sr")
-    sr.lasers = lasers = Lasers()
-    sr.set_readable_format(lasers, Format.CONFIG_SIGNAL)
-    sr.set_readable_format(lasers.off_after_run, Format.CONFIG_SIGNAL)
-    lasers[1] = soft_signal_rw(bool)
+    sr.vector = vector = VectorWithMember()
+    sr.set_readable_format(vector, Format.CONFIG_SIGNAL)
+    sr.set_readable_format(vector.member, Format.CONFIG_SIGNAL)
+    vector[1] = soft_signal_rw(bool)
     sr.set_name("sr")
 
-    assert sorted(await sr.read_configuration()) == [
-        "sr-lasers-1",
-        "sr-lasers-off_after_run",
-    ]
+    assert sorted(await sr.read_configuration()) == ["sr-vector-1", "sr-vector-member"]
 
 
 def test_a_container_holding_a_registered_entry_cannot_take_a_format():
