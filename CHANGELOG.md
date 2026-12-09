@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
+
 ### Changed
 
 - Requires `bluesky>=1.16` and `aioca>=2.0` (with the `ca` extra), replacing the pre-release lower bounds, and `scanspec<2`, as scanspec 2.0 removes the API ophyd-async uses.
