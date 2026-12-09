@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.fastcs.eiger._io &#8212; ophyd-async 0.22.1.dev3+g06103a189 documentation</title>
+    <title>ophyd_async.fastcs.eiger._io &#8212; ophyd-async 0.22.1.dev4+gde2940561 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=f52b3367"></script>
+    <script src="../../../../_static/documentation_options.js?v=de346d53"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev3+g06103a189 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev3+g06103a189 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev4+gde2940561 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev4+gde2940561 documentation - Home"/>
   
   
 </a></div>
@@ -830,10 +830,16 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for ophyd_async.fastcs.eiger._io</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
     <span class="n">Device</span><span class="p">,</span>
+    <span class="n">DeviceConnector</span><span class="p">,</span>
+    <span class="n">Reference</span><span class="p">,</span>
     <span class="n">SignalR</span><span class="p">,</span>
     <span class="n">SignalRW</span><span class="p">,</span>
+    <span class="n">SoftCommandBackend</span><span class="p">,</span>
     <span class="n">StrictEnum</span><span class="p">,</span>
     <span class="n">TriggerableCommand</span><span class="p">,</span>
 <span class="p">)</span>
@@ -872,6 +878,32 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">HVResetTrigger</span><span class="p">(</span><span class="n">TriggerableCommand</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The HV reset trigger command.</span>
+
+<span class="sd">    The reset trigger only calls back when the reset has completed i.e. after the time</span>
+<span class="sd">    specified by `hv_reset_duration`. Therefore, this command uses that duration (plus</span>
+<span class="sd">    `DEFAULT_TIMEOUT`) as a timeout.</span>
+<span class="sd">    """</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_trigger</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">reset_time</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hv_reset_duration</span><span class="p">()</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">underlying_trigger</span><span class="p">()</span><span class="o">.</span><span class="n">trigger</span><span class="p">(</span><span class="n">reset_time</span> <span class="o">+</span> <span class="n">DEFAULT_TIMEOUT</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">underlying_trigger</span><span class="p">:</span> <span class="n">Reference</span><span class="p">[</span><span class="n">TriggerableCommand</span><span class="p">],</span>
+        <span class="n">hv_reset_duration</span><span class="p">:</span> <span class="n">Reference</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">command</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trigger</span>
+        <span class="n">sig</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">eval_str</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">SoftCommandBackend</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">sig</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">underlying_trigger</span> <span class="o">=</span> <span class="n">underlying_trigger</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hv_reset_duration</span> <span class="o">=</span> <span class="n">hv_reset_duration</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="EigerDetectorIO">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.fastcs.eiger.html#ophyd_async.fastcs.eiger.EigerDetectorIO">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EigerDetectorIO</span><span class="p">(</span><span class="n">Device</span><span class="p">):</span>
@@ -897,7 +929,18 @@ window.runMermaid = runMermaid;</script>
     <span class="n">omega_increment</span><span class="p">:</span> <span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
     <span class="n">arm</span><span class="p">:</span> <span class="n">TriggerableCommand</span>
     <span class="n">disarm</span><span class="p">:</span> <span class="n">TriggerableCommand</span>
-    <span class="n">trigger_</span><span class="p">:</span> <span class="n">TriggerableCommand</span></div>
+    <span class="n">trigger_</span><span class="p">:</span> <span class="n">TriggerableCommand</span>
+    <span class="n">hv_reset_duration</span><span class="p">:</span> <span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+    <span class="n">hv_reset_</span><span class="p">:</span> <span class="n">TriggerableCommand</span>  <span class="c1"># Raw; use `hv_reset`, which waits for the reset</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">connector</span><span class="p">:</span> <span class="n">DeviceConnector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">connector</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">hv_reset</span> <span class="o">=</span> <span class="n">HVResetTrigger</span><span class="p">(</span>
+            <span class="n">Reference</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hv_reset_</span><span class="p">),</span>
+            <span class="n">Reference</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">hv_reset_duration</span><span class="p">),</span>
+        <span class="p">)</span></div>
 
 </pre></div>
 
