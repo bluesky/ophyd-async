@@ -468,7 +468,13 @@ class StandardReadable(
                 stacklevel=2,
             )
         parent = device.parent
-        if isinstance(parent, DeviceVector | DeviceMap) and parent in self._readables:
+        # A member declared on a container subclass is not an entry, so it may
+        # have a format of its own
+        if (
+            isinstance(parent, DeviceVector | DeviceMap)
+            and parent in self._readables
+            and any(entry is device for entry in parent.values())
+        ):
             raise ValueError(
                 f"{device.name or device} is an entry of {parent.name or parent}, "
                 "so it takes the format of its container"

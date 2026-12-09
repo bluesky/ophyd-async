@@ -830,6 +830,27 @@ def test_an_entry_of_a_registered_container_cannot_take_a_format(format):
         stage.set_readable_format(gain, format)
 
 
+async def test_a_member_of_a_registered_container_can_take_a_format():
+    """Accept a format for a signal declared on a container, which is no entry."""
+
+    class Lasers(DeviceVector[SignalRW[bool]]):
+        def __init__(self) -> None:
+            self.off_after_run = soft_signal_rw(bool)
+            super().__init__({})
+
+    sr = StandardReadable(name="sr")
+    sr.lasers = lasers = Lasers()
+    sr.set_readable_format(lasers, Format.CONFIG_SIGNAL)
+    sr.set_readable_format(lasers.off_after_run, Format.CONFIG_SIGNAL)
+    lasers[1] = soft_signal_rw(bool)
+    sr.set_name("sr")
+
+    assert sorted(await sr.read_configuration()) == [
+        "sr-lasers-1",
+        "sr-lasers-off_after_run",
+    ]
+
+
 def test_a_container_holding_a_registered_entry_cannot_take_a_format():
     """Refuse a format for a container while one of its entries has its own."""
     stage = _Stage(name="stage")
