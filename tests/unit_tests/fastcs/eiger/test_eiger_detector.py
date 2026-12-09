@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, call
 import pytest
 
 from ophyd_async.core import (
+    DEFAULT_TIMEOUT,
     DetectorTrigger,
     StaticFilenameProvider,
     StaticPathProvider,
@@ -104,12 +105,10 @@ async def test_deadtime_correct(detector: EigerDetector):
 async def test_hv_reset_triggers_with_expected_timeout(
     detector: EigerDetector, duration: int
 ):
+    # Checked privately: observing it publicly needs a >DEFAULT_TIMEOUT wait or
+    # faking the loop clock. It must be None so only the inner timeout applies
+    assert detector.detector.hv_reset._timeout is None
     raw_trigger = set_mock_attr(detector.detector.hv_reset_, "trigger", AsyncMock())
     await detector.detector.hv_reset_duration.set(duration)
     await detector.detector.hv_reset.trigger()
-    raw_trigger.assert_awaited_once_with(duration + 10)
-
-
-async def test_hv_reset_triggers_otherwise_has_no_timeout(detector: EigerDetector):
-    """The outer timeout must be infinite so we wait for the specified timeout"""
-    assert detector.detector.hv_reset._timeout is None
+    raw_trigger.assert_awaited_once_with(duration + DEFAULT_TIMEOUT)
