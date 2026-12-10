@@ -461,8 +461,11 @@ async def test_cancelled_error_message_for_gather_is_populated_on_timeout(
         motor_device.omega.set(1),
     )
     if set_to_delay:
+        # Every gather branch is now parked at its await, so the zero timeout
+        # cancels them straight away
+        await wait_for_pending_wakeups()
         with pytest.raises(asyncio.TimeoutError) as exc_info:
-            await asyncio.wait_for(gather_awaitable, timeout=0.1)
+            await asyncio.wait_for(gather_awaitable, timeout=0)
         cause = exc_info.value.__cause__
         assert isinstance(cause, CancelledError)
         assert _contains_message(cause, expected_message)
