@@ -15,17 +15,23 @@ from ophyd_async.epics import adaravis, adcore
 from ophyd_async.testing import assert_has_calls
 
 
-@pytest.fixture
-async def test_adaravis(
-    static_path_provider: StaticPathProvider,
+async def make_adaravis(
+    static_path_provider: StaticPathProvider, **kwargs
 ) -> adaravis.AravisDetector:
     async with init_devices(mock=True):
         detector = adaravis.AravisDetector(
-            "PREFIX:", adcore.ADWriterFactory.hdf(static_path_provider)
+            "PREFIX:", adcore.ADWriterFactory.hdf(static_path_provider), **kwargs
         )
     writer = detector.get_plugin("hdf", adcore.NDPluginFileIO)
     set_mock_value(writer.file_path_exists, True)
     return detector
+
+
+@pytest.fixture
+async def test_adaravis(
+    static_path_provider: StaticPathProvider,
+) -> adaravis.AravisDetector:
+    return await make_adaravis(static_path_provider)
 
 
 def test_pvs_correct(test_adaravis: adaravis.AravisDetector):
@@ -51,9 +57,19 @@ async def test_deadtime(
     assert deadtime == actual_deadtime
 
 
+@pytest.mark.parametrize(
+    "kwargs,expected_source",
+    [
+        ({}, adaravis.AravisTriggerSource.LINE1),
+        ({"trigger_source": "Line0"}, "Line0"),
+    ],
+)
 async def test_prepare_external_edge(
-    test_adaravis: adaravis.AravisDetector,
+    static_path_provider: StaticPathProvider,
+    kwargs: dict,
+    expected_source: str,
 ):
+    test_adaravis = await make_adaravis(static_path_provider, **kwargs)
     await test_adaravis.prepare(
         TriggerInfo(
             trigger=DetectorTrigger.EXTERNAL_EDGE,
@@ -65,7 +81,7 @@ async def test_prepare_external_edge(
         test_adaravis.driver,
         [
             call.trigger_mode.put(OnOff.ON),
-            call.trigger_source.put(adaravis.AravisTriggerSource.LINE1),
+            call.trigger_source.put(expected_source),
             call.image_mode.put(adcore.ADImageMode.MULTIPLE),
             call.num_images.put(5),
             call.acquire_time.put(0.5),
