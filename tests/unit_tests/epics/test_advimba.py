@@ -15,17 +15,23 @@ from ophyd_async.epics import adcore, advimba
 from ophyd_async.testing import assert_has_calls
 
 
-@pytest.fixture
-async def test_advimba(
-    static_path_provider: StaticPathProvider,
+async def make_advimba(
+    static_path_provider: StaticPathProvider, **kwargs
 ) -> advimba.VimbaDetector:
     async with init_devices(mock=True):
         detector = advimba.VimbaDetector(
-            "PREFIX:", adcore.ADWriterFactory.hdf(static_path_provider)
+            "PREFIX:", adcore.ADWriterFactory.hdf(static_path_provider), **kwargs
         )
     writer = detector.get_plugin("hdf", adcore.NDPluginFileIO)
     set_mock_value(writer.file_path_exists, True)
     return detector
+
+
+@pytest.fixture
+async def test_advimba(
+    static_path_provider: StaticPathProvider,
+) -> advimba.VimbaDetector:
+    return await make_advimba(static_path_provider)
 
 
 def test_pvs_correct(test_advimba: advimba.VimbaDetector):
@@ -55,9 +61,22 @@ async def test_deadtime(
     assert deadtime == actual_deadtime
 
 
+@pytest.mark.parametrize(
+    "kwargs,expected_source",
+    [
+        ({}, advimba.VimbaTriggerSource.LINE1),
+        (
+            {"trigger_source": advimba.VimbaTriggerSource.LINE2},
+            advimba.VimbaTriggerSource.LINE2,
+        ),
+    ],
+)
 async def test_prepare_external_level(
-    test_advimba: advimba.VimbaDetector,
+    static_path_provider: StaticPathProvider,
+    kwargs: dict,
+    expected_source: advimba.VimbaTriggerSource,
 ):
+    test_advimba = await make_advimba(static_path_provider, **kwargs)
     await test_advimba.prepare(
         TriggerInfo(
             trigger=DetectorTrigger.EXTERNAL_LEVEL,
@@ -69,7 +88,7 @@ async def test_prepare_external_level(
         [
             call.trigger_mode.put(OnOff.ON),
             call.exposure_mode.put(advimba.VimbaExposeOutMode.TRIGGER_WIDTH),
-            call.trigger_source.put(advimba.VimbaTriggerSource.LINE1),
+            call.trigger_source.put(expected_source),
             call.image_mode.put(adcore.ADImageMode.MULTIPLE),
             call.num_images.put(3),
             call.acquire.put(True),
@@ -77,9 +96,22 @@ async def test_prepare_external_level(
     )
 
 
+@pytest.mark.parametrize(
+    "kwargs,expected_source",
+    [
+        ({}, advimba.VimbaTriggerSource.LINE1),
+        (
+            {"trigger_source": advimba.VimbaTriggerSource.LINE2},
+            advimba.VimbaTriggerSource.LINE2,
+        ),
+    ],
+)
 async def test_prepare_external_edge(
-    test_advimba: advimba.VimbaDetector,
+    static_path_provider: StaticPathProvider,
+    kwargs: dict,
+    expected_source: advimba.VimbaTriggerSource,
 ):
+    test_advimba = await make_advimba(static_path_provider, **kwargs)
     await test_advimba.prepare(
         TriggerInfo(
             trigger=DetectorTrigger.EXTERNAL_EDGE,
@@ -92,7 +124,7 @@ async def test_prepare_external_edge(
         [
             call.trigger_mode.put(OnOff.ON),
             call.exposure_mode.put(advimba.VimbaExposeOutMode.TIMED),
-            call.trigger_source.put(advimba.VimbaTriggerSource.LINE1),
+            call.trigger_source.put(expected_source),
             call.image_mode.put(adcore.ADImageMode.MULTIPLE),
             call.num_images.put(5),
             call.acquire_time.put(0.5),
