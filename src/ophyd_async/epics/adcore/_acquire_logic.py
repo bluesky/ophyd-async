@@ -91,8 +91,8 @@ class ADContAcqAcquireLogic(DetectorAcquireLogic):
     """Gate continuous acquisition using the circular buffer (CB) plugin.
 
     The CB plugin must read directly from the driver, so `stage()` raises if its
-    `NDArrayPort` is not the driver's port. `stage()` also resets the driver's
-    `ArrayCounter` to 0; the CB plugin's own counter is left alone.
+    `NDArrayPort` is not the driver's port. `stage()` also resets the
+    `ArrayCounter` of the driver and the CB plugin to 0.
 
     Deliberately has no `wait_for_plugins` equivalent to [](#ADAcquireLogic).
     That setting gates the driver's `AcquireBusy` going to 0 at the end of an
@@ -142,6 +142,7 @@ class ADContAcqAcquireLogic(DetectorAcquireLogic):
 
         await asyncio.gather(
             self.driver.array_counter.set(0),
+            self.cb_plugin.array_counter.set(0),
             self.cb_plugin.enable_callbacks.set(EnableDisable.ENABLE),
             self.cb_plugin.pre_count.set(0),
             # Set preset trigger count to 0 to allow triggering to continue indefinitely
