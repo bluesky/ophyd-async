@@ -99,6 +99,7 @@ class VimbaTriggerLogic(DetectorTriggerLogic):
     driver: VimbaDriverIO
     process_plugin: NDProcessIO | None
     override_deadtime: float | None = None
+    trigger_source: VimbaTriggerSource = VimbaTriggerSource.LINE1
 
     def get_deadtime(self, config_values: SignalDict) -> float:
         return get_camera_deadtime(
@@ -118,7 +119,7 @@ class VimbaTriggerLogic(DetectorTriggerLogic):
         await asyncio.gather(
             self.driver.trigger_mode.set(OnOff.ON),
             self.driver.exposure_mode.set(VimbaExposeOutMode.TIMED),
-            self.driver.trigger_source.set(VimbaTriggerSource.LINE1),
+            self.driver.trigger_source.set(self.trigger_source),
         )
         await prepare_exposures(self.driver, num, livetime)
 
@@ -126,7 +127,7 @@ class VimbaTriggerLogic(DetectorTriggerLogic):
         await asyncio.gather(
             self.driver.trigger_mode.set(OnOff.ON),
             self.driver.exposure_mode.set(VimbaExposeOutMode.TRIGGER_WIDTH),
-            self.driver.trigger_source.set(VimbaTriggerSource.LINE1),
+            self.driver.trigger_source.set(self.trigger_source),
         )
         await prepare_exposures(self.driver, num)
 
@@ -148,6 +149,8 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
     :param override_deadtime:
         If provided, this value is used for deadtime instead of looking up
         based on camera model.
+    :param trigger_source:
+        Camera input line to use for external triggers, defaults to `Line1`.
     :param proc_suffix: If provided, an NDProcessIO plugin is created at this suffix
     :param plugins:
         Additional areaDetector plugins to include. "proc" is reserved: use
@@ -162,6 +165,7 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
         *writer_factories: ADWriterFactory,
         driver_suffix="cam1:",
         override_deadtime: float | None = None,
+        trigger_source: VimbaTriggerSource = VimbaTriggerSource.LINE1,
         proc_suffix: str | None = None,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
@@ -174,7 +178,9 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
             prefix,
             *writer_factories,
             acquire_logic=ADAcquireLogic(driver),
-            trigger_logic=VimbaTriggerLogic(driver, proc, override_deadtime),
+            trigger_logic=VimbaTriggerLogic(
+                driver, proc, override_deadtime, trigger_source
+            ),
             plugins=plugins,
             config_sigs=config_sigs,
             name=name,

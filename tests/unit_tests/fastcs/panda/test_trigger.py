@@ -12,6 +12,7 @@ from ophyd_async.fastcs.panda import (
     CommonPandaBlocks,
     InencBlock,
     PandaPcompDirection,
+    PandaTimeUnits,
     PcompInfo,
     PosOutScaleOffset,
     ScanSpecInfo,
@@ -51,15 +52,22 @@ async def test_from_inenc(mock_panda):
     assert await pos_out_scale_offset.offset.get_value() == 0.0
 
 
-async def test_seq_table_trigger_logic(mock_panda):
-    trigger_logic = StaticSeqTableFlyableLogic(mock_panda.seq[1])
+@pytest.mark.parametrize(
+    "has_units, expected_prescale", [(True, 5.0), (False, 5e-6)], ids=["us", "s"]
+)
+async def test_seq_table_trigger_logic(mock_panda, has_units, expected_prescale):
+    seq = mock_panda.seq[1]
+    if not has_units:
+        # Newer PandA servers drop prescale_units and fix prescale to seconds
+        seq.prescale_units = None
+    trigger_logic = StaticSeqTableFlyableLogic(seq)
     seq_table = (
         SeqTable.row(outa1=True, outa2=True)
         + SeqTable.row(outa1=False, outa2=False)
         + SeqTable.row(outa1=True, outa2=False)
         + SeqTable.row(outa1=False, outa2=True)
     )
-    seq_table_info = SeqTableInfo(sequence_table=seq_table, repeats=1)
+    seq_table_info = SeqTableInfo(sequence_table=seq_table, repeats=1, prescale_as_us=5)
 
     async def set_active(value: bool):
         await asyncio.sleep(0.1)
@@ -70,6 +78,9 @@ async def test_seq_table_trigger_logic(mock_panda):
     await flyer.prepare(seq_table_info)
     await asyncio.gather(flyer.kickoff(), set_active(True))
     await asyncio.gather(flyer.complete(), set_active(False))
+    assert await seq.prescale.get_value() == pytest.approx(expected_prescale)
+    if seq.prescale_units is not None:
+        assert await seq.prescale_units.get_value() == PandaTimeUnits.US
 
 
 @pytest.fixture

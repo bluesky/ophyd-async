@@ -40,7 +40,7 @@ from ophyd_async.core import (
     StandardReadableFormat as Format,
 )
 
-# _SignalCache is the internal object behind Signal.subscribe()/caching -
+# _SignalCache is the internal object behind Signal.subscribe_reading()/caching -
 # a caller gets one automatically, never constructs it directly. Tested
 # here (test_get_reading_runtime_error/test_notify_runtime_error) to
 # exercise internal error paths that aren't otherwise reachable from the
