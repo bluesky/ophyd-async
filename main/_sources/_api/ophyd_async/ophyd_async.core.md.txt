@@ -1041,16 +1041,6 @@ Bases: {py:obj}`ophyd_async.core._standard_base._StandardBase`, {py:obj}`bluesky
 
 ````
 
-````{py:attribute} subscribe
-:canonical: ophyd_async.core._movable.StandardMovable.subscribe
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.core._movable.StandardMovable.subscribe
-```
-
-````
-
 ````{py:method} clear_sub(function: ~ophyd_async.core._utils.Callback[dict[str, ~bluesky.protocols.Reading[~ophyd_async.core._signal_backend.SignalDatatypeT]]]) -> None
 :canonical: ophyd_async.core._movable.StandardMovable.clear_sub
 
@@ -1503,16 +1493,6 @@ Bases: {py:obj}`ophyd_async.core._signal.Signal`\[{py:obj}`ophyd_async.core._sig
 :canonical: ophyd_async.core._signal.SignalR.subscribe_reading
 
 ```{autodoc2-docstring} ophyd_async.core._signal.SignalR.subscribe_reading
-```
-
-````
-
-````{py:attribute} subscribe
-:canonical: ophyd_async.core._signal.SignalR.subscribe
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.core._signal.SignalR.subscribe
 ```
 
 ````
