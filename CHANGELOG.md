@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
+
 ### Added
 
 - `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
