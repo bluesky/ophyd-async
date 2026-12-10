@@ -1,6 +1,7 @@
 import asyncio
 import os
 import time
+from typing import TypeVar
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
@@ -453,6 +454,41 @@ def test_device_filler_appends_underscore_if_signal_shadows_protocol(
 
     # collect shadows bluesky protocol, so should have a trailing underscore
     assert hasattr(device, "collect_")
+
+
+class MapEntry(Device):
+    pass
+
+
+MapEntryT = TypeVar("MapEntryT", bound=Device)
+
+
+class GenericMap(DeviceMap[MapEntryT]):
+    pass
+
+
+class MapOfEntries(DeviceMap[MapEntry]):
+    pass
+
+
+class MapOfEntriesThroughGeneric(GenericMap[MapEntry]):
+    pass
+
+
+@pytest.mark.parametrize("map_class", [MapOfEntries, MapOfEntriesThroughGeneric])
+def test_device_filler_fills_a_device_map_entry_with_its_entry_type(map_class):
+    """Fill a DeviceMap subclass entry with its entry type, even via a generic base."""
+    device_map = map_class()
+    filler = DeviceFiller(
+        device=device_map,
+        signal_backend_factory=Mock,
+        device_connector_factory=Mock,
+        command_backend_factory=Mock,
+    )
+
+    filler.fill_child_device("entry", map_key="entry")
+
+    assert type(device_map["entry"]) is MapEntry
 
 
 class DummyDisconnectDevice(Device):

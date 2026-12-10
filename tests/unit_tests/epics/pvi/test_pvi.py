@@ -264,6 +264,35 @@ async def test_device_map_is_empty_in_mock_mode():
     assert len(test_device.device_map) == 0
 
 
+class DirectVector(DeviceVector[Block5]):
+    pass
+
+
+class GenericVector(DeviceVector[DeviceT]):
+    pass
+
+
+class VectorOfGenericVector(GenericVector[Block5]):
+    pass
+
+
+class VectorSubclasses(Device):
+    direct: DirectVector
+    through_generic: VectorOfGenericVector
+
+
+async def test_fill_entries_of_device_vector_subclasses_mock_mode():
+    """Type the entries of a DeviceVector subclass, also through a generic base."""
+    async with init_devices(mock=True):
+        test_device = with_pvi_connector(VectorSubclasses, "PREFIX:")
+
+    assert [type(entry) for entry in test_device.direct.values()] == [Block5, Block5]
+    assert [type(entry) for entry in test_device.through_generic.values()] == [
+        Block5,
+        Block5,
+    ]
+
+
 class ReadableVector(DeviceVector[SignalR[int]], StandardReadable):
     member: A[SignalRW[int], Format.CONFIG_SIGNAL]
 

@@ -30,6 +30,7 @@
 ### Fixed
 
 - A `DeviceVector` or `DeviceMap` subclass can add children before calling `super().__init__()`.
+- A connector finds the entry type of a `DeviceVector` or `DeviceMap` subclass whose base is a generic subclass, such as `class Lasers(MyVector[Laser])`.
 
 ## [0.22.0] - 2026-12-01
 
