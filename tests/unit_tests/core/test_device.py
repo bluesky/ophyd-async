@@ -3,6 +3,7 @@ import gc
 import os
 import time
 import weakref
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
@@ -264,6 +265,32 @@ def test_init_devices_does_not_keep_caller_locals_alive(RE):
         assert ref() is None
     finally:
         gc.enable()
+
+
+@pytest.mark.parametrize(
+    "make_current_frame, match",
+    [
+        (lambda processor: None, "Can't get current frame"),
+        (
+            # Every frame up the stack has the processor as self
+            lambda processor: SimpleNamespace(
+                f_back=SimpleNamespace(f_locals={"self": processor}, f_back=None)
+            ),
+            "No previous frame to the one with self in it",
+        ),
+    ],
+)
+def test_init_devices_errors_if_caller_frame_is_none(
+    monkeypatch, make_current_frame, match
+):
+    processor = init_devices(mock=True)
+    monkeypatch.setattr(
+        "ophyd_async.core._device.inspect.currentframe",
+        lambda: make_current_frame(processor),
+    )
+    with pytest.raises(RuntimeError, match=match):
+        with processor:
+            pass
 
 
 async def test_wait_for_connection():
