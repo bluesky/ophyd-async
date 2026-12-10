@@ -99,10 +99,11 @@ from ._protocol import (
     Watcher,
 )
 from ._readable import (
-    ConfigSignal,
-    HintedSignal,
+    ReadableEntry,
+    ReadableFormats,
     StandardReadable,
     StandardReadableFormat,
+    walk_config_signals,
 )
 from ._settings import Settings, SettingsProvider
 from ._signal import (
@@ -120,7 +121,6 @@ from ._signal import (
     soft_signal_r_and_setter,
     soft_signal_rw,
     wait_for_value,
-    walk_config_signals,
     walk_devices,
     walk_rw_signals,
     walk_signal_sources,
@@ -133,6 +133,7 @@ from ._signal_backend import (
     SignalMetadata,
     make_datakey,
 )
+from ._snapshot import DeviceSnapshot
 from ._soft_signal_backend import SoftSignalBackend
 from ._standard_base import Logic, StoppedError, TransitionError
 from ._status import (
@@ -281,6 +282,8 @@ __all__ = [
     # Readable
     "StandardReadable",
     "StandardReadableFormat",
+    "ReadableEntry",
+    "ReadableFormats",
     # Detector
     "DetectorTrigger",
     "TriggerInfo",
@@ -314,6 +317,7 @@ __all__ = [
     "Settings",
     "SettingsProvider",
     "YamlSettingsProvider",
+    "DeviceSnapshot",
     # Utils
     "config_ophyd_async_logging",
     "logger",
@@ -346,9 +350,6 @@ __all__ = [
     "Transform",
     "DerivedSignalFactory",
     "merge_gathered_dicts",
-    # Back compat - delete before 1.0
-    "ConfigSignal",
-    "HintedSignal",
     # Standard enums
     "EnabledDisabled",
     "EnableDisable",
