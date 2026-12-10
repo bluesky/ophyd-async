@@ -279,6 +279,10 @@
   - ```{autodoc2-docstring} ophyd_async.core._yaml_settings.YamlSettingsProvider
     :summary:
     ```
+* - {py:obj}`DeviceSnapshot <ophyd_async.core._snapshot.DeviceSnapshot>`
+  - ```{autodoc2-docstring} ophyd_async.core._snapshot.DeviceSnapshot
+    :summary:
+    ```
 * - {py:obj}`ConfinedModel <ophyd_async.core._utils.ConfinedModel>`
   - ```{autodoc2-docstring} ophyd_async.core._utils.ConfinedModel
     :summary:
@@ -451,8 +455,8 @@
   - ```{autodoc2-docstring} ophyd_async.core._signal.walk_rw_signals
     :summary:
     ```
-* - {py:obj}`walk_config_signals <ophyd_async.core._signal.walk_config_signals>`
-  - ```{autodoc2-docstring} ophyd_async.core._signal.walk_config_signals
+* - {py:obj}`walk_config_signals <ophyd_async.core._readable.walk_config_signals>`
+  - ```{autodoc2-docstring} ophyd_async.core._readable.walk_config_signals
     :summary:
     ```
 * - {py:obj}`walk_devices <ophyd_async.core._signal.walk_devices>`
@@ -579,6 +583,14 @@
   - ```{autodoc2-docstring} ophyd_async.core._device.LazyMock
     :summary:
     ```
+* - {py:obj}`ReadableEntry <ophyd_async.core._readable.ReadableEntry>`
+  - ```{autodoc2-docstring} ophyd_async.core._readable.ReadableEntry
+    :summary:
+    ```
+* - {py:obj}`ReadableFormats <ophyd_async.core._readable.ReadableFormats>`
+  - ```{autodoc2-docstring} ophyd_async.core._readable.ReadableFormats
+    :summary:
+    ```
 * - {py:obj}`KICKED_OFF <ophyd_async.core._flyable.KICKED_OFF>`
   - ```{autodoc2-docstring} ophyd_async.core._flyable.KICKED_OFF
     :summary:
@@ -601,14 +613,6 @@
     ```
 * - {py:obj}`Callback <ophyd_async.core._utils.Callback>`
   - ```{autodoc2-docstring} ophyd_async.core._utils.Callback
-    :summary:
-    ```
-* - {py:obj}`ConfigSignal <ophyd_async.core._readable.ConfigSignal>`
-  - ```{autodoc2-docstring} ophyd_async.core._readable.ConfigSignal
-    :summary:
-    ```
-* - {py:obj}`HintedSignal <ophyd_async.core._readable.HintedSignal>`
-  - ```{autodoc2-docstring} ophyd_async.core._readable.HintedSignal
     :summary:
     ```
 * - {py:obj}`TableSubclass <ophyd_async.core._datatypes.TableSubclass>`
@@ -2314,15 +2318,14 @@ Bases: {py:obj}`ophyd_async.core._signal_backend.SignalBackend`\[{py:obj}`ophyd_
 ```
 ````
 
-````{py:function} walk_config_signals(device: ~ophyd_async.core._device.Device) -> dict[str, ~ophyd_async.core._signal.SignalRW[~typing.Any]]
-:canonical: ophyd_async.core._signal.walk_config_signals
-:async:
+````{py:function} walk_config_signals(device: ~ophyd_async.core._device.Device) -> dict[str, ~ophyd_async.core._signal.SignalRW]
+:canonical: ophyd_async.core._readable.walk_config_signals
 
-```{autodoc2-docstring} ophyd_async.core._signal.walk_config_signals
+```{autodoc2-docstring} ophyd_async.core._readable.walk_config_signals
 ```
 ````
 
-````{py:function} walk_devices(device: ~ophyd_async.core._device.Device, path_prefix: str = '') -> dict[str, ~ophyd_async.core._device.Device]
+````{py:function} walk_devices(device: ~ophyd_async.core._device.Device, match: type[~ophyd_async.core._device.DeviceT] = Device, recurse_on_match: bool = True) -> dict[str, ~ophyd_async.core._device.DeviceT]
 :canonical: ophyd_async.core._signal.walk_devices
 
 ```{autodoc2-docstring} ophyd_async.core._signal.walk_devices
@@ -2346,7 +2349,7 @@ Bases: {py:obj}`dict`\[{py:obj}`ophyd_async.core._signal.SignalR`\, {py:obj}`typ
 
 ````
 
-`````{py:class} StandardReadable(name: str = '', connector: ~ophyd_async.core._device.DeviceConnector | None = None)
+`````{py:class} StandardReadable(*args, **kwargs)
 :canonical: ophyd_async.core._readable.StandardReadable
 
 Bases: {py:obj}`ophyd_async.core._standard_base._StandardBase`, {py:obj}`ophyd_async.core._protocol.AsyncReadable`, {py:obj}`ophyd_async.core._protocol.AsyncConfigurable`, {py:obj}`bluesky.protocols.HasHints`
@@ -2403,6 +2406,30 @@ Bases: {py:obj}`ophyd_async.core._standard_base._StandardBase`, {py:obj}`ophyd_a
 :canonical: ophyd_async.core._readable.StandardReadable.add_children_as_readables
 
 ```{autodoc2-docstring} ophyd_async.core._readable.StandardReadable.add_children_as_readables
+```
+
+````
+
+````{py:method} set_readable_format(device: ~ophyd_async.core._device.Device, format: ~ophyd_async.core._readable.StandardReadableFormat | None) -> None
+:canonical: ophyd_async.core._readable.StandardReadable.set_readable_format
+
+```{autodoc2-docstring} ophyd_async.core._readable.StandardReadable.set_readable_format
+```
+
+````
+
+````{py:method} reset_readable_formats() -> None
+:canonical: ophyd_async.core._readable.StandardReadable.reset_readable_formats
+
+```{autodoc2-docstring} ophyd_async.core._readable.StandardReadable.reset_readable_formats
+```
+
+````
+
+````{py:method} get_readable_formats(*, include_removed: bool = False) -> ~collections.abc.Iterator[tuple[~ophyd_async.core._device.Device, ~ophyd_async.core._readable.StandardReadableFormat | None]]
+:canonical: ophyd_async.core._readable.StandardReadable.get_readable_formats
+
+```{autodoc2-docstring} ophyd_async.core._readable.StandardReadable.get_readable_formats
 ```
 
 ````
@@ -2476,6 +2503,26 @@ Bases: {py:obj}`enum.Enum`
 ````
 
 `````
+
+````{py:data} ReadableEntry
+:canonical: ophyd_async.core._readable.ReadableEntry
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.core._readable.ReadableEntry
+```
+
+````
+
+````{py:data} ReadableFormats
+:canonical: ophyd_async.core._readable.ReadableFormats
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.core._readable.ReadableFormats
+```
+
+````
 
 `````{py:class} DetectorTrigger(*args, **kwds)
 :canonical: ophyd_async.core._detector.DetectorTrigger
@@ -3608,6 +3655,34 @@ Bases: {py:obj}`ophyd_async.core._settings.SettingsProvider`
 
 `````
 
+`````{py:class} DeviceSnapshot(device: ~ophyd_async.core._device.DeviceT, settings: ~collections.abc.Mapping[str, ~typing.Any], formats: ~collections.abc.Mapping[tuple[str, str], ~ophyd_async.core._readable.StandardReadableFormat | None] | None = None)
+:canonical: ophyd_async.core._snapshot.DeviceSnapshot
+
+Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._device.DeviceT`\]
+
+```{autodoc2-docstring} ophyd_async.core._snapshot.DeviceSnapshot
+```
+
+````{py:property} settings
+:canonical: ophyd_async.core._snapshot.DeviceSnapshot.settings
+:type: ~ophyd_async.core._settings.Settings[~ophyd_async.core._device.DeviceT]
+
+```{autodoc2-docstring} ophyd_async.core._snapshot.DeviceSnapshot.settings
+```
+
+````
+
+````{py:property} formats
+:canonical: ophyd_async.core._snapshot.DeviceSnapshot.formats
+:type: ~ophyd_async.core._readable.ReadableFormats | None
+
+```{autodoc2-docstring} ophyd_async.core._snapshot.DeviceSnapshot.formats
+```
+
+````
+
+`````
+
 ````{py:function} config_ophyd_async_logging(file=sys.stdout, fmt=DEFAULT_FORMAT, datefmt=DEFAULT_DATE_FORMAT, color=True, level='WARNING')
 :canonical: ophyd_async.core._log.config_ophyd_async_logging
 
@@ -3914,27 +3989,6 @@ Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.core._derived_signal_backe
 ````
 
 `````
-
-````{py:data} ConfigSignal
-:canonical: ophyd_async.core._readable.ConfigSignal
-:value: >
-   '_compat_format(...)'
-
-```{autodoc2-docstring} ophyd_async.core._readable.ConfigSignal
-```
-
-````
-
-````{py:data} HintedSignal
-:canonical: ophyd_async.core._readable.HintedSignal
-:type: ~typing.Any
-:value: >
-   '_compat_format(...)'
-
-```{autodoc2-docstring} ophyd_async.core._readable.HintedSignal
-```
-
-````
 
 `````{py:class} EnabledDisabled()
 :canonical: ophyd_async.core._enums.EnabledDisabled

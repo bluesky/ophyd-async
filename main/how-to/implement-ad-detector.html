@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How to implement a Device for an EPICS areaDetector &#8212; ophyd-async 0.22.1.dev5+ge560f8b5a documentation</title>
+    <title>How to implement a Device for an EPICS areaDetector &#8212; ophyd-async 0.22.1.dev7+gb00529546 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=08903b67"></script>
+    <script src="../_static/documentation_options.js?v=027f6c76"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev5+ge560f8b5a documentation - Home"/>
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev5+ge560f8b5a documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev7+gb00529546 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev7+gb00529546 documentation - Home"/>
   
   
 </a></div>
@@ -435,6 +435,7 @@
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="change-readable-format.html">How to change what a Device reports at runtime</a></li>
 <li class="toctree-l1"><a class="reference internal" href="choose-array-datatypes.html">How to choose an array datatype for a Signal</a></li>
 <li class="toctree-l1"><a class="reference internal" href="choose-right-baseclass.html">How to choose the right base class when implementing a new Device</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contribute.html">How to contribute to the project</a></li>
@@ -570,6 +571,7 @@ for rationale.</p>
     <span class="n">driver</span><span class="p">:</span> <span class="n">AravisDriverIO</span>
     <span class="n">process_plugin</span><span class="p">:</span> <span class="n">NDProcessIO</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">override_deadtime</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">trigger_source</span><span class="p">:</span> <span class="n">AravisTriggerSource</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">config_sigs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]:</span>
         <span class="k">return</span> <span class="p">{</span><span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">model</span><span class="p">}</span>
@@ -585,13 +587,13 @@ for rationale.</p>
         <span class="k">await</span> <span class="n">prepare_exposures</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">livetime</span><span class="p">,</span> <span class="n">deadtime</span><span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_edge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">livetime</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-        <span class="c1"># Trigger on the rising edge of Line1</span>
+        <span class="c1"># Trigger on the rising edge of the configured trigger source</span>
         <span class="c1"># trigger mode must be set first and on its own!</span>
         <span class="c1"># Hardware race condition in Aravis firmware requires setting trigger mode</span>
         <span class="c1"># separately before trigger source to avoid undefined behavior.</span>
         <span class="c1"># https://github.com/AravisProject/aravis/issues/1045</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">trigger_mode</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">OnOff</span><span class="o">.</span><span class="n">ON</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">trigger_source</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">trigger_source</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">AravisTriggerSource</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trigger_source</span><span class="p">))</span>
         <span class="k">await</span> <span class="n">prepare_exposures</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">livetime</span><span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_exposures_per_collection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exposures_per_collection</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
@@ -644,6 +646,9 @@ for rationale.</p>
 <span class="sd">    :param override_deadtime:</span>
 <span class="sd">        If provided, this value is used for deadtime instead of looking up</span>
 <span class="sd">        based on camera model.</span>
+<span class="sd">    :param trigger_source:</span>
+<span class="sd">        Camera input line to use for external triggers, defaults to `Line1`.</span>
+<span class="sd">        Any trigger source the camera supports may be given as a string.</span>
 <span class="sd">    :param plugins:</span>
 <span class="sd">        Additional areaDetector plugins to include. "proc" is reserved: use</span>
 <span class="sd">        proc_suffix instead.</span>
@@ -658,6 +663,7 @@ for rationale.</p>
         <span class="n">driver_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cam1:"</span><span class="p">,</span>
         <span class="n">proc_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">override_deadtime</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">trigger_source</span><span class="p">:</span> <span class="n">AravisTriggerSource</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">,</span>
         <span class="n">plugins</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDPluginBaseIO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">config_sigs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
@@ -669,7 +675,9 @@ for rationale.</p>
             <span class="n">prefix</span><span class="p">,</span>
             <span class="o">*</span><span class="n">writer_factories</span><span class="p">,</span>
             <span class="n">acquire_logic</span><span class="o">=</span><span class="n">ADAcquireLogic</span><span class="p">(</span><span class="n">driver</span><span class="p">),</span>
-            <span class="n">trigger_logic</span><span class="o">=</span><span class="n">AravisTriggerLogic</span><span class="p">(</span><span class="n">driver</span><span class="p">,</span> <span class="n">proc</span><span class="p">,</span> <span class="n">override_deadtime</span><span class="p">),</span>
+            <span class="n">trigger_logic</span><span class="o">=</span><span class="n">AravisTriggerLogic</span><span class="p">(</span>
+                <span class="n">driver</span><span class="p">,</span> <span class="n">proc</span><span class="p">,</span> <span class="n">override_deadtime</span><span class="p">,</span> <span class="n">trigger_source</span>
+            <span class="p">),</span>
             <span class="n">plugins</span><span class="o">=</span><span class="n">plugins</span><span class="p">,</span>
             <span class="n">config_sigs</span><span class="o">=</span><span class="n">config_sigs</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
@@ -801,13 +809,7 @@ instead of the driver’s.</p>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_adaravis</span><span class="p">(</span>
     <span class="n">static_path_provider</span><span class="p">:</span> <span class="n">StaticPathProvider</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">adaravis</span><span class="o">.</span><span class="n">AravisDetector</span><span class="p">:</span>
-    <span class="k">async</span> <span class="k">with</span> <span class="n">init_devices</span><span class="p">(</span><span class="n">mock</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">detector</span> <span class="o">=</span> <span class="n">adaravis</span><span class="o">.</span><span class="n">AravisDetector</span><span class="p">(</span>
-            <span class="s2">"PREFIX:"</span><span class="p">,</span> <span class="n">adcore</span><span class="o">.</span><span class="n">ADWriterFactory</span><span class="o">.</span><span class="n">hdf</span><span class="p">(</span><span class="n">static_path_provider</span><span class="p">)</span>
-        <span class="p">)</span>
-    <span class="n">writer</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">get_plugin</span><span class="p">(</span><span class="s2">"hdf"</span><span class="p">,</span> <span class="n">adcore</span><span class="o">.</span><span class="n">NDPluginFileIO</span><span class="p">)</span>
-    <span class="n">set_mock_value</span><span class="p">(</span><span class="n">writer</span><span class="o">.</span><span class="n">file_path_exists</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">detector</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="n">make_adaravis</span><span class="p">(</span><span class="n">static_path_provider</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>This fixture:</p>
@@ -851,9 +853,19 @@ instead of the driver’s.</p>
 <section id="test-prepare-methods">
 <h3>Test prepare methods<a class="headerlink" href="#test-prepare-methods" title="Link to this heading">#</a></h3>
 <p>Test each trigger mode your detector supports by verifying that <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> configures the detector with the correct PV values. Test external edge triggering:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_prepare_external_edge</span><span class="p">(</span>
-    <span class="n">test_adaravis</span><span class="p">:</span> <span class="n">adaravis</span><span class="o">.</span><span class="n">AravisDetector</span><span class="p">,</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span>
+    <span class="s2">"kwargs,expected_source"</span><span class="p">,</span>
+    <span class="p">[</span>
+        <span class="p">({},</span> <span class="n">adaravis</span><span class="o">.</span><span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">),</span>
+        <span class="p">({</span><span class="s2">"trigger_source"</span><span class="p">:</span> <span class="s2">"Line0"</span><span class="p">},</span> <span class="s2">"Line0"</span><span class="p">),</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">test_prepare_external_edge</span><span class="p">(</span>
+    <span class="n">static_path_provider</span><span class="p">:</span> <span class="n">StaticPathProvider</span><span class="p">,</span>
+    <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+    <span class="n">expected_source</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 <span class="p">):</span>
+    <span class="n">test_adaravis</span> <span class="o">=</span> <span class="k">await</span> <span class="n">make_adaravis</span><span class="p">(</span><span class="n">static_path_provider</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="k">await</span> <span class="n">test_adaravis</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span>
         <span class="n">TriggerInfo</span><span class="p">(</span>
             <span class="n">trigger</span><span class="o">=</span><span class="n">DetectorTrigger</span><span class="o">.</span><span class="n">EXTERNAL_EDGE</span><span class="p">,</span>
@@ -865,7 +877,7 @@ instead of the driver’s.</p>
         <span class="n">test_adaravis</span><span class="o">.</span><span class="n">driver</span><span class="p">,</span>
         <span class="p">[</span>
             <span class="n">call</span><span class="o">.</span><span class="n">trigger_mode</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">OnOff</span><span class="o">.</span><span class="n">ON</span><span class="p">),</span>
-            <span class="n">call</span><span class="o">.</span><span class="n">trigger_source</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">adaravis</span><span class="o">.</span><span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">),</span>
+            <span class="n">call</span><span class="o">.</span><span class="n">trigger_source</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">expected_source</span><span class="p">),</span>
             <span class="n">call</span><span class="o">.</span><span class="n">image_mode</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">adcore</span><span class="o">.</span><span class="n">ADImageMode</span><span class="o">.</span><span class="n">MULTIPLE</span><span class="p">),</span>
             <span class="n">call</span><span class="o">.</span><span class="n">num_images</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
             <span class="n">call</span><span class="o">.</span><span class="n">acquire_time</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>

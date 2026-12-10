@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.adaravis &#8212; ophyd-async 0.22.1.dev5+ge560f8b5a documentation</title>
+    <title>ophyd_async.epics.adaravis &#8212; ophyd-async 0.22.1.dev7+gb00529546 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=08903b67"></script>
+    <script src="../../../_static/documentation_options.js?v=027f6c76"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev5+ge560f8b5a documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev5+ge560f8b5a documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.22.1.dev7+gb00529546 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.22.1.dev7+gb00529546 documentation - Home"/>
   
   
 </a></div>
@@ -902,6 +902,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">driver</span><span class="p">:</span> <span class="n">AravisDriverIO</span>
     <span class="n">process_plugin</span><span class="p">:</span> <span class="n">NDProcessIO</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">override_deadtime</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">trigger_source</span><span class="p">:</span> <span class="n">AravisTriggerSource</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span>
 
 <div class="viewcode-block" id="AravisTriggerLogic.config_sigs">
 <a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.epics.adaravis.html#ophyd_async.epics.adaravis.AravisTriggerLogic.config_sigs">[docs]</a>
@@ -928,13 +929,13 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="AravisTriggerLogic.prepare_edge">
 <a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.epics.adaravis.html#ophyd_async.epics.adaravis.AravisTriggerLogic.prepare_edge">[docs]</a>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_edge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">livetime</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-        <span class="c1"># Trigger on the rising edge of Line1</span>
+        <span class="c1"># Trigger on the rising edge of the configured trigger source</span>
         <span class="c1"># trigger mode must be set first and on its own!</span>
         <span class="c1"># Hardware race condition in Aravis firmware requires setting trigger mode</span>
         <span class="c1"># separately before trigger source to avoid undefined behavior.</span>
         <span class="c1"># https://github.com/AravisProject/aravis/issues/1045</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">trigger_mode</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">OnOff</span><span class="o">.</span><span class="n">ON</span><span class="p">)</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">trigger_source</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">)</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">trigger_source</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">AravisTriggerSource</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trigger_source</span><span class="p">))</span>
         <span class="k">await</span> <span class="n">prepare_exposures</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">livetime</span><span class="p">)</span></div>
 
 
@@ -966,6 +967,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    :param override_deadtime:</span>
 <span class="sd">        If provided, this value is used for deadtime instead of looking up</span>
 <span class="sd">        based on camera model.</span>
+<span class="sd">    :param trigger_source:</span>
+<span class="sd">        Camera input line to use for external triggers, defaults to `Line1`.</span>
+<span class="sd">        Any trigger source the camera supports may be given as a string.</span>
 <span class="sd">    :param plugins:</span>
 <span class="sd">        Additional areaDetector plugins to include. "proc" is reserved: use</span>
 <span class="sd">        proc_suffix instead.</span>
@@ -980,6 +984,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">driver_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cam1:"</span><span class="p">,</span>
         <span class="n">proc_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">override_deadtime</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">trigger_source</span><span class="p">:</span> <span class="n">AravisTriggerSource</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">,</span>
         <span class="n">plugins</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDPluginBaseIO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">config_sigs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
@@ -991,7 +996,9 @@ window.runMermaid = runMermaid;</script>
             <span class="n">prefix</span><span class="p">,</span>
             <span class="o">*</span><span class="n">writer_factories</span><span class="p">,</span>
             <span class="n">acquire_logic</span><span class="o">=</span><span class="n">ADAcquireLogic</span><span class="p">(</span><span class="n">driver</span><span class="p">),</span>
-            <span class="n">trigger_logic</span><span class="o">=</span><span class="n">AravisTriggerLogic</span><span class="p">(</span><span class="n">driver</span><span class="p">,</span> <span class="n">proc</span><span class="p">,</span> <span class="n">override_deadtime</span><span class="p">),</span>
+            <span class="n">trigger_logic</span><span class="o">=</span><span class="n">AravisTriggerLogic</span><span class="p">(</span>
+                <span class="n">driver</span><span class="p">,</span> <span class="n">proc</span><span class="p">,</span> <span class="n">override_deadtime</span><span class="p">,</span> <span class="n">trigger_source</span>
+            <span class="p">),</span>
             <span class="n">plugins</span><span class="o">=</span><span class="n">plugins</span><span class="p">,</span>
             <span class="n">config_sigs</span><span class="o">=</span><span class="n">config_sigs</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>

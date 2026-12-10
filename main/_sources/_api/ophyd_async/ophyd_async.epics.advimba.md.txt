@@ -47,7 +47,7 @@
 
 ### API
 
-````{py:class} VimbaDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore.ADWriterFactory, driver_suffix='cam1:', override_deadtime: float | None = None, proc_suffix: str | None = None, plugins: dict[str, ~ophyd_async.epics.adcore.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
+````{py:class} VimbaDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore.ADWriterFactory, driver_suffix='cam1:', override_deadtime: float | None = None, trigger_source: ~ophyd_async.epics.advimba.VimbaTriggerSource = VimbaTriggerSource.LINE1, proc_suffix: str | None = None, plugins: dict[str, ~ophyd_async.epics.adcore.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
 :canonical: ophyd_async.epics.advimba.VimbaDetector
 
 Bases: {py:obj}`ophyd_async.epics.adcore.AreaDetector`\[{py:obj}`ophyd_async.epics.advimba.VimbaDriverIO`\]
@@ -159,6 +159,17 @@ Bases: {py:obj}`ophyd_async.core.DetectorTriggerLogic`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.advimba.VimbaTriggerLogic.override_deadtime
+```
+
+````
+
+````{py:attribute} trigger_source
+:canonical: ophyd_async.epics.advimba.VimbaTriggerLogic.trigger_source
+:type: ~ophyd_async.epics.advimba.VimbaTriggerSource
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.advimba.VimbaTriggerLogic.trigger_source
 ```
 
 ````

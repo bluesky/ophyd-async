@@ -123,7 +123,7 @@ Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`, {py:obj}`ophyd_async.core.S
 
 `````
 
-`````{py:class} DemoStage(name: str = '', connector: ~ophyd_async.core._device.DeviceConnector | None = None)
+`````{py:class} DemoStage(*args, **kwargs)
 :canonical: ophyd_async.epics.demo._stage.DemoStage
 
 Bases: {py:obj}`ophyd_async.core.StandardReadable`, {py:obj}`ophyd_async.epics.core.EpicsDevice`
@@ -185,7 +185,7 @@ Bases: {py:obj}`ophyd_async.core.StrictEnum`
 
 `````
 
-`````{py:class} DemoPointDetectorChannel(name: str = '', connector: ~ophyd_async.core._device.DeviceConnector | None = None)
+`````{py:class} DemoPointDetectorChannel(*args, **kwargs)
 :canonical: ophyd_async.epics.demo._point_detector_channel.DemoPointDetectorChannel
 
 Bases: {py:obj}`ophyd_async.core.StandardReadable`, {py:obj}`ophyd_async.epics.core.EpicsDevice`

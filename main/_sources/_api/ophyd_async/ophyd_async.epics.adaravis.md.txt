@@ -35,7 +35,7 @@
 
 ### API
 
-````{py:class} AravisDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore.ADWriterFactory, driver_suffix: str = 'cam1:', proc_suffix: str | None = None, override_deadtime: float | None = None, plugins: dict[str, ~ophyd_async.epics.adcore.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
+````{py:class} AravisDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore.ADWriterFactory, driver_suffix: str = 'cam1:', proc_suffix: str | None = None, override_deadtime: float | None = None, trigger_source: ~ophyd_async.epics.adaravis.AravisTriggerSource | str = AravisTriggerSource.LINE1, plugins: dict[str, ~ophyd_async.epics.adcore.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
 :canonical: ophyd_async.epics.adaravis.AravisDetector
 
 Bases: {py:obj}`ophyd_async.epics.adcore.AreaDetector`\[{py:obj}`ophyd_async.epics.adaravis.AravisDriverIO`\]
@@ -114,6 +114,17 @@ Bases: {py:obj}`ophyd_async.core.DetectorTriggerLogic`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adaravis.AravisTriggerLogic.override_deadtime
+```
+
+````
+
+````{py:attribute} trigger_source
+:canonical: ophyd_async.epics.adaravis.AravisTriggerLogic.trigger_source
+:type: ~ophyd_async.epics.adaravis.AravisTriggerSource | str
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adaravis.AravisTriggerLogic.trigger_source
 ```
 
 ````
