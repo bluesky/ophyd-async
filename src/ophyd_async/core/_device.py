@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import os
-import sys
 from collections.abc import (
     Awaitable,
     Callable,
@@ -504,24 +504,26 @@ class DeviceProcessor:
 
     def _caller_locals(self) -> dict[str, Any]:
         """Walk up until we find a stack frame that doesn't have us as self."""
+        # Holding frame references in our locals creates a reference cycle that
+        # keeps the caller's frame (and all its locals) alive until the cycle
+        # collector runs, so start from our caller (never reading our own
+        # f_locals) and drop the references before returning
+        current_frame = error_if_none(
+            inspect.currentframe(), "Can't get current frame, this shouldn't happen"
+        )
+        caller_frame = current_frame.f_back
         try:
-            raise ValueError
-        except ValueError:
-            _, _, tb = sys.exc_info()
-            tb = error_if_none(tb, "Can't get traceback, this shouldn't happen")
-
-            caller_frame = tb.tb_frame
-            while caller_frame.f_locals.get("self", None) is self:
+            while caller_frame and caller_frame.f_locals.get("self", None) is self:
                 caller_frame = caller_frame.f_back
-                if not caller_frame:
-                    msg = (
-                        "No previous frame to the one with self in it, "
-                        "this shouldn't happen"
-                    )
-                    raise RuntimeError(  # noqa: B904
-                        msg
-                    )
+            if not caller_frame:
+                msg = (
+                    "No previous frame to the one with self in it, "
+                    "this shouldn't happen"
+                )
+                raise RuntimeError(msg)
             return caller_frame.f_locals.copy()
+        finally:
+            del current_frame, caller_frame
 
     def __enter__(self) -> DeviceProcessor:
         # Stash the names that were defined before we were called
