@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import functools
-import inspect
 import time
 import warnings
 from collections.abc import AsyncGenerator, Callable
@@ -10,7 +9,6 @@ from contextlib import aclosing
 from typing import Any, Generic, TypeVar, cast
 
 from bluesky.protocols import (
-    Configurable,
     Locatable,
     Location,
     Movable,
@@ -21,7 +19,7 @@ from bluesky.protocols import (
 from event_model import DataKey
 from stamina import retry_context
 
-from ._device import Device, DeviceConnector, LazyMock
+from ._device import Device, DeviceConnector, DeviceT, LazyMock
 from ._mock_signal_backend import MockSignalBackend
 from ._protocol import AsyncReadable, AsyncStageable
 from ._signal_backend import SignalBackend, SignalDatatypeT, SignalDatatypeV
@@ -788,45 +786,19 @@ async def set_and_wait_for_value(
 def walk_rw_signals(device: Device) -> dict[str, SignalRW[Any]]:
     """Retrieve all SignalRWs from a device.
 
-    Stores retrieved signals with their dotted attribute paths in a dictionary. Used as
-    part of saving and loading a device.
+    Deprecated: use `walk_devices(device, match=SignalRW)`.
 
     :param device: Device to retrieve read-write signals from.
-    :param path_prefix: For internal use, leave blank when calling the method.
     :return:
         A dictionary matching the string attribute path of a SignalRW with the
         signal itself.
     """
-    all_devices = walk_devices(device)
-    return {path: dev for path, dev in all_devices.items() if type(dev) is SignalRW}
-
-
-async def walk_config_signals(
-    device: Device,
-) -> dict[str, SignalRW[Any]]:
-    """Retrieve all configuration signals from a device.
-
-    Stores retrieved signals with their dotted attribute paths in a dictionary. Used as
-    part of saving and loading a device.
-
-    :param device: Device to retrieve configuration signals from.
-    :return:
-        A dictionary matching the string attribute path of a SignalRW with the
-        signal itself.
-    """
-    config_names: list[str] = []
-    if isinstance(device, Configurable):
-        configuration = device.read_configuration()
-        if inspect.isawaitable(configuration):
-            configuration = await configuration
-        config_names = list(configuration.keys())
-
-    all_devices = walk_devices(device)
-    return {
-        path: dev
-        for path, dev in all_devices.items()
-        if isinstance(dev, SignalRW) and dev.name in config_names
-    }
+    warnings.warn(
+        "walk_rw_signals is deprecated, use walk_devices(device, match=SignalRW)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return walk_devices(device, match=SignalRW)
 
 
 class Ignore:
@@ -835,18 +807,32 @@ class Ignore:
     pass
 
 
-def walk_devices(device: Device, path_prefix: str = "") -> dict[str, Device]:
-    """Recursively retrieve all Devices from a device tree.
+def walk_devices(
+    device: Device, match: type[DeviceT] = Device, recurse_on_match: bool = True
+) -> dict[str, DeviceT]:
+    """Recursively retrieve the Devices below a device that are instances of `match`.
 
-    :param device: Root device to start from.
-    :param path_prefix: For internal use, leave blank when calling the method.
+    :param device: Root device to start from, which is not included.
+    :param match: Only Devices that are instances of this class are returned.
+    :param recurse_on_match:
+        If False, do not look below a Device that is an instance of `match`, so only
+        the nearest matches are returned.
     :return: A dictionary mapping dotted attribute paths to Device instances.
     """
-    devices: dict[str, Device] = {}
+    return _walk_devices(device, match, recurse_on_match, "")
+
+
+def _walk_devices(
+    device: Device, match: type[DeviceT], recurse_on_match: bool, path_prefix: str
+) -> dict[str, DeviceT]:
+    devices: dict[str, DeviceT] = {}
     for attr_name, attr in device.children():
         dot_path = f"{path_prefix}{attr_name}"
-        devices[dot_path] = attr
-        devices.update(walk_devices(attr, path_prefix=dot_path + "."))
+        matches = isinstance(attr, match)
+        if matches:
+            devices[dot_path] = attr
+        if recurse_on_match or not matches:
+            devices.update(_walk_devices(attr, match, recurse_on_match, dot_path + "."))
     return devices
 
 
@@ -854,12 +840,10 @@ def walk_signal_sources(device: Device) -> dict[str, str]:
     """Recursively gather the `source` field from every Signal in a device tree.
 
     :param device: Root device to start from.
-    :param path_prefix: For internal use, leave blank when calling the method.
     :return: A dictionary mapping dotted attribute paths to Signal source strings.
     """
-    all_devices = walk_devices(device)
     return {
-        path: dev.source for path, dev in all_devices.items() if isinstance(dev, Signal)
+        path: sig.source for path, sig in walk_devices(device, match=Signal).items()
     }
 
 

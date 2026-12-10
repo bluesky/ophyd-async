@@ -19,6 +19,7 @@ from ophyd_async.core import (
     Device,
     SignalR,
     SignalRW,
+    SignalX,
     SoftSignalBackend,
     StandardReadable,
     StrictEnum,
@@ -32,6 +33,7 @@ from ophyd_async.core import (
     soft_signal_rw,
     wait_for_value,
     walk_devices,
+    walk_rw_signals,
     walk_signal_sources,
 )
 from ophyd_async.core import (
@@ -1185,25 +1187,39 @@ async def test_remove_non_existing_listener():
     assert signal_rw.clear_sub(cbs.append) is None
 
 
-async def test_walk_devices_returns_all_devices(mock_readable: DummyReadableArray):
-    """
-    Test that walk_devices returns all child devices with correct dotted paths.
-    """
+@pytest.mark.parametrize(
+    "match, expected",
+    [
+        (
+            None,
+            ["int_value", "int_array", "float_array", "str_value", "strictEnum_value"],
+        ),
+        (
+            SignalR,
+            ["int_value", "int_array", "float_array", "str_value", "strictEnum_value"],
+        ),
+        (SignalX, []),
+    ],
+)
+async def test_walk_devices_returns_devices_of_cls(
+    mock_readable: DummyReadableArray, match, expected
+):
+    devices = (
+        walk_devices(mock_readable)
+        if match is None
+        else walk_devices(mock_readable, match=match)
+    )
 
-    # Get all devices in the tree
-    devices = walk_devices(mock_readable)
+    assert devices == {path: getattr(mock_readable, path) for path in expected}
 
-    assert devices == {
-        "int_value": mock_readable.int_value,
-        "int_array": mock_readable.int_array,
-        "float_array": mock_readable.float_array,
-        "str_value": mock_readable.str_value,
-        "strictEnum_value": mock_readable.strictEnum_value,
-    }
 
-    # All returned objects should be Device instances
-    for dev in devices.values():
-        assert isinstance(dev, Device)
+async def test_walk_rw_signals_is_deprecated(mock_readable: DummyReadableArray):
+    with pytest.warns(
+        DeprecationWarning, match=r"walk_devices\(device, match=SignalRW\)"
+    ):
+        signals = walk_rw_signals(mock_readable)
+
+    assert signals == walk_devices(mock_readable, match=SignalRW)
 
 
 async def test_walk_signal_sources_returns_signal_sources(
@@ -1365,3 +1381,37 @@ async def test_wait_for_value_unsubscribes_before_it_returns():
         await wait_for_value(signal, 1, timeout=1)
         # Not left for the abandoned generators to do when they are finalised
         clear_sub.assert_called_once()
+
+
+class _Group(Device):
+    def __init__(self):
+        self.inner = Device()
+        self.inner.leaf = soft_signal_rw(int)
+        super().__init__()
+
+
+class _Tree(Device):
+    def __init__(self):
+        self.plain = _Group()
+        self.matching = _Group()
+        self.matching.inner = _Group()
+        super().__init__()
+
+
+@pytest.mark.parametrize(
+    "match, recurse_on_match, expected",
+    [
+        (_Group, True, ["plain", "matching", "matching.inner"]),
+        (_Group, False, ["plain", "matching"]),
+        (SignalRW, True, ["plain.inner.leaf", "matching.inner.inner.leaf"]),
+        (SignalRW, False, ["plain.inner.leaf", "matching.inner.inner.leaf"]),
+        (Device, False, ["plain", "matching"]),
+    ],
+)
+def test_walk_devices_recurse_on_match(match, recurse_on_match, expected):
+    tree = _Tree()
+
+    assert (
+        list(walk_devices(tree, match=match, recurse_on_match=recurse_on_match))
+        == expected
+    )
