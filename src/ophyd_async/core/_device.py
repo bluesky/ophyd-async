@@ -388,9 +388,13 @@ class DeviceVector(MutableMapping[int, DeviceT], Device):
         name: str = "",
         connector: DeviceConnector | None = None,
     ) -> None:
-        self._children: dict[int, DeviceT] = {}
         self.update(children or {})
         super().__init__(name=name, connector=connector)
+
+    # Created on first use, so a subclass can add children before __init__
+    @cached_property
+    def _children(self) -> dict[int, DeviceT]:
+        return {}
 
     def __getitem__(self, key: int) -> DeviceT:
         return self._children[key]
@@ -441,9 +445,13 @@ class DeviceMap(MutableMapping[str, DeviceT], Device):
         name: str = "",
         connector: DeviceConnector | None = None,
     ) -> None:
-        self._children: dict[str, DeviceT] = {}
         self.update(children or {})
         super().__init__(name=name, connector=connector)
+
+    # Created on first use, so a subclass can add children before __init__
+    @cached_property
+    def _children(self) -> dict[str, DeviceT]:
+        return {}
 
     def __getitem__(self, key: str) -> DeviceT:
         return self._children[key]

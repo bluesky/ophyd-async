@@ -898,3 +898,26 @@ def test_a_container_format_survives_a_snapshot_round_trip(RE, tmp_path):
 
     RE(my_plan())
     assert (fresh.settings, Format.CONFIG_SIGNAL) in list(fresh.get_readable_formats())
+
+
+class VectorWithMemberFirst(DeviceVector[SignalR[int]], StandardReadable):
+    def __init__(self, name: str = ""):
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.member = soft_signal_rw(int)
+        super().__init__({1: soft_signal_rw(int)}, name=name)
+
+
+class VectorWithMemberAfter(DeviceVector[SignalR[int]], StandardReadable):
+    def __init__(self, name: str = ""):
+        super().__init__({1: soft_signal_rw(int)}, name=name)
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.member = soft_signal_rw(int)
+
+
+@pytest.mark.parametrize("vector_class", [VectorWithMemberAfter, VectorWithMemberFirst])
+async def test_a_readable_device_vector_adds_readables_before_or_after_init(
+    vector_class,
+):
+    """Read a member a readable DeviceVector adds before or after its `__init__`."""
+    vector = vector_class(name="vector")
+    assert list(await vector.read_configuration()) == ["vector-member"]

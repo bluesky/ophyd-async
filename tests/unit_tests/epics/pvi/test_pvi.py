@@ -262,3 +262,23 @@ async def test_device_map_is_empty_in_mock_mode():
     assert isinstance(test_device.device_map, DeviceMap)
     assert test_device.device_map.name == "test_device-device_map"
     assert len(test_device.device_map) == 0
+
+
+class ReadableVector(DeviceVector[SignalR[int]], StandardReadable):
+    member: A[SignalRW[int], Format.CONFIG_SIGNAL]
+
+
+class ReadableVectorHolder(StandardReadable):
+    vector: A[ReadableVector, Format.CHILD]
+
+
+async def test_a_declared_readable_device_vector_reads_its_member_mock_mode():
+    """Read the declared member of a readable DeviceVector, alone and in its parent."""
+    async with init_devices(mock=True):
+        test_device = with_pvi_connector(ReadableVectorHolder, "PREFIX:")
+
+    assert list(test_device.vector) == [1, 2]
+    assert list(await test_device.vector.read_configuration()) == [
+        "test_device-vector-member"
+    ]
+    assert list(await test_device.read_configuration()) == ["test_device-vector-member"]
