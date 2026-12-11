@@ -293,21 +293,25 @@ async def test_fill_entries_of_device_vector_subclasses_mock_mode():
     ]
 
 
-class ReadableVector(DeviceVector[SignalR[int]], StandardReadable):
-    member: A[SignalRW[int], Format.CONFIG_SIGNAL]
+class Writer(StandardReadable):
+    frames_written: A[SignalR[int], Format.HINTED_SIGNAL]
 
 
-class ReadableVectorHolder(StandardReadable):
-    vector: A[ReadableVector, Format.CHILD]
+class Writers(DeviceVector[Writer], StandardReadable):
+    chunk_size: A[SignalRW[int], Format.CONFIG_SIGNAL]
 
 
-async def test_a_declared_readable_device_vector_reads_its_member_mock_mode():
-    """Read the declared member of a readable DeviceVector, alone and in its parent."""
+class Odin(StandardReadable):
+    writers: A[Writers, Format.CHILD]
+
+
+async def test_a_declared_readable_device_vector_contributes_its_members_and_entries():
+    """Read a connector-filled readable DeviceVector, alone and in its parent."""
     async with init_devices(mock=True):
-        test_device = with_pvi_connector(ReadableVectorHolder, "PREFIX:")
+        odin = with_pvi_connector(Odin, "PREFIX:")
+    entries = ["odin-writers-1-frames_written", "odin-writers-2-frames_written"]
 
-    assert list(test_device.vector) == [1, 2]
-    assert list(await test_device.vector.read_configuration()) == [
-        "test_device-vector-member"
-    ]
-    assert list(await test_device.read_configuration()) == ["test_device-vector-member"]
+    for device in (odin, odin.writers):
+        assert list(await device.read()) == entries
+        assert list(await device.read_configuration()) == ["odin-writers-chunk_size"]
+        assert device.hints == {"fields": entries}
