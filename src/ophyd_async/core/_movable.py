@@ -278,8 +278,6 @@ class StandardMovable(
         """Subscribe to reading."""
         self.logic.readback.subscribe_reading(function)
 
-    subscribe = subscribe_reading
-
     def clear_sub(
         self, function: Callback[dict[str, Reading[SignalDatatypeT]]]
     ) -> None:

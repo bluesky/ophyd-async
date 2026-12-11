@@ -4,6 +4,7 @@
 
 ### Breaking changes
 
+- The `subscribe` alias on `SignalR` and `StandardMovable` is removed; call `subscribe_reading` instead.
 - `StandardReadable` keeps one format per child, so registering a child again replaces its format. A subclass that added to the private `_describe_config_funcs`, `_read_config_funcs` or `_has_hints` adds a hook to `_describe_configuration_funcs`, `_read_configuration_funcs` or `_hints_funcs` instead.
 - The deprecated `ConfigSignal` and `HintedSignal` are removed: use `StandardReadableFormat.CONFIG_SIGNAL` or `HINTED_SIGNAL`.
 - `walk_config_signals()` is no longer async: call it without `await`. It finds the signals that any `StandardReadable` in the tree marks as `CONFIG_SIGNAL`, not those in `read_configuration()`, so a `Configurable` that is not a `StandardReadable` contributes nothing and a signal outside the tree is left out.

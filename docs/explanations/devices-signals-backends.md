@@ -45,7 +45,7 @@ Device <|-- Signal
 Signal : source
 Signal <|-- SignalR
 SignalR : read()
-SignalR : subscribe()
+SignalR : subscribe_reading()
 SignalR : get_value()
 Signal <|-- SignalW
 SignalW : set()
