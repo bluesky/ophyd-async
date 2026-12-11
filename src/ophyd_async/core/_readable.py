@@ -4,6 +4,7 @@ from collections.abc import (
     Awaitable,
     Callable,
     Generator,
+    Iterable,
     Iterator,
     Sequence,
 )
@@ -16,10 +17,11 @@ from bluesky.protocols import HasHints, Hints, Reading
 from event_model import DataKey
 
 from ._device import Device, DeviceMap, DeviceVector
+from ._device_filler import _get_device_dict_child_datatype
 from ._protocol import AsyncConfigurable, AsyncReadable, AsyncStageable
 from ._signal import SignalR, SignalRW, walk_devices
 from ._standard_base import _StandardBase
-from ._utils import _gather_or_cancel_all, merge_gathered_dicts
+from ._utils import _gather_or_cancel_all, get_origin_class, merge_gathered_dicts
 
 
 class StandardReadableFormat(Enum):
@@ -73,8 +75,61 @@ SignalFormat = Literal[
     Format.HINTED_UNCACHED_SIGNAL,
 ]
 
-#: A registered child and its format. Only a `SignalR` has a signal format.
-ReadableEntry = tuple[Device, Literal[Format.CHILD]] | tuple[SignalR, SignalFormat]
+SignalChild = SignalR | DeviceVector[SignalR] | DeviceMap[SignalR]
+
+#: A registered child and its format. Only a `SignalR`, or a `DeviceVector` or
+#: `DeviceMap` of them, has a signal format.
+ReadableEntry = tuple[Device, Literal[Format.CHILD]] | tuple[SignalChild, SignalFormat]
+
+Contribution = tuple[Device, Literal[Format.CHILD]] | tuple[SignalR, SignalFormat]
+
+
+def _expand_containers(entries: Iterable[ReadableEntry]) -> Iterator[Contribution]:
+    """Yield each registered child, with a container replaced by its entries.
+
+    A container registered as `CHILD` that is itself readable or configurable is
+    yielded as it is, so its own verbs run.
+    """
+    for entry in entries:
+        match entry:
+            # pyright needs these two branches spelled out to infer Contribution
+            case (device, Format.CHILD):
+                if isinstance(device, DeviceVector | DeviceMap) and not isinstance(
+                    device, AsyncReadable | AsyncConfigurable
+                ):
+                    for child in device.values():
+                        yield child, Format.CHILD
+                else:
+                    yield device, Format.CHILD
+            case (device, format):
+                if isinstance(device, DeviceVector | DeviceMap):
+                    for signal in device.values():
+                        yield signal, format
+                else:
+                    yield device, format
+
+
+def _contributor_types(device: Device) -> set[type]:
+    """The types that contribute to the verbs for a registered child.
+
+    For a `DeviceVector` or `DeviceMap` this is the class of its declared entry
+    type, or else the types of the entries it holds.
+
+    :raises TypeError:
+        If a container is empty and declares no entry type, or holds containers.
+    """
+    if not isinstance(device, DeviceVector | DeviceMap):
+        return {type(device)}
+    declared = _get_device_dict_child_datatype(device)
+    if declared_class := declared and get_origin_class(declared):
+        types = {declared_class}
+    else:
+        types = {type(entry) for entry in device.values()}
+    if not types:
+        raise TypeError(f"{device} is empty: declare its entry type")
+    if any(issubclass(t, DeviceVector | DeviceMap) for t in types):
+        raise TypeError(f"{device} holds containers: register those instead")
+    return types
 
 
 class _SealDefaultFormatsMeta(type(_StandardBase)):
@@ -159,7 +214,7 @@ class StandardReadable(
         # HINTED_SIGNAL stages so that caching is set up and read() is fast; a
         # CHILD stages because it may have staging of its own. The uncached and
         # config formats deliberately do not.
-        for entry in self._readables.values():
+        for entry in _expand_containers(self._readables.values()):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncStageable):
@@ -183,7 +238,7 @@ class StandardReadable(
     async def __on_describe_configuration(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe_configuration()`."""
         coros = []
-        for entry in self._readables.values():
+        for entry in _expand_containers(self._readables.values()):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncConfigurable):
@@ -202,7 +257,7 @@ class StandardReadable(
     async def __on_read_configuration(self) -> dict[str, Reading]:
         """What the registered children contribute to `read_configuration()`."""
         coros = []
-        for entry in self._readables.values():
+        for entry in _expand_containers(self._readables.values()):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncConfigurable):
@@ -221,7 +276,7 @@ class StandardReadable(
     async def __on_describe(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe()`."""
         coros = []
-        for entry in self._readables.values():
+        for entry in _expand_containers(self._readables.values()):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncReadable):
@@ -240,7 +295,7 @@ class StandardReadable(
     async def __on_read(self) -> dict[str, Reading]:
         """What the registered children contribute to `read()`."""
         coros = []
-        for entry in self._readables.values():
+        for entry in _expand_containers(self._readables.values()):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncReadable):
@@ -258,7 +313,7 @@ class StandardReadable(
 
     def __on_hints(self) -> Iterator[Hints]:
         """What the registered children contribute to `hints`."""
-        for entry in self._readables.values():
+        for entry in _expand_containers(self._readables.values()):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, HasHints):
@@ -364,19 +419,12 @@ class StandardReadable(
                 )
                 raise KeyError(error_msg)
 
-        # Newly added children, in the order they were declared
-        new_values = [value for key, value in new_dict.items() if key not in dict_copy]
-
-        flattened_values: list[Device] = []
-        for value in new_values:
-            # DeviceVector and DeviceMap case.
-            if isinstance(value, (DeviceVector, DeviceMap)):
-                flattened_values.extend(value.values())
-            else:
-                flattened_values.append(value)
-
-        for device in flattened_values:
-            self.set_readable_format(device, format)
+        # Newly added children, in the order they were declared. A DeviceVector or
+        # DeviceMap is registered as itself and stands for its entries when a verb
+        # runs, so entries a connector adds at connect count
+        for key, value in new_dict.items():
+            if key not in dict_copy:
+                self.set_readable_format(value, format)
 
     def set_readable_format(
         self, device: Device, format: StandardReadableFormat | None
@@ -391,8 +439,19 @@ class StandardReadable(
             stop it contributing.
         :raises TypeError:
             If `device` is not a `Device`, `format` is not a
-            `StandardReadableFormat` or `None`, or a signal-only format is given
-            a non-`SignalR`.
+            `StandardReadableFormat` or `None`, a signal-only format is given
+            a device that is not or does not hold `SignalR`, or `device` is a
+            `DeviceVector` or `DeviceMap` that holds containers, or is empty and
+            declares no entry type.
+        :raises ValueError:
+            If `device` is an entry of a registered `DeviceVector` or `DeviceMap`,
+            or is one of them holding an entry that is registered.
+
+        A `DeviceVector` or `DeviceMap` stands for the entries it holds each time
+        a verb runs, so entries added after this call contribute too. Given
+        `CHILD`, each entry contributes as a child, unless the container is itself
+        readable or configurable. Given a signal format, each entry contributes
+        with that format. Its entries cannot be given formats of their own.
 
         After construction, a warning is given if `device` is not within this
         Device, as its format will not be stored in snapshots.
@@ -408,6 +467,27 @@ class StandardReadable(
                 f"{self.name or self}, so its format will not be stored in snapshots",
                 stacklevel=2,
             )
+        parent = device.parent
+        # A member declared on a container subclass is not an entry, so it may
+        # have a format of its own
+        if (
+            isinstance(parent, DeviceVector | DeviceMap)
+            and parent in self._readables
+            and any(entry is device for entry in parent.values())
+        ):
+            raise ValueError(
+                f"{device.name or device} is an entry of {parent.name or parent}, "
+                "so it takes the format of its container"
+            )
+        if (
+            format is not None
+            and isinstance(device, DeviceVector | DeviceMap)
+            and (registered := [e for e in device.values() if e in self._readables])
+        ):
+            raise ValueError(
+                f"{device.name or device} holds registered entries "
+                f"{[e.name or e for e in registered]}: remove their formats first"
+            )
         # Re-formatting an already registered child keeps its position, and so
         # does re-adding one registered during construction, so changing a
         # format does not reorder `hints`
@@ -415,21 +495,27 @@ class StandardReadable(
             case None:
                 self._readables.pop(device, None)
             case Format.CHILD:
-                self.__register(device, format)
+                _contributor_types(device)
+                self.__register((device, format))
             case (
                 Format.CONFIG_SIGNAL
                 | Format.HINTED_SIGNAL
                 | Format.UNCACHED_SIGNAL
                 | Format.HINTED_UNCACHED_SIGNAL
             ):
-                if not isinstance(device, SignalR):
-                    raise TypeError(f"{device} is not a SignalR")
-                self.__register(device, format)
+                # The isinstance only narrows device for pyright, as a non-container
+                # contributes its own type
+                if not (
+                    isinstance(device, SignalR | DeviceVector | DeviceMap)
+                    and all(issubclass(t, SignalR) for t in _contributor_types(device))
+                ):
+                    raise TypeError(f"{device} is not a SignalR or a container of them")
+                self.__register((device, format))
             case _:
                 raise TypeError(f"{format!r} is not a StandardReadableFormat or None")
 
-    def __register(self, device: Device, format: StandardReadableFormat) -> None:
-        readables = {**self._readables, device: (device, format)}
+    def __register(self, entry: ReadableEntry) -> None:
+        readables = {**self._readables, entry[0]: entry}
         # Children registered during construction keep their construction
         # order, even if removed and re-added; later children follow in
         # the order they were added, as kind toggles do in ophyd
@@ -529,7 +615,7 @@ def walk_config_signals(device: Device) -> dict[str, SignalRW]:
     config_signals = {
         child
         for readable in readables
-        for child, format in readable.get_readable_formats()
+        for child, format in _expand_containers(readable.get_readable_formats())
         if format is StandardReadableFormat.CONFIG_SIGNAL
     }
     signals = walk_devices(device, match=SignalRW)
