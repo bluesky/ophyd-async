@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import re
 from unittest.mock import Mock, patch
 
 import pytest
@@ -207,6 +208,7 @@ async def test_set_with_zero_velocity(motor: Motor) -> None:
         await motor.set(3.14)
 
 
+@pytest.mark.parametrize("units", ["mm", None])
 @pytest.mark.parametrize(
     "position, upper_limit, lower_limit",
     [
@@ -219,13 +221,21 @@ async def test_move_outside_motor_limits_causes_error(
     position,
     upper_limit,
     lower_limit,
+    units,
 ):
     set_mock_value(motor.velocity, 10)
     set_mock_value(motor.dial_low_limit_travel, lower_limit)
     set_mock_value(motor.dial_high_limit_travel, upper_limit)
     set_mock_value(motor.low_limit_travel, lower_limit)
     set_mock_value(motor.high_limit_travel, upper_limit)
-    with pytest.raises(MotorLimitsError):
+    set_mock_units(motor.user_readback, units)
+    u = units or ""
+    limits = f"{lower_limit}{u} <= x <= {upper_limit}{u}"
+    message = (
+        f"from 0.0{u} to {position}{u} but motor limits are {limits} "
+        f"dial limits are {limits}."
+    )
+    with pytest.raises(MotorLimitsError, match=re.escape(message)):
         await motor.set(position)
 
 

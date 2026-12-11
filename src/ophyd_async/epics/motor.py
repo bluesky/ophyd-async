@@ -180,13 +180,14 @@ class MotorFlyableMovableLogic(
             or not motor_upper_limit >= new_position >= motor_lower_limit
         ):
             name = self.readback.name
+            units = units or ""
             raise MotorLimitsError(
                 f"{name} motor trajectory for requested fly/move is from "
                 f"{old_position}{units} to "
                 f"{new_position}{units} but motor limits are "
                 f"{motor_lower_limit}{units} <= x <= {motor_upper_limit}{units} "
                 f"dial limits are "
-                f"{dial_lower_limit}{units} <= x <= {dial_upper_limit}."
+                f"{dial_lower_limit}{units} <= x <= {dial_upper_limit}{units}."
             )
 
     async def calculate_timeout(
