@@ -18,6 +18,7 @@ mbb_direct_bit: False
 a_float: 3.141
 a_int: 42
 a_str: hello
+partialfloat: 42.5
 partialint: 42
 stra:
 - five
