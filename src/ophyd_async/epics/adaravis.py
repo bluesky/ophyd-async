@@ -64,9 +64,6 @@ class AravisTriggerLogic(DetectorTriggerLogic):
     override_deadtime: float | None = None
     trigger_source: AravisTriggerSource | str = AravisTriggerSource.LINE1
 
-    def config_sigs(self) -> set[SignalR]:
-        return {self.driver.model}
-
     def get_deadtime(self, config_values: SignalDict) -> float:
         return get_camera_deadtime(
             model=config_values[self.driver.model],
