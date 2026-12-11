@@ -145,6 +145,13 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo]):
                     )
 
             # Time based Triggers
+
+            rows += SeqTable.row(
+                trigger=SeqTrigger.IMMEDIATE,
+                time1=int(value.deadtime * 10**6) // 2,
+                outa1=False,
+            )
+
             rows += SeqTable.row(
                 repeats=end - start,
                 trigger=SeqTrigger.IMMEDIATE,
