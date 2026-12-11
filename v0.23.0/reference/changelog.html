@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Changelog &#8212; ophyd-async 0.23.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fefa004" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=2753bf86"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/changelog';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://blueskyproject.io/ophyd-async/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.23.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/ophyd-favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Environment Variables" href="environment-variables.html" />
+    <link rel="prev" title="ophyd_async.testing" href="../_api/ophyd_async/ophyd_async.testing.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.23.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.0 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://blueskyproject.io">
+    Bluesky Project
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bluesky/ophyd-async" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/ophyd-async" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fas fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://blueskyproject.io">
+    Bluesky Project
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bluesky/ophyd-async" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/ophyd-async" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fas fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../_api/index.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async</span></code></a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.fastcs</span></code></a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.eiger.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.fastcs.eiger</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.panda.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.fastcs.panda</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.jungfrau.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.fastcs.jungfrau</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.odin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.fastcs.odin</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.core.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.fastcs.core</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.tango.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.tango</span></code></a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.tango.demo.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.tango.demo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.tango.core.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.tango.core</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.tango.testing.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.tango.testing</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.sim.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.sim</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.plan_stubs.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.plan_stubs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.core</span></code></a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics</span></code></a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.pmac.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.pmac</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.demo.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.demo</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adcore</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.core.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.core</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.testing.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.testing</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.motor.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.motor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adaravis.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adaravis</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adpilatus.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adpilatus</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adkinetix.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adkinetix</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.signal.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.signal</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.admerlin.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.admerlin</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adandor.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adandor</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.advimba.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.advimba</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adsimdetector.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adsimdetector</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adgenicam.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.epics.adgenicam</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l3"><a class="reference internal" href="../_api/ophyd_async/ophyd_async.testing.html"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.testing</span></code></a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Changelog</a></li>
+<li class="toctree-l1"><a class="reference internal" href="environment-variables.html">Environment Variables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/bluesky/ophyd-async/releases">Release Notes</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../reference.html" class="nav-link">Reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Changelog</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="changelog">
+<h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
+<section id="unreleased">
+<h2>Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+</section>
+<section id="id1">
+<h2>[0.23.0] - 2026-12-11<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<section id="breaking-changes">
+<h3>Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">subscribe</span></code> alias on <code class="docutils literal notranslate"><span class="pre">SignalR</span></code> and <code class="docutils literal notranslate"><span class="pre">StandardMovable</span></code> is removed; call <code class="docutils literal notranslate"><span class="pre">subscribe_reading</span></code> instead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> keeps one format per child, so registering a child again replaces its format. A subclass that added to the private <code class="docutils literal notranslate"><span class="pre">_describe_config_funcs</span></code>, <code class="docutils literal notranslate"><span class="pre">_read_config_funcs</span></code> or <code class="docutils literal notranslate"><span class="pre">_has_hints</span></code> adds a hook to <code class="docutils literal notranslate"><span class="pre">_describe_configuration_funcs</span></code>, <code class="docutils literal notranslate"><span class="pre">_read_configuration_funcs</span></code> or <code class="docutils literal notranslate"><span class="pre">_hints_funcs</span></code> instead.</p></li>
+<li><p>The deprecated <code class="docutils literal notranslate"><span class="pre">ConfigSignal</span></code> and <code class="docutils literal notranslate"><span class="pre">HintedSignal</span></code> are removed: use <code class="docutils literal notranslate"><span class="pre">StandardReadableFormat.CONFIG_SIGNAL</span></code> or <code class="docutils literal notranslate"><span class="pre">HINTED_SIGNAL</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">walk_config_signals()</span></code> is no longer async: call it without <code class="docutils literal notranslate"><span class="pre">await</span></code>. It finds the signals that any <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> in the tree marks as <code class="docutils literal notranslate"><span class="pre">CONFIG_SIGNAL</span></code>, not those in <code class="docutils literal notranslate"><span class="pre">read_configuration()</span></code>, so a <code class="docutils literal notranslate"><span class="pre">Configurable</span></code> that is not a <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> contributes nothing and a signal outside the tree is left out.</p></li>
+</ul>
+</section>
+<section id="added">
+<h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">walk_devices(device,</span> <span class="pre">match,</span> <span class="pre">recurse_on_match)</span></code> returns only the Devices that are instances of <code class="docutils literal notranslate"><span class="pre">match</span></code>, which defaults to <code class="docutils literal notranslate"><span class="pre">Device</span></code>. With <code class="docutils literal notranslate"><span class="pre">recurse_on_match=False</span></code> it does not look below a match, so <code class="docutils literal notranslate"><span class="pre">walk_devices(device,</span> <span class="pre">match=StandardReadable,</span> <span class="pre">recurse_on_match=False)</span></code> finds the nearest <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code>s.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StandardReadable.set_readable_format()</span></code> changes what a child contributes to <code class="docutils literal notranslate"><span class="pre">read()</span></code>, <code class="docutils literal notranslate"><span class="pre">read_configuration()</span></code> and <code class="docutils literal notranslate"><span class="pre">hints</span></code> at runtime, like <code class="docutils literal notranslate"><span class="pre">Kind</span></code> in ophyd v1, and replaces the now deprecated <code class="docutils literal notranslate"><span class="pre">add_readables()</span></code>. <code class="docutils literal notranslate"><span class="pre">reset_readable_formats()</span></code> undoes these changes on a Device and every <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> below it. <code class="docutils literal notranslate"><span class="pre">store_snapshot()</span></code> and <code class="docutils literal notranslate"><span class="pre">retrieve_snapshot()</span></code> save and restore every readable format, with the signal values, as a <code class="docutils literal notranslate"><span class="pre">DeviceSnapshot</span></code>, which resolves its paths against the Device when it is made. The <code class="docutils literal notranslate"><span class="pre">apply_snapshot()</span></code> plan applies one: <code class="docutils literal notranslate"><span class="pre">apply_readable_formats()</span></code> resets every <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> in the tree to its construction defaults and sets the stored formats, then the settings are applied, or with <code class="docutils literal notranslate"><span class="pre">only_config=True</span></code> only those of configuration signals. A snapshot stores a child that was registered at construction and then removed as <code class="docutils literal notranslate"><span class="pre">null</span></code>, and leaves a child registered outside its owner out, so a snapshot stored before a child existed loads into a newer Device and keeps its default for it. <code class="docutils literal notranslate"><span class="pre">set_readable_format()</span></code> raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for a format that is not a <code class="docutils literal notranslate"><span class="pre">StandardReadableFormat</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>, and warns after construction if the child is not within the Device, as its format will not be stored.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EigerDetectorIO.hv_reset</span></code> triggers an HV reset and waits up to <code class="docutils literal notranslate"><span class="pre">hv_reset_duration</span></code> plus <code class="docutils literal notranslate"><span class="pre">DEFAULT_TIMEOUT</span></code> for it to finish.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AravisDetector</span></code> and <code class="docutils literal notranslate"><span class="pre">VimbaDetector</span></code> take a <code class="docutils literal notranslate"><span class="pre">trigger_source</span></code> argument, defaulting to <code class="docutils literal notranslate"><span class="pre">Line1</span></code>, so an external trigger can come from another camera input line. <code class="docutils literal notranslate"><span class="pre">AravisDetector</span></code> accepts any string, as the cameras support different sources.</p></li>
+</ul>
+</section>
+<section id="deprecated">
+<h3>Deprecated<a class="headerlink" href="#deprecated" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">walk_rw_signals()</span></code>: use <code class="docutils literal notranslate"><span class="pre">walk_devices(device,</span> <span class="pre">match=SignalRW)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StandardReadable.add_readables()</span></code>: use <code class="docutils literal notranslate"><span class="pre">set_readable_format()</span></code> on each device.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">store_settings()</span></code> and <code class="docutils literal notranslate"><span class="pre">retrieve_settings()</span></code>: use <code class="docutils literal notranslate"><span class="pre">store_snapshot()</span></code>, and <code class="docutils literal notranslate"><span class="pre">(yield</span> <span class="pre">from</span> <span class="pre">retrieve_snapshot(...)).settings</span></code>. They now delegate to the snapshot plans, so <code class="docutils literal notranslate"><span class="pre">store_settings()</span></code> writes the new layout, with top level <code class="docutils literal notranslate"><span class="pre">version</span></code>, <code class="docutils literal notranslate"><span class="pre">settings</span></code> and <code class="docutils literal notranslate"><span class="pre">formats</span></code> keys, which older releases’ <code class="docutils literal notranslate"><span class="pre">retrieve_settings()</span></code> cannot read. <code class="docutils literal notranslate"><span class="pre">retrieve_settings()</span></code> reads files of either layout and ignores their formats. dodal’s <code class="docutils literal notranslate"><span class="pre">save_panda.py</span></code> and <code class="docutils literal notranslate"><span class="pre">load_panda_yaml.py</span></code> still use them.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">walk_devices()</span></code> no longer takes <code class="docutils literal notranslate"><span class="pre">path_prefix</span></code>, which was for internal use.</p></li>
+<li><p>Requires <code class="docutils literal notranslate"><span class="pre">bluesky&gt;=1.16</span></code> and <code class="docutils literal notranslate"><span class="pre">aioca&gt;=2.0</span></code> (with the <code class="docutils literal notranslate"><span class="pre">ca</span></code> extra), replacing the pre-release lower bounds, and <code class="docutils literal notranslate"><span class="pre">scanspec&lt;2</span></code>, as scanspec 2.0 removes the API ophyd-async uses.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DeviceMap</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a key containing <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">:</span></code>, as the path of a child must stay unique and splittable.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">DeviceVector</span></code> or <code class="docutils literal notranslate"><span class="pre">DeviceMap</span></code> registered with a <code class="docutils literal notranslate"><span class="pre">StandardReadable</span></code> is contributed to <code class="docutils literal notranslate"><span class="pre">read()</span></code>, <code class="docutils literal notranslate"><span class="pre">read_configuration()</span></code> and <code class="docutils literal notranslate"><span class="pre">hints</span></code> each time they are called, so entries added when it connects take its readable format. A container that is itself readable or configurable is kept as one child rather than expanded.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">prescale_units</span></code> signal of the PandA <code class="docutils literal notranslate"><span class="pre">SeqBlock</span></code> is optional, as newer PandA servers drop it and fix <code class="docutils literal notranslate"><span class="pre">prescale</span></code> in seconds. The seq table fly logic sets the prescale in microseconds for older servers and in seconds for newer ones.</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">init_devices()</span></code> no longer keeps the local variables of the function that called it alive after that function returns.</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<h2>[0.22.0] - 2026-12-01<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id3">
+<h3>Breaking changes<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">StandardMovable.movable_logic</span></code> and <code class="docutils literal notranslate"><span class="pre">StandardFlyable.flyable_logic</span></code> are replaced by one <code class="docutils literal notranslate"><span class="pre">logic</span></code> property. A Device that moves and flies has one logic inheriting both <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code> and <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>; for an ephemeral flyer use <code class="docutils literal notranslate"><span class="pre">FlyableLogic.with_device()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code> hooks are replaced (defining an old one raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> naming its replacement):</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">on_prepare(value)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">prepare_to_fly(name,</span> <span class="pre">value,</span> <span class="pre">previous_ctx)</span></code>, an async generator yielding its context first.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">on_kickoff(ctx)</span></code> and <code class="docutils literal notranslate"><span class="pre">on_complete(ctx)</span></code> become one <code class="docutils literal notranslate"><span class="pre">fly(ctx)</span></code>, an async generator yielding <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code> once up to speed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stop()</span></code> becomes <code class="docutils literal notranslate"><span class="pre">ensure_stopped()</span></code>, which must wait until the hardware has stopped, and <code class="docutils literal notranslate"><span class="pre">on_stage()</span></code> becomes <code class="docutils literal notranslate"><span class="pre">ensure_ready()</span></code>.</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MovableLogic.stop()</span></code> becomes <code class="docutils literal notranslate"><span class="pre">ensure_stopped()</span></code>; the old name warns.</p></li>
+<li><p>A flyer, including <code class="docutils literal notranslate"><span class="pre">SimMotor</span></code>, must be staged before <code class="docutils literal notranslate"><span class="pre">prepare()</span></code>; a verb called out of order raises <code class="docutils literal notranslate"><span class="pre">TransitionError</span></code>. Wrap <code class="docutils literal notranslate"><span class="pre">bp.fly</span></code> in <code class="docutils literal notranslate"><span class="pre">bpp.stage_wrapper</span></code>.</p></li>
+<li><p>Staging an already-staged Standard device raises <code class="docutils literal notranslate"><span class="pre">TransitionError</span></code>.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">set()</span></code> ended by <code class="docutils literal notranslate"><span class="pre">stop()</span></code> or a new <code class="docutils literal notranslate"><span class="pre">set()</span></code> raises <code class="docutils literal notranslate"><span class="pre">StoppedError</span></code>.</p></li>
+<li><p>Renamed <code class="docutils literal notranslate"><span class="pre">MotorFlyCtx</span></code> to <code class="docutils literal notranslate"><span class="pre">MotorPrepareCtx</span></code>, <code class="docutils literal notranslate"><span class="pre">PmacFlyCtx</span></code>/<code class="docutils literal notranslate"><span class="pre">PmacPrepareContext</span></code> to <code class="docutils literal notranslate"><span class="pre">PmacPrepareCtx</span></code>, and <code class="docutils literal notranslate"><span class="pre">SimMotorMoveLogic</span></code> to <code class="docutils literal notranslate"><span class="pre">SimMotorLogic</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Motor.unstage()</span></code> always writes <code class="docutils literal notranslate"><span class="pre">.STOP</span></code> and waits for <code class="docutils literal notranslate"><span class="pre">.DMOV</span></code>.</p></li>
+</ul>
+</section>
+<section id="id4">
+<h3>Added<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">watch_readback()</span></code> reports move progress from a <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code> hook; <code class="docutils literal notranslate"><span class="pre">SimMotor.prepare()</span></code> and <code class="docutils literal notranslate"><span class="pre">complete()</span></code> now report progress.</p></li>
+</ul>
+</section>
+<section id="id5">
+<h3>Fixed<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">unstage()</span></code> cancels a running <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or fly, so nothing it started is left running.</p></li>
+<li><p>A failed or cancelled <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> stops the move to the run-up start.</p></li>
+</ul>
+</section>
+</section>
+<section id="id6">
+<h2>[0.21.6] - 2026-11-30<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<section id="id7">
+<h3>Added<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cancel_and_wait()</span></code> cancels tasks and waits for all of them to end.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plugins_with_proc()</span></code> adds the process plugin to a detector’s <code class="docutils literal notranslate"><span class="pre">plugins</span></code>; <code class="docutils literal notranslate"><span class="pre">&quot;proc&quot;</span></code> is now reserved, pass <code class="docutils literal notranslate"><span class="pre">proc_suffix</span></code> instead.</p></li>
+</ul>
+</section>
+<section id="id8">
+<h3>Changed<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Breaking: <code class="docutils literal notranslate"><span class="pre">WatchableAsyncStatus</span></code> accepts only async generators.</p></li>
+</ul>
+</section>
+<section id="id9">
+<h3>Fixed<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">add_children_as_readables()</span></code> keeps declaration order, so <code class="docutils literal notranslate"><span class="pre">hints</span></code>, <code class="docutils literal notranslate"><span class="pre">read()</span></code> and <code class="docutils literal notranslate"><span class="pre">describe()</span></code> no longer vary between runs.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../_api/ophyd_async/ophyd_async.testing.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ophyd_async.testing</span></code></p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="environment-variables.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Environment Variables</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">[0.23.0] - 2026-12-11</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#breaking-changes">Breaking changes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated">Deprecated</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">[0.22.0] - 2026-12-01</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Breaking changes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Fixed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">[0.21.6] - 2026-11-30</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Fixed</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/bluesky/ophyd-async/edit/0.23.0/docs/reference/changelog.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/changelog.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

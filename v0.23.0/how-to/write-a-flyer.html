@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>How to write a flying Device &#8212; ophyd-async 0.23.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fefa004" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=2753bf86"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=30646c52"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how-to/write-a-flyer';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://blueskyproject.io/ophyd-async/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.23.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="icon" href="../_static/ophyd-favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Explanations" href="../explanations.html" />
+    <link rel="prev" title="How to store and retrieve device settings" href="store-and-retrieve.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.23.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.0 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.0 documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://blueskyproject.io">
+    Bluesky Project
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bluesky/ophyd-async" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/ophyd-async" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fas fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials.html">
+    Tutorials
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../how-to.html">
+    How-to Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../explanations.html">
+    Explanations
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    Reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://blueskyproject.io">
+    Bluesky Project
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/bluesky/ophyd-async" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/ophyd-async" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fas fa-cube fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="change-readable-format.html">How to change what a Device reports at runtime</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose-array-datatypes.html">How to choose an array datatype for a Signal</a></li>
+<li class="toctree-l1"><a class="reference internal" href="choose-right-baseclass.html">How to choose the right base class when implementing a new Device</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contribute.html">How to contribute to the project</a></li>
+<li class="toctree-l1"><a class="reference internal" href="derive-one-signal-from-others.html">How to derive one signal from others</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to-use-soft-signals.html">How to use soft signals</a></li>
+<li class="toctree-l1"><a class="reference internal" href="implement-ad-detector.html">How to implement a Device for an EPICS areaDetector</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interact-with-signals.html">How to interact with signals and commands while implementing bluesky verbs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="put-device-back.html">How to use settings to put devices back in their original state</a></li>
+<li class="toctree-l1"><a class="reference internal" href="run-a-local-backend.html">Run against a real, locally-installed backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="store-and-retrieve.html">How to store and retrieve device settings</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">How to write a flying Device</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../how-to.html" class="nav-link">How-to Guides</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">How to write a flying Device</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="how-to-write-a-flying-device">
+<h1>How to write a flying Device<a class="headerlink" href="#how-to-write-a-flying-device" title="Link to this heading">#</a></h1>
+<p>A <em>flyer</em> is a Device that hardware-triggers a scan: bluesky prepares it, kicks it
+off, then waits for it to complete while the hardware runs autonomously. Rather than
+implement the <code class="docutils literal notranslate"><span class="pre">Preparable</span></code>, <code class="docutils literal notranslate"><span class="pre">Flyable</span></code>, and <code class="docutils literal notranslate"><span class="pre">Stageable</span></code> protocols by hand, compose a
+<a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">FlyableLogic</span></code></a> instance into a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardFlyable" title="ophyd_async.core.StandardFlyable"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardFlyable</span></code></a>. <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> drives the
+phases in order and threads a context object between them:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">prepare(value)</span></code> → <code class="docutils literal notranslate"><span class="pre">FlyableLogic.prepare_to_fly(name,</span> <span class="pre">value,</span> <span class="pre">previous_ctx)</span></code>, an async generator that works
+out the scan and yields a context object, then sets the hardware up and moves to the
+start. It may report progress.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> → starts <code class="docutils literal notranslate"><span class="pre">FlyableLogic.fly(ctx)</span></code>, an async generator that <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code>
+runs in the task of a status. <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> returns when it yields <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>, once the
+scan is up to speed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">complete()</span></code> returns that status, which finishes when <code class="docutils literal notranslate"><span class="pre">fly</span></code> does and reports the
+progress it yields after <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>.</p></li>
+</ul>
+<p>The flyer must be staged first: <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> is only allowed after <code class="docutils literal notranslate"><span class="pre">stage()</span></code>, <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code>
+only after <code class="docutils literal notranslate"><span class="pre">prepare()</span></code>, and <code class="docutils literal notranslate"><span class="pre">complete()</span></code> only after <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code>; a verb called out of
+order raises <code class="docutils literal notranslate"><span class="pre">TransitionError</span></code>. After <code class="docutils literal notranslate"><span class="pre">complete()</span></code> the flyer can <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> again for the
+next point without restaging. <code class="docutils literal notranslate"><span class="pre">stage()</span></code> raises unless the flyer is unstaged, as does a
+second <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> before <code class="docutils literal notranslate"><span class="pre">complete()</span></code>. If <code class="docutils literal notranslate"><span class="pre">fly</span></code> fails before yielding <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>, <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code>
+fails; after it, <code class="docutils literal notranslate"><span class="pre">complete()</span></code> fails. Either leaves the flyer staged. Cancelling
+<code class="docutils literal notranslate"><span class="pre">complete()</span></code>’s status cancels <code class="docutils literal notranslate"><span class="pre">fly</span></code>, and so does cancelling <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> before
+<code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">stage()</span></code> runs the logic’s <code class="docutils literal notranslate"><span class="pre">ensure_ready</span></code>, which defaults to <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code>.
+<code class="docutils literal notranslate"><span class="pre">unstage()</span></code> works from any state: it cancels a <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or <code class="docutils literal notranslate"><span class="pre">fly</span></code> in flight (which sees
+<code class="docutils literal notranslate"><span class="pre">CancelledError</span></code>) and waits for it, then always runs <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> to stop the
+hardware. If the cancelled verb raised while being cancelled, <code class="docutils literal notranslate"><span class="pre">unstage()</span></code> raises it after <code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code>. On a device that also moves,
+<code class="docutils literal notranslate"><span class="pre">stop()</span></code> ends only a <code class="docutils literal notranslate"><span class="pre">set()</span></code>: it does not end a <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> or <code class="docutils literal notranslate"><span class="pre">fly</span></code>, but its
+<code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> halts the hardware, so a <code class="docutils literal notranslate"><span class="pre">stop()</span></code> during the run-up can leave
+<code class="docutils literal notranslate"><span class="pre">prepare()</span></code> finishing short of the start. The hook names are deliberately not bluesky verbs, so a
+logic passed to a plan stub does not look like a device.</p>
+<section id="implementing-flyablelogic">
+<h2>Implementing FlyableLogic<a class="headerlink" href="#implementing-flyablelogic" title="Link to this heading">#</a></h2>
+<p>Subclass <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.FlyableLogic" title="ophyd_async.core.FlyableLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">FlyableLogic</span></code></a> — it is generic over two types: <code class="docutils literal notranslate"><span class="pre">PrepareT</span></code>, the per-scan
+info passed to <code class="docutils literal notranslate"><span class="pre">prepare()</span></code>; and <code class="docutils literal notranslate"><span class="pre">CtxT</span></code>, the context <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> passes to <code class="docutils literal notranslate"><span class="pre">fly</span></code>.
+<code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> holds the context until the next <code class="docutils literal notranslate"><span class="pre">stage()</span></code>, and passes it to the next
+<code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> as <code class="docutils literal notranslate"><span class="pre">previous_ctx</span></code> (<code class="docutils literal notranslate"><span class="pre">None</span></code> for the first since <code class="docutils literal notranslate"><span class="pre">stage()</span></code>). It defaults
+to <code class="docutils literal notranslate"><span class="pre">None</span></code>, so <code class="docutils literal notranslate"><span class="pre">FlyableLogic[PrepareT]</span></code> carries no state and its <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> yields
+<code class="docutils literal notranslate"><span class="pre">None</span></code> first. <code class="docutils literal notranslate"><span class="pre">prepare()</span></code> keeps the context only if <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> finishes, so a
+failed one leaves nothing to kick off. Fill in the hooks that your hardware needs:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method</p></th>
+<th class="head"><p>Default behaviour</p></th>
+<th class="head"><p>Override to…</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prepare_to_fly(name,</span> <span class="pre">value,</span> <span class="pre">previous_ctx)</span></code></p></td>
+<td><p><em>abstract</em></p></td>
+<td><p>as an async generator: yield the context first, then set up the hardware, yielding any progress (see <a class="reference internal" href="#flyer-progress"><span class="std std-ref">Reporting progress</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fly(ctx)</span></code></p></td>
+<td><p><em>abstract</em></p></td>
+<td><p>run the scan as an async generator: yield <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code> once up to speed, then any progress, and return when it is done</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ensure_stopped()</span></code></p></td>
+<td><p><em>abstract</em></p></td>
+<td><p>stop the hardware and wait until it has stopped</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ensure_ready()</span></code></p></td>
+<td><p>calls <code class="docutils literal notranslate"><span class="pre">ensure_stopped()</span></code></p></td>
+<td><p>set the hardware up on <code class="docutils literal notranslate"><span class="pre">stage()</span></code> if it differs from stopping it</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> and <code class="docutils literal notranslate"><span class="pre">fly</span></code> must not leave anything running that they do not wait for,
+because <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> cancels them on <code class="docutils literal notranslate"><span class="pre">unstage()</span></code> and expects that to stop
+everything they started. Own a status with <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span> <span class="pre">AsyncStatus(...)</span> <span class="pre">as</span> <span class="pre">status:</span></code>, which cancels it on
+the way out, and run concurrent work with <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.watch_readback" title="ophyd_async.core.watch_readback"><code class="xref myst py py-func docutils literal notranslate"><span class="pre">watch_readback</span></code></a> or an
+<code class="docutils literal notranslate"><span class="pre">asyncio.TaskGroup</span></code>.</p>
+<p>There are two ways to get a Device out of a <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>: mix <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> into
+a Device class (for hardware that is always a flyer, like a motor), or call
+<a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.FlyableLogic.with_device" title="ophyd_async.core.FlyableLogic.with_device"><code class="xref myst py py-meth docutils literal notranslate"><span class="pre">FlyableLogic.with_device</span></code></a> to wrap a bare logic object in an ephemeral flyer inside
+a plan (for hardware configured per scan, like a PandA block).</p>
+<section id="flyer-progress">
+<span id="reporting-progress"></span><h3>Reporting progress<a class="headerlink" href="#flyer-progress" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">prepare()</span></code> and <code class="docutils literal notranslate"><span class="pre">complete()</span></code> can report progress to watchers as <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.WatcherUpdate" title="ophyd_async.core.WatcherUpdate"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">WatcherUpdate</span></code></a>s,
+stamped with the flyer’s name.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> yields <code class="docutils literal notranslate"><span class="pre">WatcherUpdate</span></code>s after the context, for example the progress
+of the move to the start. They go to the watchers of <code class="docutils literal notranslate"><span class="pre">prepare()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fly</span></code> yields <code class="docutils literal notranslate"><span class="pre">WatcherUpdate</span></code>s after <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code>. They go to the watchers of
+<code class="docutils literal notranslate"><span class="pre">complete()</span></code>, which also gets the latest one yielded before it was called.</p></li>
+</ul>
+</section>
+</section>
+<section id="a-movable-device-that-also-flies">
+<h2>A movable device that also flies<a class="headerlink" href="#a-movable-device-that-also-flies" title="Link to this heading">#</a></h2>
+<p>An EPICS <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.motor.html#ophyd_async.epics.motor.Motor" title="ophyd_async.epics.motor.Motor"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">Motor</span></code></a> is the first case: it is a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardMovable" title="ophyd_async.core.StandardMovable"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardMovable</span></code></a> <em>and</em> a
+<code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> (and a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardReadable" title="ophyd_async.core.StandardReadable"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardReadable</span></code></a>). A single logic object,
+<code class="docutils literal notranslate"><span class="pre">MotorFlyableMovableLogic</span></code>, implements both <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.MovableLogic" title="ophyd_async.core.MovableLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">MovableLogic</span></code></a> and <code class="docutils literal notranslate"><span class="pre">FlyableLogic</span></code>, so
+its fly hooks can reuse the same <code class="docutils literal notranslate"><span class="pre">move</span></code>/<code class="docutils literal notranslate"><span class="pre">check_move</span></code> methods as a normal <code class="docutils literal notranslate"><span class="pre">set()</span></code>. The
+per-scan info is a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.FlyMotorInfo" title="ophyd_async.core.FlyMotorInfo"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">FlyMotorInfo</span></code></a> and the threaded context is a small frozen
+dataclass of everything <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> works out:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MotorPrepareCtx</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a motor fly scan needs after `prepare_to_fly` has worked it out."""</span>
+
+    <span class="c1">#: Where to start from: the start position with the run-up distance added.</span>
+    <span class="n">start</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Where to end: the end position with the run-down distance added.</span>
+    <span class="n">end</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: How long the motor takes to get up to speed.</span>
+    <span class="n">acceleration_time</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="c1">#: Maximum time for the move from start to end.</span>
+    <span class="n">timeout</span><span class="p">:</span> <span class="n">CalculatableTimeout</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> validates the requested velocity and the run-up and run-down positions
+against the motor’s limits and yields the context. It then owns the move to the run-up
+start with <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span> <span class="pre">AsyncStatus(...)</span></code>, and yields its progress from
+<a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.watch_readback" title="ophyd_async.core.watch_readback"><code class="xref myst py py-func docutils literal notranslate"><span class="pre">watch_readback</span></code></a>, which watches the readback of the logic until the move is done:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="n">MotorPrepareCtx</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">MotorPrepareCtx</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Check the scan is possible, then move to the beginning of the run-up.</span>
+
+<span class="sd">        Progress of the move is reported.</span>
+<span class="sd">        """</span>
+        <span class="c1"># Velocity at which the motor travels from start to end, in motor egu/s.</span>
+        <span class="n">max_speed</span><span class="p">,</span> <span class="n">egu</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">max_velocity</span><span class="o">.</span><span class="n">get_value</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">motor_egu</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">speed</span> <span class="o">&gt;</span> <span class="n">max_speed</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">MotorLimitsError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Speed </span><span class="si">{</span><span class="n">value</span><span class="o">.</span><span class="n">speed</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">egu</span><span class="si">}</span><span class="s2">/s was requested for motor "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> with max speed of </span><span class="si">{</span><span class="n">max_speed</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">egu</span><span class="si">}</span><span class="s2">/s."</span>
+            <span class="p">)</span>
+        <span class="c1"># Check the run-up and run-down positions are within limits</span>
+        <span class="n">acceleration_time</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_up_start_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">ramp_down_end_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">check_move</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_move</span><span class="p">(</span><span class="n">end</span><span class="p">))</span>
+        <span class="k">yield</span> <span class="n">MotorPrepareCtx</span><span class="p">(</span>
+            <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span>
+            <span class="n">end</span><span class="o">=</span><span class="n">end</span><span class="p">,</span>
+            <span class="n">acceleration_time</span><span class="o">=</span><span class="n">acceleration_time</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">value</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="c1"># Move to the run-up start at maximum velocity</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">velocity</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">max_speed</span><span class="p">))</span>
+        <span class="n">old_position</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+        <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_timeout</span><span class="p">(</span><span class="n">old_position</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">timeout</span><span class="p">))</span> <span class="k">as</span> <span class="n">status</span><span class="p">:</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">watch_readback</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">old_position</span>
+            <span class="p">):</span>
+                <span class="k">yield</span> <span class="n">update</span>
+        <span class="c1"># Set the velocity we will use for the fly scan</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">velocity</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">speed</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">fly</span></code> starts the move to the far end of the run-down, waits out the run-up so the motor
+is at constant velocity when <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> returns, then yields the progress of the rest of
+the move:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">MotorPrepareCtx</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">KICKED_OFF</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Move from the run-up start to the run-down end, reporting progress.</span>
+
+<span class="sd">        Kicked off once the run-up is done and the motor is at constant velocity.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">timeout</span> <span class="o">==</span> <span class="n">CALCULATE_TIMEOUT</span><span class="p">:</span>
+            <span class="n">initial</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">readback</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
+            <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_timeout</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">timeout</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">.</span><span class="n">timeout</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncStatus</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">timeout</span><span class="p">))</span> <span class="k">as</span> <span class="n">status</span><span class="p">:</span>
+            <span class="c1"># Wait out the run-up so the motor is at constant velocity before</span>
+            <span class="c1"># kickoff() returns. A plan can then kickoff the motor and afterwards</span>
+            <span class="c1"># kickoff internally-triggered detectors, which is more accurate for</span>
+            <span class="c1"># long acceleration times.</span>
+            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">acceleration_time</span><span class="p">)</span>
+            <span class="k">yield</span> <span class="n">KICKED_OFF</span>
+            <span class="k">async</span> <span class="k">for</span> <span class="n">update</span> <span class="ow">in</span> <span class="n">watch_readback</span><span class="p">(</span>
+                <span class="bp">self</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">start</span>
+            <span class="p">):</span>
+                <span class="k">yield</span> <span class="n">update</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> is shared with <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code>, so it serves both <code class="docutils literal notranslate"><span class="pre">stop()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">unstage()</span></code>. It sends <code class="docutils literal notranslate"><span class="pre">.STOP</span></code> every time and waits for the motor to be done moving:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Stop the motor and wait until it is done moving.</span>
+
+<span class="sd">        This stops a fly too. The stop is sent even if the motor looks stopped:</span>
+<span class="sd">        DMOV can still read 1 just after a move is requested, and flickers at</span>
+<span class="sd">        standstill on some motors.</span>
+
+<span class="sd">        The wait allows the acceleration time to decelerate, plus `DEFAULT_TIMEOUT`.</span>
+<span class="sd">        """</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">motor_stop</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="c1"># ACCL is the time to go between rest and VELO, so no stop takes longer</span>
+        <span class="n">timeout</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span> <span class="o">+</span> <span class="n">DEFAULT_TIMEOUT</span>
+        <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Opting in to progress is up to each hook: the same <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.WatcherUpdate" title="ophyd_async.core.WatcherUpdate"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">WatcherUpdate</span></code></a> machinery as
+<a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardMovable.set" title="ophyd_async.core.StandardMovable.set"><code class="xref myst py py-meth docutils literal notranslate"><span class="pre">StandardMovable.set</span></code></a> is used, but a flyer whose logic is <em>not</em> movable (see the next
+section) just waits with no progress updates. See
+<a class="reference internal" href="../explanations/when-to-extend-movable.html"><span class="std std-doc">When should a device extend movable</span></a> for more on <code class="docutils literal notranslate"><span class="pre">MovableLogic</span></code>.</p>
+<p>Wire the logic into the Device with a <code class="docutils literal notranslate"><span class="pre">&#64;cached_property</span></code>. <code class="docutils literal notranslate"><span class="pre">Motor</span></code> builds one shared
+instance and returns it as its single <code class="docutils literal notranslate"><span class="pre">logic</span></code>, which both the movable and flyable
+mix-ins declare (see <a class="reference internal" href="../explanations/decisions/0021-single-logic-property.html"><span class="std std-doc">ADR 0021</span></a> for why), so the move and fly paths act
+on the same signals:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">logic</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The combined move + fly logic, satisfying both mix-ins at once."""</span>
+        <span class="k">return</span> <span class="n">MotorFlyableMovableLogic</span><span class="p">(</span>
+            <span class="n">readback</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">user_readback</span><span class="p">,</span>
+            <span class="n">setpoint</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">user_setpoint</span><span class="p">,</span>
+            <span class="n">motor_stop</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_stop</span><span class="p">,</span>
+            <span class="n">low_limit_travel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">low_limit_travel</span><span class="p">,</span>
+            <span class="n">high_limit_travel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">high_limit_travel</span><span class="p">,</span>
+            <span class="n">dial_low_limit_travel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dial_low_limit_travel</span><span class="p">,</span>
+            <span class="n">dial_high_limit_travel</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dial_high_limit_travel</span><span class="p">,</span>
+            <span class="n">velocity</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">velocity</span><span class="p">,</span>
+            <span class="n">acceleration_time</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="p">,</span>
+            <span class="n">motor_done_move</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_done_move</span><span class="p">,</span>
+            <span class="n">max_velocity</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">max_velocity</span><span class="p">,</span>
+            <span class="n">motor_egu</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">motor_egu</span><span class="p">,</span>
+        <span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="an-ephemeral-flyer-created-in-a-plan">
+<h2>An ephemeral flyer created in a plan<a class="headerlink" href="#an-ephemeral-flyer-created-in-a-plan" title="Link to this heading">#</a></h2>
+<p>Some hardware is only a flyer for the duration of a scan and is configured differently
+each time. The PandA position-compare block is an example: <a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.panda.html#ophyd_async.fastcs.panda.StaticPcompFlyableLogic" title="ophyd_async.fastcs.panda.StaticPcompFlyableLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StaticPcompFlyableLogic</span></code></a>
+wraps a single <code class="docutils literal notranslate"><span class="pre">PcompBlock</span></code> and carries no state between phases, so it is a
+<code class="docutils literal notranslate"><span class="pre">FlyableLogic[PcompInfo]</span></code>. Its <code class="docutils literal notranslate"><span class="pre">prepare_to_fly</span></code> yields its <code class="docutils literal notranslate"><span class="pre">None</span></code> context, then disarms
+and programs the block from the per-scan <a class="reference internal" href="../_api/ophyd_async/ophyd_async.fastcs.panda.html#ophyd_async.fastcs.panda.PcompInfo" title="ophyd_async.fastcs.panda.PcompInfo"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">PcompInfo</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">PcompInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+        <span class="k">yield</span> <span class="kc">None</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">enable</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaBitMux</span><span class="o">.</span><span class="n">ZERO</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">start</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">start_position</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">width</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">pulse_width</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">step</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">rising_edge_step</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">pulses</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">number_of_pulses</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">dir</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">direction</span><span class="p">),</span>
+        <span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">fly</span></code> enables the block, yields <code class="docutils literal notranslate"><span class="pre">KICKED_OFF</span></code> once it is active, then waits for it to go
+inactive again. It reports no progress:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">KICKED_OFF</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">enable</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaBitMux</span><span class="o">.</span><span class="n">ONE</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">active</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">KICKED_OFF</span>
+        <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">active</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ensure_stopped</span></code> disarms the block and waits for it to go inactive; it is called on
+<code class="docutils literal notranslate"><span class="pre">unstage()</span></code> and, through the default <code class="docutils literal notranslate"><span class="pre">ensure_ready</span></code>, on <code class="docutils literal notranslate"><span class="pre">stage()</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_stopped</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">enable</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">PandaBitMux</span><span class="o">.</span><span class="n">ZERO</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">wait_for_value</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pcomp</span><span class="o">.</span><span class="n">active</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Rather than declare this logic on a Device class, construct it in the plan from the
+PandA block you want to drive and call <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.FlyableLogic.with_device" title="ophyd_async.core.FlyableLogic.with_device"><code class="xref myst py py-meth docutils literal notranslate"><span class="pre">FlyableLogic.with_device</span></code></a> to get a flyer
+to stage, prepare, kickoff, complete and unstage:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">flyer</span> <span class="o">=</span> <span class="n">StaticPcompFlyableLogic</span><span class="p">(</span><span class="n">panda</span><span class="o">.</span><span class="n">pcomp</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">with_device</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"pcomp"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="choose-right-baseclass.html"><span class="std std-doc">How to choose the right base class when implementing a new Device</span></a> for how <code class="docutils literal notranslate"><span class="pre">StandardFlyable</span></code> fits alongside the other
+base classes.</p>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="store-and-retrieve.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">How to store and retrieve device settings</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../explanations.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Explanations</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementing-flyablelogic">Implementing FlyableLogic</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flyer-progress">Reporting progress</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-movable-device-that-also-flies">A movable device that also flies</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-ephemeral-flyer-created-in-a-plan">An ephemeral flyer created in a plan</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/bluesky/ophyd-async/edit/0.23.0/docs/how-to/write-a-flyer.md">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/how-to/write-a-flyer.md.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
