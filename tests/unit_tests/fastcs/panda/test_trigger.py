@@ -120,27 +120,32 @@ async def test_seq_scanspec_trigger_logic(mock_panda, sim_x_motor, sim_y_motor) 
     async for _ in trigger_logic.prepare_to_fly("", info, None):
         pass
     out = await trigger_logic.seq.table.get_value()
-    assert out.repeats == pytest.approx([1, 1, 1, 5, 1, 1, 1, 5, 1, 1, 1, 5])
+    assert out.repeats == pytest.approx([1, 1, 1, 1, 5, 1, 1, 1, 1, 5, 1, 1, 1, 1, 5])
     assert out.trigger == [
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
         SeqTrigger.POSA_GT,
         SeqTrigger.IMMEDIATE,
+        SeqTrigger.IMMEDIATE,
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
         SeqTrigger.POSA_LT,
+        SeqTrigger.IMMEDIATE,
         SeqTrigger.IMMEDIATE,
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
         SeqTrigger.POSA_GT,
         SeqTrigger.IMMEDIATE,
+        SeqTrigger.IMMEDIATE,
     ]
-    assert out.position == pytest.approx([0, 0, 25, 0, 0, 0, 275, 0, 0, 0, 25, 0])
+    assert out.position == pytest.approx(
+        [0, 0, 25, 0, 0, 0, 0, 275, 0, 0, 0, 0, 25, 0, 0]
+    )
     assert out.time1 == pytest.approx(
-        [0, 0, 0, 900000, 0, 0, 0, 900000, 0, 0, 0, 900000]
+        [0, 0, 0, 50000, 900000, 0, 0, 0, 50000, 900000, 0, 0, 0, 50000, 900000]
     )
     assert out.time2 == pytest.approx(
-        [0, 0, 0, 100000, 0, 0, 0, 100000, 0, 0, 0, 100000]
+        [0, 0, 0, 0, 100000, 0, 0, 0, 0, 100000, 0, 0, 0, 0, 100000]
     )
 
 
@@ -162,16 +167,17 @@ async def test_seq_scanspec_trigger_logic_no_gaps(
     async for _ in trigger_logic.prepare_to_fly("", info, None):
         pass
     out = await trigger_logic.seq.table.get_value()
-    assert out.repeats == pytest.approx([1, 1, 1, 3])
+    assert out.repeats == pytest.approx([1, 1, 1, 1, 3])
     assert out.trigger == [
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
         SeqTrigger.POSA_GT,
         SeqTrigger.IMMEDIATE,
+        SeqTrigger.IMMEDIATE,
     ]
-    assert out.position == pytest.approx([0, 0, 3, 0])
-    assert out.time1 == pytest.approx([0, 0, 0, 1900000])
-    assert out.time2 == pytest.approx([0, 0, 0, 100000])
+    assert out.position == pytest.approx([0, 0, 3, 0, 0])
+    assert out.time1 == pytest.approx([0, 0, 0, 50000, 1900000])
+    assert out.time2 == pytest.approx([0, 0, 0, 0, 100000])
 
 
 async def test_seq_scanspec_trigger_logic_duration_error(
@@ -217,15 +223,16 @@ async def test_seq_scanspec_trigger_logic_motor_not_passed(
     async for _ in trigger_logic.prepare_to_fly("", info, None):
         pass
     out = await trigger_logic.seq.table.get_value()
-    assert out.repeats == pytest.approx([1, 1, 3])
+    assert out.repeats == pytest.approx([1, 1, 1, 3])
     assert out.trigger == [
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
         SeqTrigger.IMMEDIATE,
+        SeqTrigger.IMMEDIATE,
     ]
-    assert out.position == pytest.approx([0, 0, 0])
-    assert out.time1 == pytest.approx([0, 0, 1900000])
-    assert out.time2 == pytest.approx([0, 0, 100000])
+    assert out.position == pytest.approx([0, 0, 0, 0])
+    assert out.time1 == pytest.approx([0, 0, 50000, 1900000])
+    assert out.time2 == pytest.approx([0, 0, 0, 100000])
 
 
 async def test_seq_scanspec_trigger_logic_equal(
@@ -246,21 +253,28 @@ async def test_seq_scanspec_trigger_logic_equal(
     async for _ in trigger_logic.prepare_to_fly("", info, None):
         pass
     out = await trigger_logic.seq.table.get_value()
-    assert out.repeats == pytest.approx([1, 1, 1, 1, 1, 1, 1, 1, 1])
+    assert out.repeats == pytest.approx([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     assert out.trigger == [
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
         SeqTrigger.IMMEDIATE,
-        SeqTrigger.BITA_0,
-        SeqTrigger.BITA_1,
         SeqTrigger.IMMEDIATE,
         SeqTrigger.BITA_0,
         SeqTrigger.BITA_1,
+        SeqTrigger.IMMEDIATE,
+        SeqTrigger.IMMEDIATE,
+        SeqTrigger.BITA_0,
+        SeqTrigger.BITA_1,
+        SeqTrigger.IMMEDIATE,
         SeqTrigger.IMMEDIATE,
     ]
-    assert out.position == pytest.approx([0, 0, 0, 0, 0, 0, 0, 0, 0])
-    assert out.time1 == pytest.approx([0, 0, 1900000, 0, 0, 1900000, 0, 0, 1900000])
-    assert out.time2 == pytest.approx([0, 0, 100000, 0, 0, 100000, 0, 0, 100000])
+    assert out.position == pytest.approx([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    assert out.time1 == pytest.approx(
+        [0, 0, 50000, 1900000, 0, 0, 50000, 1900000, 0, 0, 50000, 1900000]
+    )
+    assert out.time2 == pytest.approx(
+        [0, 0, 0, 100000, 0, 0, 0, 100000, 0, 0, 0, 100000]
+    )
 
 
 async def test_pcomp_trigger_logic(mock_panda):
