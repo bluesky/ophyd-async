@@ -227,13 +227,6 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
         await table_next_write.set(
             PandaSeqWrite.APPEND_LAST if is_last else PandaSeqWrite.APPEND
         )
-
-        print(
-            f"[seq_write] mode ={'APPEND_LAST' if is_last else 'APPEND'},"
-            f"{len(rows)} rows, {len(ctx.path)} remaining"
-        )
-        print(rows.numpy_table())
-
         await self.seq.table.set(rows)
         ctx.processed_lines += len(rows)
         ctx.last_table_lengths.append(len(rows))
