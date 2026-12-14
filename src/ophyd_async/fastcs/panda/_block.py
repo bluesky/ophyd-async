@@ -60,6 +60,15 @@ class PandaPosMux(SubsetEnum):
     ZERO = "ZERO"
 
 
+class PandaTimeUnits(StrictEnum):
+    """Options for units of time in the PandA."""
+
+    MIN = "min"
+    S = "s"
+    MS = "ms"
+    US = "us"
+
+
 class PulseBlock(Device):
     """Used for configuring pulses in the PandA.
 
@@ -69,9 +78,12 @@ class PulseBlock(Device):
 
     enable: SignalRW[PandaBitMux]
     delay: SignalRW[float]
+    delay_units: SignalRW[PandaTimeUnits] | None
     pulses: SignalRW[int]
     step: SignalRW[float]
+    step_units: SignalRW[PandaTimeUnits] | None
     width: SignalRW[float]
+    width_units: SignalRW[PandaTimeUnits] | None
 
 
 class PcompBlock(Device):
@@ -117,7 +129,7 @@ class SeqBlock(Device):
     active: SignalR[bool]
     repeats: SignalRW[int]
     prescale: SignalRW[float]
-    prescale_units: SignalRW[PandaTimeUnits]
+    prescale_units: SignalRW[PandaTimeUnits] | None
     enable: SignalRW[PandaBitMux]
     posa: SignalRW[PandaPosMux]
     table_line: SignalR[int]

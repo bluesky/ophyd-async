@@ -20,6 +20,7 @@ from ophyd_async.fastcs.panda import (
     PandaBitMux,
     PandaPcompDirection,
     PandaSeqWrite,
+    PandaTimeUnits,
     PcompInfo,
     PosOutScaleOffset,
     ScanSpecInfo,
@@ -60,24 +61,35 @@ async def test_from_inenc(mock_panda):
     assert await pos_out_scale_offset.offset.get_value() == 0.0
 
 
-async def test_seq_table_trigger_logic(mock_panda):
-    trigger_logic = StaticSeqTableFlyableLogic(mock_panda.seq[1])
+@pytest.mark.parametrize(
+    "has_units, expected_prescale", [(True, 5.0), (False, 5e-6)], ids=["us", "s"]
+)
+async def test_seq_table_trigger_logic(mock_panda, has_units, expected_prescale):
+    seq = mock_panda.seq[1]
+    if not has_units:
+        # Newer PandA servers drop prescale_units and fix prescale to seconds
+        seq.prescale_units = None
+    trigger_logic = StaticSeqTableFlyableLogic(seq)
     seq_table = (
         SeqTable.row(outa1=True, outa2=True)
         + SeqTable.row(outa1=False, outa2=False)
         + SeqTable.row(outa1=True, outa2=False)
         + SeqTable.row(outa1=False, outa2=True)
     )
-    seq_table_info = SeqTableInfo(sequence_table=seq_table, repeats=1)
+    seq_table_info = SeqTableInfo(sequence_table=seq_table, repeats=1, prescale_as_us=5)
 
     async def set_active(value: bool):
         await asyncio.sleep(0.1)
         set_mock_value(mock_panda.seq[1].active, value)
 
     flyer = trigger_logic.with_device()
+    await flyer.stage()
     await flyer.prepare(seq_table_info)
     await asyncio.gather(flyer.kickoff(), set_active(True))
     await asyncio.gather(flyer.complete(), set_active(False))
+    assert await seq.prescale.get_value() == pytest.approx(expected_prescale)
+    if seq.prescale_units is not None:
+        assert await seq.prescale_units.get_value() == PandaTimeUnits.US
 
 
 @pytest.fixture
@@ -106,15 +118,16 @@ async def test_seq_scanspec_trigger_logic(mock_panda, sim_x_motor, sim_y_motor) 
                 "INENC1.VAL",
                 mock_panda.inenc[1].val_scale,
                 mock_panda.inenc[1].val_offset,
-            ),  # type: ignore
+            ),
             sim_y_motor: PosOutScaleOffset(
                 "INENC2.VAL",
                 mock_panda.inenc[2].val_scale,
                 mock_panda.inenc[2].val_offset,
-            ),  # type: ignore
+            ),
         },
     )
-    await trigger_logic.on_prepare(info)
+    async for _ in trigger_logic.prepare_to_fly("", info, None):
+        pass
     out = await trigger_logic.seq.table.get_value()
     assert out.repeats == pytest.approx([1, 1, 1, 5, 1, 1, 1, 5, 1, 1, 1, 5])
     assert out.trigger == [
@@ -155,7 +168,8 @@ async def test_seq_scanspec_trigger_logic_no_gaps(
             )
         },
     )
-    await trigger_logic.on_prepare(info)
+    async for _ in trigger_logic.prepare_to_fly("", info, None):
+        pass
     out = await trigger_logic.seq.table.get_value()
     assert out.repeats == pytest.approx([1, 1, 1, 3])
     assert out.trigger == [
@@ -190,7 +204,8 @@ async def test_seq_scanspec_trigger_logic_duration_error(
         },
     )
     with pytest.raises(RuntimeError, match="Slice must have duration"):
-        await trigger_logic.on_prepare(info)
+        async for _ in trigger_logic.prepare_to_fly("", info, None):
+            pass
 
 
 async def test_seq_scanspec_trigger_logic_motor_not_passed(
@@ -208,7 +223,8 @@ async def test_seq_scanspec_trigger_logic_motor_not_passed(
             )
         },
     )
-    await trigger_logic.on_prepare(info)
+    async for _ in trigger_logic.prepare_to_fly("", info, None):
+        pass
     out = await trigger_logic.seq.table.get_value()
     assert out.repeats == pytest.approx([1, 1, 3])
     assert out.trigger == [
@@ -236,7 +252,8 @@ async def test_seq_scanspec_trigger_logic_equal(
             )
         },
     )
-    await trigger_logic.on_prepare(info)
+    async for _ in trigger_logic.prepare_to_fly("", info, None):
+        pass
     out = await trigger_logic.seq.table.get_value()
     assert out.repeats == pytest.approx([1, 1, 1, 1, 1, 1, 1, 1, 1])
     assert out.trigger == [
@@ -270,6 +287,7 @@ async def test_pcomp_trigger_logic(mock_panda):
         set_mock_value(mock_panda.pcomp[1].active, value)
 
     flyer = trigger_logic.with_device()
+    await flyer.stage()
     await flyer.prepare(pcomp_info)
     await asyncio.gather(flyer.kickoff(), set_active(True))
     await asyncio.gather(flyer.complete(), set_active(False))

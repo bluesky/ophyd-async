@@ -1,0 +1,77 @@
+# Changelog
+
+## Unreleased
+
+## [0.23.0] - 2026-12-11
+
+### Breaking changes
+
+- The `subscribe` alias on `SignalR` and `StandardMovable` is removed; call `subscribe_reading` instead.
+- `StandardReadable` keeps one format per child, so registering a child again replaces its format. A subclass that added to the private `_describe_config_funcs`, `_read_config_funcs` or `_has_hints` adds a hook to `_describe_configuration_funcs`, `_read_configuration_funcs` or `_hints_funcs` instead.
+- The deprecated `ConfigSignal` and `HintedSignal` are removed: use `StandardReadableFormat.CONFIG_SIGNAL` or `HINTED_SIGNAL`.
+- `walk_config_signals()` is no longer async: call it without `await`. It finds the signals that any `StandardReadable` in the tree marks as `CONFIG_SIGNAL`, not those in `read_configuration()`, so a `Configurable` that is not a `StandardReadable` contributes nothing and a signal outside the tree is left out.
+
+### Added
+
+- `walk_devices(device, match, recurse_on_match)` returns only the Devices that are instances of `match`, which defaults to `Device`. With `recurse_on_match=False` it does not look below a match, so `walk_devices(device, match=StandardReadable, recurse_on_match=False)` finds the nearest `StandardReadable`s.
+- `StandardReadable.set_readable_format()` changes what a child contributes to `read()`, `read_configuration()` and `hints` at runtime, like `Kind` in ophyd v1, and replaces the now deprecated `add_readables()`. `reset_readable_formats()` undoes these changes on a Device and every `StandardReadable` below it. `store_snapshot()` and `retrieve_snapshot()` save and restore every readable format, with the signal values, as a `DeviceSnapshot`, which resolves its paths against the Device when it is made. The `apply_snapshot()` plan applies one: `apply_readable_formats()` resets every `StandardReadable` in the tree to its construction defaults and sets the stored formats, then the settings are applied, or with `only_config=True` only those of configuration signals. A snapshot stores a child that was registered at construction and then removed as `null`, and leaves a child registered outside its owner out, so a snapshot stored before a child existed loads into a newer Device and keeps its default for it. `set_readable_format()` raises `TypeError` for a format that is not a `StandardReadableFormat` or `None`, and warns after construction if the child is not within the Device, as its format will not be stored.
+- `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
+- `AravisDetector` and `VimbaDetector` take a `trigger_source` argument, defaulting to `Line1`, so an external trigger can come from another camera input line. `AravisDetector` accepts any string, as the cameras support different sources.
+
+### Deprecated
+
+- `walk_rw_signals()`: use `walk_devices(device, match=SignalRW)`.
+- `StandardReadable.add_readables()`: use `set_readable_format()` on each device.
+- `store_settings()` and `retrieve_settings()`: use `store_snapshot()`, and `(yield from retrieve_snapshot(...)).settings`. They now delegate to the snapshot plans, so `store_settings()` writes the new layout, with top level `version`, `settings` and `formats` keys, which older releases' `retrieve_settings()` cannot read. `retrieve_settings()` reads files of either layout and ignores their formats. dodal's `save_panda.py` and `load_panda_yaml.py` still use them.
+
+### Changed
+
+- `walk_devices()` no longer takes `path_prefix`, which was for internal use.
+- Requires `bluesky>=1.16` and `aioca>=2.0` (with the `ca` extra), replacing the pre-release lower bounds, and `scanspec<2`, as scanspec 2.0 removes the API ophyd-async uses.
+- `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.
+- A `DeviceVector` or `DeviceMap` registered with a `StandardReadable` is contributed to `read()`, `read_configuration()` and `hints` each time they are called, so entries added when it connects take its readable format. A container that is itself readable or configurable is kept as one child rather than expanded.
+- The `prescale_units` signal of the PandA `SeqBlock` is optional, as newer PandA servers drop it and fix `prescale` in seconds. The seq table fly logic sets the prescale in microseconds for older servers and in seconds for newer ones.
+
+### Fixed
+
+- `init_devices()` no longer keeps the local variables of the function that called it alive after that function returns.
+
+## [0.22.0] - 2026-12-01
+
+### Breaking changes
+
+- `StandardMovable.movable_logic` and `StandardFlyable.flyable_logic` are replaced by one `logic` property. A Device that moves and flies has one logic inheriting both `MovableLogic` and `FlyableLogic`; for an ephemeral flyer use `FlyableLogic.with_device()`.
+- `FlyableLogic` hooks are replaced (defining an old one raises `TypeError` naming its replacement):
+  - `on_prepare(value)` becomes `prepare_to_fly(name, value, previous_ctx)`, an async generator yielding its context first.
+  - `on_kickoff(ctx)` and `on_complete(ctx)` become one `fly(ctx)`, an async generator yielding `KICKED_OFF` once up to speed.
+  - `stop()` becomes `ensure_stopped()`, which must wait until the hardware has stopped, and `on_stage()` becomes `ensure_ready()`.
+- `MovableLogic.stop()` becomes `ensure_stopped()`; the old name warns.
+- A flyer, including `SimMotor`, must be staged before `prepare()`; a verb called out of order raises `TransitionError`. Wrap `bp.fly` in `bpp.stage_wrapper`.
+- Staging an already-staged Standard device raises `TransitionError`.
+- A `set()` ended by `stop()` or a new `set()` raises `StoppedError`.
+- Renamed `MotorFlyCtx` to `MotorPrepareCtx`, `PmacFlyCtx`/`PmacPrepareContext` to `PmacPrepareCtx`, and `SimMotorMoveLogic` to `SimMotorLogic`.
+- `Motor.unstage()` always writes `.STOP` and waits for `.DMOV`.
+
+### Added
+
+- `watch_readback()` reports move progress from a `FlyableLogic` hook; `SimMotor.prepare()` and `complete()` now report progress.
+
+### Fixed
+
+- `unstage()` cancels a running `prepare()` or fly, so nothing it started is left running.
+- A failed or cancelled `prepare()` stops the move to the run-up start.
+
+## [0.21.6] - 2026-11-30
+
+### Added
+
+- `cancel_and_wait()` cancels tasks and waits for all of them to end.
+- `plugins_with_proc()` adds the process plugin to a detector's `plugins`; `"proc"` is now reserved, pass `proc_suffix` instead.
+
+### Changed
+
+- Breaking: `WatchableAsyncStatus` accepts only async generators.
+
+### Fixed
+
+- `add_children_as_readables()` keeps declaration order, so `hints`, `read()` and `describe()` no longer vary between runs.

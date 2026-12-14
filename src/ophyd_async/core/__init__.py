@@ -51,7 +51,7 @@ from ._enums import (
     OnOff,
     YesNo,
 )
-from ._flyable import FlyableLogic, FlyMotorInfo, StandardFlyable
+from ._flyable import KICKED_OFF, FlyableLogic, FlyMotorInfo, StandardFlyable
 from ._log import config_ophyd_async_logging, logger
 from ._mock_signal_backend import MockSignalBackend
 from ._mock_signal_utils import (
@@ -75,6 +75,7 @@ from ._movable import (
     MovableLogic,
     StandardMovable,
     TimeoutCalculator,
+    watch_readback,
 )
 from ._path_providers import (
     AutoIncrementFilenameProvider,
@@ -98,10 +99,11 @@ from ._protocol import (
     Watcher,
 )
 from ._readable import (
-    ConfigSignal,
-    HintedSignal,
+    ReadableEntry,
+    ReadableFormats,
     StandardReadable,
     StandardReadableFormat,
+    walk_config_signals,
 )
 from ._settings import Settings, SettingsProvider
 from ._signal import (
@@ -119,7 +121,6 @@ from ._signal import (
     soft_signal_r_and_setter,
     soft_signal_rw,
     wait_for_value,
-    walk_config_signals,
     walk_devices,
     walk_rw_signals,
     walk_signal_sources,
@@ -132,7 +133,9 @@ from ._signal_backend import (
     SignalMetadata,
     make_datakey,
 )
+from ._snapshot import DeviceSnapshot
 from ._soft_signal_backend import SoftSignalBackend
+from ._standard_base import Logic, StoppedError, TransitionError
 from ._status import (
     AsyncStatus,
     WatchableAsyncStatus,
@@ -152,11 +155,14 @@ from ._utils import (
     SubsetEnum,
     SupersetEnum,
     WatcherUpdate,
+    abstract_cached_property,
+    cancel_and_wait,
     error_if_none,
     gather_dict,
     get_dtype,
     get_enum_cls,
     get_ndim,
+    get_unaliased_origin,
     get_unique,
     in_micros,
     non_zero,
@@ -198,9 +204,12 @@ __all__ = [
     "print_connection_status",
     # Movable
     "MovableLogic",
+    "StoppedError",
+    "Logic",
     "StandardMovable",
     "InstantMovableMock",
     "TimeoutCalculator",
+    "watch_readback",
     # Protocols
     "AsyncReadable",
     "AsyncConfigurable",
@@ -232,6 +241,7 @@ __all__ = [
     "SupersetEnum",
     "EnumTypes",
     "Table",
+    "TransitionError",
     "SignalMetadata",
     "Primitive",
     # Soft signal
@@ -272,6 +282,8 @@ __all__ = [
     # Readable
     "StandardReadable",
     "StandardReadableFormat",
+    "ReadableEntry",
+    "ReadableFormats",
     # Detector
     "DetectorTrigger",
     "TriggerInfo",
@@ -300,10 +312,12 @@ __all__ = [
     "StandardFlyable",
     "FlyMotorInfo",
     "FlyableLogic",
+    "KICKED_OFF",
     # Settings
     "Settings",
     "SettingsProvider",
     "YamlSettingsProvider",
+    "DeviceSnapshot",
     # Utils
     "config_ophyd_async_logging",
     "logger",
@@ -314,8 +328,10 @@ __all__ = [
     "ConfinedModel",
     "NotConnectedError",
     "Reference",
+    "cancel_and_wait",
     "error_if_none",
     "gather_dict",
+    "get_unaliased_origin",
     "get_dtype",
     "get_enum_cls",
     "get_ndim",
@@ -324,6 +340,7 @@ __all__ = [
     "make_datakey",
     "wait_for_connection",
     "Ignore",
+    "abstract_cached_property",
     "non_zero",
     "simulate_move",
     # Derived signal
@@ -333,9 +350,6 @@ __all__ = [
     "Transform",
     "DerivedSignalFactory",
     "merge_gathered_dicts",
-    # Back compat - delete before 1.0
-    "ConfigSignal",
-    "HintedSignal",
     # Standard enums
     "EnabledDisabled",
     "EnableDisable",

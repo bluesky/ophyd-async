@@ -1,16 +1,14 @@
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import functools
-import inspect
 import time
 import warnings
 from collections.abc import AsyncGenerator, Callable
+from contextlib import aclosing
 from typing import Any, Generic, TypeVar, cast
 
 from bluesky.protocols import (
-    Configurable,
     Locatable,
     Location,
     Movable,
@@ -21,7 +19,7 @@ from bluesky.protocols import (
 from event_model import DataKey
 from stamina import retry_context
 
-from ._device import Device, DeviceConnector, LazyMock
+from ._device import Device, DeviceConnector, DeviceT, LazyMock
 from ._mock_signal_backend import MockSignalBackend
 from ._protocol import AsyncReadable, AsyncStageable
 from ._signal_backend import SignalBackend, SignalDatatypeT, SignalDatatypeV
@@ -251,8 +249,6 @@ class SignalR(Signal[SignalDatatypeT], AsyncReadable, AsyncStageable, Subscribab
         """
         self._get_cache().subscribe(function)
 
-    subscribe = subscribe_reading
-
     def clear_sub(self, function: Callback) -> None:
         """Remove a subscription passed to `subscribe_reading`.
 
@@ -477,13 +473,18 @@ async def observe_value(
         do_something_with(value)
     ```
     """
-    async for _, value in observe_signals_value(
-        signal,
-        timeout=timeout,
-        done_status=done_status,
-        done_timeout=done_timeout,
-    ):
-        yield value
+    # Closing this generator must close the inner one, so its unsubscribe runs
+    # then, not when the abandoned inner generator is finalised
+    async with aclosing(
+        observe_signals_value(
+            signal,
+            timeout=timeout,
+            done_status=done_status,
+            done_timeout=done_timeout,
+        )
+    ) as updates:
+        async for _, value in updates:
+            yield value
 
 
 def _get_iteration_timeout(
@@ -600,11 +601,14 @@ class _ValueChecker(Generic[SignalDatatypeT]):
             self._matcher_name = repr(match)
 
     async def _wait_for_value(self, signal: SignalR[SignalDatatypeT]):
-        async for value in observe_value(signal):
-            self._last_value = value
-            self.got_first_value.set()
-            if self._matcher(value):
-                return
+        # Closed on return, so the unsubscribe (which cancels any poll task) runs
+        # now, not when the abandoned generator is finalised after we have gone
+        async with aclosing(observe_value(signal)) as values:
+            async for value in values:
+                self._last_value = value
+                self.got_first_value.set()
+                if self._matcher(value):
+                    return
 
     async def wait_for_value(
         self, signal: SignalR[SignalDatatypeT], timeout: float | None
@@ -613,6 +617,11 @@ class _ValueChecker(Generic[SignalDatatypeT]):
             async with asyncio.timeout(timeout):
                 await self._wait_for_value(signal)
         except TimeoutError as exc:
+            if not self.got_first_value.is_set():
+                raise TimeoutError(
+                    f"{signal.name} didn't provide an initial value within "
+                    f"{timeout}s, is it connected?"
+                ) from exc
             raise TimeoutError(
                 f"{signal.name} didn't match {self._matcher_name} in {timeout}s, "
                 f"last value {self._last_value!r}"
@@ -680,43 +689,38 @@ async def set_and_wait_for_other_value(
     """
     # Start monitoring before the set to avoid a race condition
     checker = _ValueChecker(match_value)
-    wait_task = asyncio.create_task(
+    # The wait is cancelled when we exit, whether by error, cancel or success
+    async with AsyncStatus(
         checker.wait_for_value(match_signal, timeout=timeout)
-    )
-
-    # Put this in a try/except to ensure wait_task is cancelled when we exit
-    try:
-        # NOTE: this timeout races wait_task's own internal timeout (same
-        # duration, started moments earlier) - whichever elapses first wins.
-        # That race is harmless because each path reports its own distinct,
-        # helpful message.
+    ) as wait_status:
+        # Don't start the set until match_signal has given a value. The wait's
+        # timeout is the only deadline: if it finishes first, no value arrived
+        # and awaiting it raises its error.
+        first_value = asyncio.create_task(checker.got_first_value.wait())
         try:
-            async with asyncio.timeout(timeout):
-                await checker.got_first_value.wait()
-        except TimeoutError as exc:
-            raise TimeoutError(
-                f"{match_signal.name} didn't provide an initial value within "
-                f"{timeout}s, is it connected?"
-            ) from exc
+            await asyncio.wait(
+                [first_value, wait_status.task], return_when=asyncio.FIRST_COMPLETED
+            )
+        finally:
+            first_value.cancel()
+        if not checker.got_first_value.is_set():
+            # The wait finished with no first value, so it holds a TimeoutError.
+            # Awaiting it raises that error here, so we never start the set or
+            # await the wait a second time below
+            await wait_status
 
         # Now we can start the set
         status = set_signal.set(set_value, timeout=set_timeout)
 
         if not wait_for_set_completion:
             # Just wait for the match_signal to be at value
-            await wait_task
+            await wait_status
         else:
             # Wait for both to complete, so if the set raises an exception it
             # is surfaced early. Wait for the status task so if either errors
             # the other is cancelled
-            await asyncio.gather(wait_task, status.task)
+            await asyncio.gather(wait_status.task, status.task)
         return status
-    except Exception:
-        # Make sure the wait is not left dangling if there was an error
-        wait_task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await wait_task
-        raise
 
 
 async def set_and_wait_for_value(
@@ -780,45 +784,19 @@ async def set_and_wait_for_value(
 def walk_rw_signals(device: Device) -> dict[str, SignalRW[Any]]:
     """Retrieve all SignalRWs from a device.
 
-    Stores retrieved signals with their dotted attribute paths in a dictionary. Used as
-    part of saving and loading a device.
+    Deprecated: use `walk_devices(device, match=SignalRW)`.
 
     :param device: Device to retrieve read-write signals from.
-    :param path_prefix: For internal use, leave blank when calling the method.
     :return:
         A dictionary matching the string attribute path of a SignalRW with the
         signal itself.
     """
-    all_devices = walk_devices(device)
-    return {path: dev for path, dev in all_devices.items() if type(dev) is SignalRW}
-
-
-async def walk_config_signals(
-    device: Device,
-) -> dict[str, SignalRW[Any]]:
-    """Retrieve all configuration signals from a device.
-
-    Stores retrieved signals with their dotted attribute paths in a dictionary. Used as
-    part of saving and loading a device.
-
-    :param device: Device to retrieve configuration signals from.
-    :return:
-        A dictionary matching the string attribute path of a SignalRW with the
-        signal itself.
-    """
-    config_names: list[str] = []
-    if isinstance(device, Configurable):
-        configuration = device.read_configuration()
-        if inspect.isawaitable(configuration):
-            configuration = await configuration
-        config_names = list(configuration.keys())
-
-    all_devices = walk_devices(device)
-    return {
-        path: dev
-        for path, dev in all_devices.items()
-        if isinstance(dev, SignalRW) and dev.name in config_names
-    }
+    warnings.warn(
+        "walk_rw_signals is deprecated, use walk_devices(device, match=SignalRW)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return walk_devices(device, match=SignalRW)
 
 
 class Ignore:
@@ -827,18 +805,32 @@ class Ignore:
     pass
 
 
-def walk_devices(device: Device, path_prefix: str = "") -> dict[str, Device]:
-    """Recursively retrieve all Devices from a device tree.
+def walk_devices(
+    device: Device, match: type[DeviceT] = Device, recurse_on_match: bool = True
+) -> dict[str, DeviceT]:
+    """Recursively retrieve the Devices below a device that are instances of `match`.
 
-    :param device: Root device to start from.
-    :param path_prefix: For internal use, leave blank when calling the method.
+    :param device: Root device to start from, which is not included.
+    :param match: Only Devices that are instances of this class are returned.
+    :param recurse_on_match:
+        If False, do not look below a Device that is an instance of `match`, so only
+        the nearest matches are returned.
     :return: A dictionary mapping dotted attribute paths to Device instances.
     """
-    devices: dict[str, Device] = {}
+    return _walk_devices(device, match, recurse_on_match, "")
+
+
+def _walk_devices(
+    device: Device, match: type[DeviceT], recurse_on_match: bool, path_prefix: str
+) -> dict[str, DeviceT]:
+    devices: dict[str, DeviceT] = {}
     for attr_name, attr in device.children():
         dot_path = f"{path_prefix}{attr_name}"
-        devices[dot_path] = attr
-        devices.update(walk_devices(attr, path_prefix=dot_path + "."))
+        matches = isinstance(attr, match)
+        if matches:
+            devices[dot_path] = attr
+        if recurse_on_match or not matches:
+            devices.update(_walk_devices(attr, match, recurse_on_match, dot_path + "."))
     return devices
 
 
@@ -846,12 +838,10 @@ def walk_signal_sources(device: Device) -> dict[str, str]:
     """Recursively gather the `source` field from every Signal in a device tree.
 
     :param device: Root device to start from.
-    :param path_prefix: For internal use, leave blank when calling the method.
     :return: A dictionary mapping dotted attribute paths to Signal source strings.
     """
-    all_devices = walk_devices(device)
     return {
-        path: dev.source for path, dev in all_devices.items() if isinstance(dev, Signal)
+        path: sig.source for path, sig in walk_devices(device, match=Signal).items()
     }
 
 

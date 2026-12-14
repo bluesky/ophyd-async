@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from math import ceil
 from typing import cast
@@ -12,6 +13,7 @@ from scanspec.core import Path, Slice
 from scanspec.specs import Spec
 
 from ophyd_async.core import (
+    KICKED_OFF,
     AsyncStatus,
     ConfinedModel,
     FlyableLogic,
@@ -65,31 +67,42 @@ class ScanSpecInfo(ConfinedModel):
     deadtime: float
 
 
+async def _set_prescale_us(seq: SeqBlock, prescale_us: float) -> None:
+    """Set the seq block prescale to a value given in microseconds."""
+    if seq.prescale_units is None:
+        # newer servers have no units PV and are fixed in seconds
+        await seq.prescale.set(prescale_us / 1e6)
+    else:
+        await seq.prescale_units.set(PandaTimeUnits.US)
+        await seq.prescale.set(prescale_us)
+
+
 @dataclass
-class StaticSeqTableFlyableLogic(FlyableLogic[SeqTableInfo, None]):
+class StaticSeqTableFlyableLogic(FlyableLogic[SeqTableInfo]):
     """For controlling the PandA `SeqTable` when fly scanning."""
 
     seq: SeqBlock
 
-    async def on_prepare(self, value: SeqTableInfo):
+    async def prepare_to_fly(
+        self, name: str, value: SeqTableInfo, previous_ctx: None
+    ) -> AsyncGenerator[None, None]:
+        yield None
         await asyncio.gather(
-            self.seq.prescale_units.set(PandaTimeUnits.US),
+            _set_prescale_us(self.seq, value.prescale_as_us),
             self.seq.enable.set(PandaBitMux.ZERO),
         )
         await asyncio.gather(
-            self.seq.prescale.set(value.prescale_as_us),
             self.seq.repeats.set(value.repeats),
             self.seq.table.set(value.sequence_table),
         )
 
-    async def on_kickoff(self, ctx: None) -> None:
+    async def fly(self, ctx: None) -> AsyncGenerator[KICKED_OFF, None]:
         await self.seq.enable.set(PandaBitMux.ONE)
         await wait_for_value(self.seq.active, True, timeout=1)
-
-    async def on_complete(self, ctx: None) -> None:
+        yield KICKED_OFF
         await wait_for_value(self.seq.active, False, timeout=None)
 
-    async def stop(self):
+    async def ensure_stopped(self) -> None:
         await self.seq.enable.set(PandaBitMux.ZERO)
         await wait_for_value(self.seq.active, False, timeout=1)
 
@@ -105,8 +118,8 @@ class PosOutScaleOffset:
         inenc = panda.inenc[number]  # type: ignore
         return cls(
             name=f"INENC{number}.VAL",
-            scale=inenc.val_scale,  # type: ignore
-            offset=inenc.val_offset,  # type: ignore
+            scale=inenc.val_scale,
+            offset=inenc.val_offset,
         )
 
 
@@ -267,8 +280,8 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
         # Need to do units before value for PandA, otherwise it scales the current value
         await self.seq.prescale_units.set(PandaTimeUnits.US)
         await asyncio.gather(
+            _set_prescale_us(self.seq, 1.0),
             self.seq.posa.set(compare_pos_name),
-            self.seq.prescale.set(1.0),
             self.seq.repeats.set(1),
         )
         table_clear = error_if_none(
@@ -282,7 +295,7 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
             await self._append_to_table(ctx)
         return ctx
 
-    async def fly(self, ctx):
+    async def fly(self, ctx: None) -> AsyncGenerator[KICKED_OFF, None]:
         await self.seq.enable.set(PandaBitMux.ONE)
         await wait_for_value(self.seq.active, True, timeout=1)
 
@@ -300,7 +313,7 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
                 f"Panda table append did not complete for {len(ctx.path)} points"
             )
 
-    async def stop(self):
+    async def ensure_stopped(self) -> None:
         """Stop the PandA sequence and cancel any ongoing table appends."""
         await self.seq.enable.set(PandaBitMux.ZERO)
         await wait_for_value(self.seq.active, False, timeout=1)
@@ -331,12 +344,15 @@ class PcompInfo(ConfinedModel):
 
 
 @dataclass
-class StaticPcompFlyableLogic(FlyableLogic[PcompInfo, None]):
+class StaticPcompFlyableLogic(FlyableLogic[PcompInfo]):
     """For controlling the PandA `PcompBlock` when fly scanning."""
 
     pcomp: PcompBlock
 
-    async def on_prepare(self, value: PcompInfo):
+    async def prepare_to_fly(
+        self, name: str, value: PcompInfo, previous_ctx: None
+    ) -> AsyncGenerator[None, None]:
+        yield None
         await self.pcomp.enable.set(PandaBitMux.ZERO)
         await asyncio.gather(
             self.pcomp.start.set(value.start_position),
@@ -346,13 +362,12 @@ class StaticPcompFlyableLogic(FlyableLogic[PcompInfo, None]):
             self.pcomp.dir.set(value.direction),
         )
 
-    async def on_kickoff(self, ctx: None) -> None:
+    async def fly(self, ctx: None) -> AsyncGenerator[KICKED_OFF, None]:
         await self.pcomp.enable.set(PandaBitMux.ONE)
         await wait_for_value(self.pcomp.active, True, timeout=1)
-
-    async def on_complete(self, ctx: None) -> None:
+        yield KICKED_OFF
         await wait_for_value(self.pcomp.active, False, timeout=None)
 
-    async def stop(self):
+    async def ensure_stopped(self) -> None:
         await self.pcomp.enable.set(PandaBitMux.ZERO)
         await wait_for_value(self.pcomp.active, False, timeout=1)
