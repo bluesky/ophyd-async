@@ -244,7 +244,7 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
                 if not ctx.path:
                     return
 
-    async def on_prepare(self, value: ScanSpecInfo) -> PandaPrepareContext:
+    async def prepare_to_fly(self, value: ScanSpecInfo) -> PandaPrepareContext:
         """Prepare the PandA by setting up the sequence table and initial context."""
         await self.seq.enable.set(PandaBitMux.ZERO)
         path = Path(value.spec.calculate())
@@ -282,17 +282,14 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
             await self._append_to_table(ctx)
         return ctx
 
-    async def on_kickoff(self, ctx: PandaPrepareContext) -> PandaPrepareContext:
-        """Kick off the PandA sequence for fly scanning."""
+    async def fly(self, ctx):
         await self.seq.enable.set(PandaBitMux.ONE)
         await wait_for_value(self.seq.active, True, timeout=1)
 
         if len(ctx.path) > 0:
             ctx.append_status = AsyncStatus(self._append_and_monitor(ctx))
-        return ctx
+        #  yield KICKED_OFF
 
-    async def on_complete(self, ctx: PandaPrepareContext) -> None:
-        """Wait for the PandA sequence to complete and clean up the append status."""
         await wait_for_value(self.seq.active, False, timeout=None)
 
         if ctx.append_status is not None:
