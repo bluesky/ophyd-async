@@ -1199,6 +1199,17 @@ class NDFileJPEGIO(NDPluginFileIO):
 
     jpeg_quality: A[SignalRW[int], PvSuffix.rbv("JPEGQuality")]
 
+class NDFileTIFFIO(NDPluginFileIO):
+    """Plugin for storing data in TIFF file format.
+
+    Added even without extra signals, to allow differentiation from other file writers,
+    for example to assign a default mock class.
+
+    This mirrors the interface provided by ADCore/db/NDFileTIFF.template.
+    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDFileTIFF.html
+    """
+
+    ...
 
 # The 32 bit depth was added in ADCore R3-1
 class NDFileMagickBitDepth(SupersetEnum):
