@@ -164,6 +164,10 @@ class StandardReadable(
 
     The behavior is customized with a [](#StandardReadableFormat), which can be
     changed at runtime with [](#StandardReadable.set_readable_format).
+
+    A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`
+    contributes each of its entries as `CHILD` after its registered children,
+    including entries a connector adds at connect.
     """
 
     @cached_property
@@ -210,11 +214,20 @@ class StandardReadable(
         self._describe_configuration_funcs += (self.__on_describe_configuration,)
         self._hints_funcs += (self.__on_hints,)
 
+    def __contributions(self) -> Iterator[Contribution]:
+        """Yield each registered child, then each entry if this is a container."""
+        yield from _expand_containers(self._readables.values())
+        # Looked up when a verb runs, so entries a connector adds at connect count
+        if isinstance(self, DeviceVector | DeviceMap):
+            yield from _expand_containers(
+                (entry, Format.CHILD) for entry in self.values()
+            )
+
     def _stageables(self) -> Iterator[AsyncStageable]:
         # HINTED_SIGNAL stages so that caching is set up and read() is fast; a
         # CHILD stages because it may have staging of its own. The uncached and
         # config formats deliberately do not.
-        for entry in _expand_containers(self._readables.values()):
+        for entry in self.__contributions():
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncStageable):
@@ -238,7 +251,7 @@ class StandardReadable(
     async def __on_describe_configuration(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe_configuration()`."""
         coros = []
-        for entry in _expand_containers(self._readables.values()):
+        for entry in self.__contributions():
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncConfigurable):
@@ -257,7 +270,7 @@ class StandardReadable(
     async def __on_read_configuration(self) -> dict[str, Reading]:
         """What the registered children contribute to `read_configuration()`."""
         coros = []
-        for entry in _expand_containers(self._readables.values()):
+        for entry in self.__contributions():
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncConfigurable):
@@ -276,7 +289,7 @@ class StandardReadable(
     async def __on_describe(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe()`."""
         coros = []
-        for entry in _expand_containers(self._readables.values()):
+        for entry in self.__contributions():
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncReadable):
@@ -295,7 +308,7 @@ class StandardReadable(
     async def __on_read(self) -> dict[str, Reading]:
         """What the registered children contribute to `read()`."""
         coros = []
-        for entry in _expand_containers(self._readables.values()):
+        for entry in self.__contributions():
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncReadable):
@@ -313,7 +326,7 @@ class StandardReadable(
 
     def __on_hints(self) -> Iterator[Hints]:
         """What the registered children contribute to `hints`."""
-        for entry in _expand_containers(self._readables.values()):
+        for entry in self.__contributions():
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, HasHints):
@@ -440,18 +453,21 @@ class StandardReadable(
         :raises TypeError:
             If `device` is not a `Device`, `format` is not a
             `StandardReadableFormat` or `None`, a signal-only format is given
-            a device that is not or does not hold `SignalR`, or `device` is a
-            `DeviceVector` or `DeviceMap` that holds containers, or is empty and
-            declares no entry type.
+            a device that is not or does not hold `SignalR` or that is a
+            `StandardReadable`, or `device` is a `DeviceVector` or `DeviceMap`
+            that holds containers, or is empty and declares no entry type.
         :raises ValueError:
             If `device` is an entry of a registered `DeviceVector` or `DeviceMap`,
-            or is one of them holding an entry that is registered.
+            or of this Device, or is one of them holding an entry that is
+            registered.
 
         A `DeviceVector` or `DeviceMap` stands for the entries it holds each time
         a verb runs, so entries added after this call contribute too. Given
         `CHILD`, each entry contributes as a child, unless the container is itself
         readable or configurable. Given a signal format, each entry contributes
-        with that format. Its entries cannot be given formats of their own.
+        with that format. Its entries cannot be given formats of their own. A
+        container that is also a `StandardReadable` contributes its own entries,
+        so it can only be given `CHILD`.
 
         After construction, a warning is given if `device` is not within this
         Device, as its format will not be stored in snapshots.
@@ -469,10 +485,11 @@ class StandardReadable(
             )
         parent = device.parent
         # A member declared on a container subclass is not an entry, so it may
-        # have a format of its own
+        # have a format of its own. A container that is a StandardReadable
+        # contributes its own entries, so it cannot format them either
         if (
             isinstance(parent, DeviceVector | DeviceMap)
-            and parent in self._readables
+            and (parent is self or parent in self._readables)
             and any(entry is device for entry in parent.values())
         ):
             raise ValueError(
@@ -503,6 +520,13 @@ class StandardReadable(
                 | Format.UNCACHED_SIGNAL
                 | Format.HINTED_UNCACHED_SIGNAL
             ):
+                if isinstance(device, DeviceVector | DeviceMap) and isinstance(
+                    device, StandardReadable
+                ):
+                    raise TypeError(
+                        f"{device.name or device} is a StandardReadable that formats "
+                        "its own entries and members, so it can only be a CHILD"
+                    )
                 # The isinstance only narrows device for pyright, as a non-container
                 # contributes its own type
                 if not (

@@ -898,3 +898,115 @@ def test_a_container_format_survives_a_snapshot_round_trip(RE, tmp_path):
 
     RE(my_plan())
     assert (fresh.settings, Format.CONFIG_SIGNAL) in list(fresh.get_readable_formats())
+
+
+class Writer(StandardReadable):
+    def __init__(self, name: str = ""):
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.frames_written = soft_signal_r_and_setter(int)[0]
+        super().__init__(name=name)
+
+
+class WritersWithMemberFirst(DeviceVector[Writer], StandardReadable):
+    def __init__(self, num_writers: int, name: str = ""):
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.chunk_size = soft_signal_rw(int)
+        super().__init__({i: Writer() for i in range(1, num_writers + 1)}, name=name)
+
+
+class WritersWithMemberAfter(DeviceVector[Writer], StandardReadable):
+    def __init__(self, num_writers: int, name: str = ""):
+        super().__init__({i: Writer() for i in range(1, num_writers + 1)}, name=name)
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.chunk_size = soft_signal_rw(int)
+
+
+class WritersByName(DeviceMap[Writer], StandardReadable):
+    def __init__(self, name: str = ""):
+        super().__init__({"a": Writer(), "b": Writer()}, name=name)
+
+
+class WritersHolder(StandardReadable):
+    def __init__(self, writers: StandardReadable, name: str = ""):
+        with self.add_children_as_readables():
+            self.writers = writers
+        super().__init__(name=name)
+
+
+@pytest.mark.parametrize(
+    "writers_class", [WritersWithMemberFirst, WritersWithMemberAfter]
+)
+async def test_a_readable_device_vector_contributes_its_members_and_entries(
+    writers_class,
+):
+    """Read a readable DeviceVector's members and entries, alone and in a parent."""
+    odin = WritersHolder(writers_class(num_writers=2), name="odin")
+    entries = ["odin-writers-1-frames_written", "odin-writers-2-frames_written"]
+
+    for device in (odin, odin.writers):
+        assert list(await device.describe()) == entries
+        assert list(await device.read()) == entries
+        assert list(await device.describe_configuration()) == [
+            "odin-writers-chunk_size"
+        ]
+        assert list(await device.read_configuration()) == ["odin-writers-chunk_size"]
+        assert device.hints == {"fields": entries}
+
+
+async def test_a_readable_device_map_contributes_its_entries():
+    """Read the entries of a readable DeviceMap in a parent."""
+    odin = WritersHolder(WritersByName(), name="odin")
+
+    assert list(await odin.read()) == [
+        "odin-writers-a-frames_written",
+        "odin-writers-b-frames_written",
+    ]
+
+
+@pytest.mark.parametrize(
+    "writers", [lambda: WritersWithMemberAfter(num_writers=1), WritersByName]
+)
+def test_an_entry_of_a_readable_container_cannot_take_a_format(writers):
+    """Refuse a format a readable container sets for one of its own entries."""
+    container = writers()
+
+    with pytest.raises(ValueError, match="is an entry of"):
+        container.set_readable_format(list(container.values())[0], Format.CHILD)
+
+
+def test_a_readable_container_cannot_take_a_signal_format():
+    """Refuse a signal format for a container that is a StandardReadable."""
+
+    class Signals(DeviceVector[SignalR[int]], StandardReadable):
+        pass
+
+    sr = StandardReadable()
+    sr.signals = signals = Signals({1: soft_signal_rw(int)})
+
+    with pytest.raises(TypeError, match="is a StandardReadable"):
+        sr.set_readable_format(signals, Format.HINTED_SIGNAL)
+
+
+class SignalsWithMember(DeviceVector[SignalR[int]], StandardReadable):
+    def __init__(self, num_signals: int, name: str = ""):
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.member = soft_signal_rw(int)
+        signals = {i: soft_signal_r_and_setter(int)[0] for i in range(num_signals)}
+        super().__init__(signals, name=name)
+
+
+def test_a_readable_container_snapshot_holds_its_member_formats_only(RE, tmp_path):
+    """Store a readable container's member formats and load them with more entries."""
+    provider = YamlSettingsProvider(tmp_path)
+    stored = SignalsWithMember(num_signals=2, name="stored")
+    stored.set_readable_format(stored.member, Format.HINTED_SIGNAL)
+    fresh = SignalsWithMember(num_signals=3, name="fresh")
+
+    def my_plan():
+        yield from store_snapshot(provider, "container", stored)
+        snapshot = yield from retrieve_snapshot(provider, "container", fresh)
+        assert snapshot.formats == {fresh: {fresh.member: Format.HINTED_SIGNAL}}
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+
+    RE(my_plan())
+    assert list(fresh.get_readable_formats()) == [(fresh.member, Format.HINTED_SIGNAL)]

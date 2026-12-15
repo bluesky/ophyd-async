@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
+
+### Fixed
+
+- A `DeviceVector` or `DeviceMap` subclass can add children before calling `super().__init__()`.
+- A connector finds the entry type of a `DeviceVector` or `DeviceMap` subclass whose base is a generic subclass, such as `class Lasers(MyVector[Laser])`.
+
 ## [0.23.0] - 2026-12-11
 
 ### Breaking changes
