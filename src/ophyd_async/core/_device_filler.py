@@ -88,10 +88,11 @@ def _get_device_dict_child_datatype(vector: Device | type[Device]) -> type | Non
     else:
         # Sub class of type hinted DeviceVector/DeviceMap
         # We must extract the original base, which we can do from a type or cls
-        # e.g., instance of `class CustomVector(DeviceVector[SomeDevice])`
+        # e.g., instance of `class CustomVector(DeviceVector[SomeDevice])`, or of
+        # `class CustomVector(GenericVector[SomeDevice])` with a generic subclass
         for base in getattr(vector, "__orig_bases__", ()):
             origin = get_origin_class(base)
-            if origin in (DeviceVector, DeviceMap):
+            if origin and issubclass(origin, DeviceVector | DeviceMap):
                 return _get_datatype(base)
 
     return None

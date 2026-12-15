@@ -262,3 +262,56 @@ async def test_device_map_is_empty_in_mock_mode():
     assert isinstance(test_device.device_map, DeviceMap)
     assert test_device.device_map.name == "test_device-device_map"
     assert len(test_device.device_map) == 0
+
+
+class DirectVector(DeviceVector[Block5]):
+    pass
+
+
+class GenericVector(DeviceVector[DeviceT]):
+    pass
+
+
+class VectorOfGenericVector(GenericVector[Block5]):
+    pass
+
+
+class VectorSubclasses(Device):
+    direct: DirectVector
+    through_generic: VectorOfGenericVector
+
+
+async def test_fill_entries_of_device_vector_subclasses_mock_mode():
+    """Type the entries of a DeviceVector subclass, also through a generic base."""
+    async with init_devices(mock=True):
+        test_device = with_pvi_connector(VectorSubclasses, "PREFIX:")
+
+    assert [type(entry) for entry in test_device.direct.values()] == [Block5, Block5]
+    assert [type(entry) for entry in test_device.through_generic.values()] == [
+        Block5,
+        Block5,
+    ]
+
+
+class Writer(StandardReadable):
+    frames_written: A[SignalR[int], Format.HINTED_SIGNAL]
+
+
+class Writers(DeviceVector[Writer], StandardReadable):
+    chunk_size: A[SignalRW[int], Format.CONFIG_SIGNAL]
+
+
+class Odin(StandardReadable):
+    writers: A[Writers, Format.CHILD]
+
+
+async def test_a_declared_readable_device_vector_contributes_its_members_and_entries():
+    """Read a connector-filled readable DeviceVector, alone and in its parent."""
+    async with init_devices(mock=True):
+        odin = with_pvi_connector(Odin, "PREFIX:")
+    entries = ["odin-writers-1-frames_written", "odin-writers-2-frames_written"]
+
+    for device in (odin, odin.writers):
+        assert list(await device.read()) == entries
+        assert list(await device.read_configuration()) == ["odin-writers-chunk_size"]
+        assert device.hints == {"fields": entries}
