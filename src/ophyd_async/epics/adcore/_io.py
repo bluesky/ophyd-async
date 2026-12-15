@@ -1009,7 +1009,7 @@ class NDTransformIO(NDPluginBaseIO):
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginTransform.html
     """
 
-    type_: A[SignalRW[NDTransformType], PvSuffix("Type")]
+    type: A[SignalRW[NDTransformType], PvSuffix("Type")]
 
 
 class NDBadPixelIO(NDPluginBaseIO):
