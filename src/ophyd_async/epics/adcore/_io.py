@@ -1199,6 +1199,7 @@ class NDFileJPEGIO(NDPluginFileIO):
 
     jpeg_quality: A[SignalRW[int], PvSuffix.rbv("JPEGQuality")]
 
+
 class NDFileTIFFIO(NDPluginFileIO):
     """Plugin for storing data in TIFF file format.
 
@@ -1210,6 +1211,7 @@ class NDFileTIFFIO(NDPluginFileIO):
     """
 
     ...
+
 
 # The 32 bit depth was added in ADCore R3-1
 class NDFileMagickBitDepth(SupersetEnum):
