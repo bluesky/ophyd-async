@@ -51,7 +51,6 @@ class PandaPrepareContext:
     processed_lines: int = 0
     # Get the lengths of the last two table written to set the refill treshold
     last_table_lengths: deque[int] = field(default_factory=lambda: deque(maxlen=2))
-    append_status: AsyncStatus | None = None
 
 
 class SeqTableInfo(ConfinedModel):
@@ -244,22 +243,10 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
         ctx.processed_lines += len(rows)
         ctx.last_table_lengths.append(len(rows))
 
-    async def _append_and_monitor(self, ctx: PandaPrepareContext):
-        """Continuously monitor the table line and append new rows as needed."""
-        table_line = self.seq.table_line
-
-        stopped = AsyncStatus(wait_for_value(self.seq.active, False, timeout=None))
-
-        async for line in observe_value(table_line, done_status=stopped):
-            while ctx.path and line > ctx.processed_lines - ctx.last_table_lengths[-1]:
-                await self._append_to_table(ctx)
-
-                if not ctx.path:
-                    return
-
-    async def prepare_to_fly(self, value: ScanSpecInfo) -> PandaPrepareContext:
+    async def prepare_to_fly(
+        self, name: str, value: ScanSpecInfo, previous_ctx: PandaPrepareContext | None
+    ) -> AsyncGenerator[PandaPrepareContext, None]:
         """Prepare the PandA by setting up the sequence table and initial context."""
-        await self.seq.enable.set(PandaBitMux.ZERO)
         path = Path(value.spec.calculate())
         (
             has_pos_out,
@@ -276,37 +263,49 @@ class ScanSpecSeqTableFlyableLogic(FlyableLogic[ScanSpecInfo, PandaPrepareContex
             has_pos_out=has_pos_out,
             points_per_write=self._points_per_write(path, has_pos_out),
         )
+        yield ctx
 
-        # Need to do units before value for PandA, otherwise it scales the current value
-        await self.seq.prescale_units.set(PandaTimeUnits.US)
+        table_clear = error_if_none(
+            self.seq.table_clear,
+            "table_clear signal is not available on this PandA",
+        )
+
+        await self.seq.enable.set(PandaBitMux.ZERO)
+
         await asyncio.gather(
             _set_prescale_us(self.seq, 1.0),
             self.seq.posa.set(compare_pos_name),
             self.seq.repeats.set(1),
         )
-        table_clear = error_if_none(
-            self.seq.table_clear,
-            "table_clear signal is not available on this PandA",
-        )
-        if table_clear is not None:
-            await table_clear.trigger()
-        await self._append_to_table(ctx)
-        if len(ctx.path) > 0:
-            await self._append_to_table(ctx)
-        return ctx
 
-    async def fly(self, ctx: None) -> AsyncGenerator[KICKED_OFF, None]:
+        await table_clear.trigger()
+        await self._append_to_table(ctx)
+        if ctx.path:
+            await self._append_to_table(ctx)
+
+    async def fly(self, ctx: PandaPrepareContext) -> AsyncGenerator[KICKED_OFF, None]:
+
         await self.seq.enable.set(PandaBitMux.ONE)
         await wait_for_value(self.seq.active, True, timeout=1)
 
-        if len(ctx.path) > 0:
-            ctx.append_status = AsyncStatus(self._append_and_monitor(ctx))
-        #  yield KICKED_OFF
+        yield KICKED_OFF
+
+        if ctx.path:
+            table_line = self.seq.table_line
+            stopped = AsyncStatus(wait_for_value(self.seq.active, False, timeout=None))
+
+            async for line in observe_value(table_line, done_status=stopped):
+                if not await self.seq.active.get_value():
+                    break
+                while (
+                    ctx.path and line > ctx.processed_lines - ctx.last_table_lengths[-1]
+                ):
+                    await self._append_to_table(ctx)
+
+                    if not ctx.path:
+                        break
 
         await wait_for_value(self.seq.active, False, timeout=None)
-
-        if ctx.append_status is not None:
-            await ctx.append_status
 
         if ctx.path:
             raise RuntimeError(

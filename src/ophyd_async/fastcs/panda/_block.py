@@ -102,15 +102,6 @@ class PcompBlock(Device):
     width: SignalRW[int]
 
 
-class PandaTimeUnits(StrictEnum):
-    """Options for units of time in the PandA."""
-
-    MIN = "min"
-    S = "s"
-    MS = "ms"
-    US = "us"
-
-
 class PandaSeqWrite(StrictEnum):
     """Options for subsequent write command in the Panda table."""
 

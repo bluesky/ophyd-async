@@ -422,7 +422,7 @@ def chunked_flyer(mock_panda, sim_x_motor, sim_y_motor, monkeypatch):
                 "INENC1.VAL",
                 mock_panda.inenc[1].val_scale,
                 mock_panda.inenc[1].val_offset,
-            ),  # type: ignore
+            ),
         },
     )
     spec = Fly(1.0 @ (Line(sim_y_motor, 1, 2, 4) * ~Line(sim_x_motor, 1, 5, 5)))
@@ -441,6 +441,7 @@ async def test_seq_scanspec_appends_chunks_one_ahead(chunked_flyer):
     lt = _window_rows(SeqTrigger.POSA_LT, 275)
 
     # prepare clears the table and queues the first two chunks
+    await flyer.stage()
     await flyer.prepare(info)
     assert len(_written_chunks(seq)) == 2
 
@@ -491,7 +492,7 @@ async def test_seq_scanspec_single_chunk_writes_append_last(
     )
     flyer = ScanSpecSeqTableFlyableLogic(seq).with_device("seq_flyer")
     spec = Fly(1.0 @ (Line(sim_y_motor, 1, 2, 3) * ~Line(sim_x_motor, 1, 5, 5)))
-
+    await flyer.stage()
     await flyer.prepare(ScanSpecInfo(spec=spec, deadtime=0.1))
     await flyer.kickoff()
     await _advance_table_line(seq, 100)
@@ -504,6 +505,7 @@ async def test_seq_scanspec_single_chunk_writes_append_last(
 
 async def test_seq_scanspec_complete_raises_if_sequencer_stops_early(chunked_flyer):
     flyer, _, seq, info = chunked_flyer
+    await flyer.stage()
     await flyer.prepare(info)
     await flyer.kickoff()
     # Sequencer finishes before the monitor gets a chance to append chunks 3-4
@@ -514,10 +516,11 @@ async def test_seq_scanspec_complete_raises_if_sequencer_stops_early(chunked_fly
 
 async def test_seq_scanspec_stop_mid_scan_stops_appending(chunked_flyer):
     flyer, logic, seq, info = chunked_flyer
+    await flyer.stage()
     await flyer.prepare(info)
     await flyer.kickoff()
 
-    await logic.stop()
+    await logic.ensure_stopped()
     assert await seq.active.get_value() is False
     await _advance_table_line(seq, 100)
 
@@ -529,6 +532,7 @@ async def test_seq_scanspec_missing_signal_errors(chunked_flyer, missing):
     flyer, _, seq, info = chunked_flyer
     object.__setattr__(seq, missing, None)
     with pytest.raises(RuntimeError, match=f"{missing} signal is not available"):
+        await flyer.stage()
         await flyer.prepare(info)
         await flyer.kickoff()
         set_mock_value(seq.active, False)
