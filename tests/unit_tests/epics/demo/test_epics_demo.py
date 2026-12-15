@@ -238,10 +238,12 @@ async def test_point_detector_in_plan(
     # Set the channel values to a known value
     for i, channel in mock_point_detector.channel.items():
         set_mock_value(channel.value, 100 + i)
+    set_mock_value(mock_point_detector.channel.total, 306)
     # Run the plan and assert the right docs are produced
     RE(bp.count([mock_point_detector], num=2))
     assert_emitted(docs, start=1, descriptor=1, event=2, stop=1)
     assert docs["event"][1]["data"] == {
+        "mock_point_detector-channel-total": 306,
         "mock_point_detector-channel-1-value": 101,
         "mock_point_detector-channel-2-value": 102,
         "mock_point_detector-channel-3-value": 103,
@@ -268,6 +270,7 @@ async def test_point_detector_read_and_describe(
     set_mock_value(mock_point_detector.channel[1].value, 1)
     set_mock_value(mock_point_detector.channel[2].value, 5)
     set_mock_value(mock_point_detector.channel[3].value, 10)
+    set_mock_value(mock_point_detector.channel.total, 16)
 
     await mock_point_detector.stage()
     description = await mock_point_detector.describe()
@@ -276,6 +279,11 @@ async def test_point_detector_read_and_describe(
     await assert_reading(
         mock_point_detector,
         {
+            "mock_point_detector-channel-total": {
+                "value": 16,
+                "timestamp": ANY,
+                "alarm_severity": 0,
+            },
             "mock_point_detector-channel-1-value": {
                 "value": 1,
                 "timestamp": ANY,
@@ -294,6 +302,12 @@ async def test_point_detector_read_and_describe(
         },
     )
     assert description == {
+        "mock_point_detector-channel-total": {
+            "dtype": "integer",
+            "dtype_numpy": scalar_int_dtype,
+            "shape": [],
+            "source": "mock+ca://MOCK:DET:Total",
+        },
         "mock_point_detector-channel-1-value": {
             "dtype": "integer",
             "dtype_numpy": scalar_int_dtype,

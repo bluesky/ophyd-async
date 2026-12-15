@@ -10,7 +10,11 @@ from ._mirror_vertical import (
 )
 from ._motor import SimMotor
 from ._pattern_generator import PatternGenerator
-from ._point_detector import SimPointDetector
+from ._point_detector import (
+    SimPointDetector,
+    SimPointDetectorChannel,
+    SimPointDetectorChannels,
+)
 from ._stage import SimStage
 
 __all__ = [
@@ -18,6 +22,8 @@ __all__ = [
     "SimStage",
     "PatternGenerator",
     "SimPointDetector",
+    "SimPointDetectorChannel",
+    "SimPointDetectorChannels",
     "SimBlobDetector",
     "VerticalMirror",
     "HorizontalMirror",

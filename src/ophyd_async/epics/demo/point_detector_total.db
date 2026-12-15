@@ -1,0 +1,18 @@
+record(calc, "$(P)Total") {
+    field(DESC, "Sum of the channel values")
+    field(INPA, "$(A=0)")
+    field(INPB, "$(B=0)")
+    field(INPC, "$(C=0)")
+    field(INPD, "$(D=0)")
+    field(INPE, "$(E=0)")
+    field(INPF, "$(F=0)")
+    field(INPG, "$(G=0)")
+    field(INPH, "$(H=0)")
+    field(INPI, "$(I=0)")
+    field(INPJ, "$(J=0)")
+    field(INPK, "$(K=0)")
+    field(INPL, "$(L=0)")
+    field(CALC, "A+B+C+D+E+F+G+H+I+J+K+L")
+    field(EGU,  "cts")
+    field(PREC, "0")
+}

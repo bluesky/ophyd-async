@@ -28,15 +28,22 @@ HERE = Path(__file__).absolute().parent
 DEFAULT_SOFTIOC_ARGS = (sys.executable, "-m", "epicscorelibs.ioc")
 
 
+#: A calc record has 12 inputs, so the total can sum at most this many channels
+MAX_CHANNELS = 12
+
+
 def _demo_ioc_args(prefix: str, num_channels: int) -> list[str]:
     """Build the `-m macro -d db.db [...]` argv softIoc/epicscorelibs.ioc expect.
 
     Serves an X/Y sample stage plus a multi-channel point detector with
     `num_channels` channels, all under `prefix`.
     """
+    if num_channels > MAX_CHANNELS:
+        raise ValueError(f"At most {MAX_CHANNELS} channels are supported")
     motor_db = str(HERE / "motor.db")
     detector_db = str(HERE / "point_detector.db")
     channel_db = str(HERE / "point_detector_channel.db")
+    total_db = str(HERE / "point_detector_total.db")
     argv = [
         "-m", f"P={prefix}STAGE:X:", "-d", motor_db,
         "-m", f"P={prefix}STAGE:Y:", "-d", motor_db,
@@ -45,6 +52,11 @@ def _demo_ioc_args(prefix: str, num_channels: int) -> list[str]:
     for i in range(1, num_channels + 1):
         macro = f"P={prefix}DET:,CHANNEL={i},X={prefix}STAGE:X:,Y={prefix}STAGE:Y:"
         argv += ["-m", macro, "-d", channel_db]
+    # The total is a calc record, which can sum at most MAX_CHANNELS values
+    inputs = ",".join(
+        f"{chr(ord('A') + i)}={prefix}DET:{i + 1}:Value CP" for i in range(num_channels)
+    )
+    argv += ["-m", f"P={prefix}DET:,{inputs}", "-d", total_db]
     return argv
 
 
