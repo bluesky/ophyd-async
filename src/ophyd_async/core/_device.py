@@ -1,9 +1,15 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import os
-import sys
-from collections.abc import Awaitable, Callable, Iterator, Mapping, MutableMapping
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Iterator,
+    Mapping,
+    MutableMapping,
+)
 from functools import cached_property
 from logging import LoggerAdapter, getLogger
 from typing import Any, Generic, TypeVar
@@ -382,9 +388,13 @@ class DeviceVector(MutableMapping[int, DeviceT], Device):
         name: str = "",
         connector: DeviceConnector | None = None,
     ) -> None:
-        self._children: dict[int, DeviceT] = {}
         self.update(children or {})
         super().__init__(name=name, connector=connector)
+
+    # Created on first use, so a subclass can add children before __init__
+    @cached_property
+    def _children(self) -> dict[int, DeviceT]:
+        return {}
 
     def __getitem__(self, key: int) -> DeviceT:
         return self._children[key]
@@ -423,7 +433,8 @@ class DeviceMap(MutableMapping[str, DeviceT], Device):
     """Defines a dictionary of Device children with arbitrary string keys.
 
     Like [](#DeviceVector) but indexed by `str` rather than `int`, for when
-    sub-devices are more naturally addressed by name than by number.
+    sub-devices are more naturally addressed by name than by number. Keys must not
+    contain `.` or `:`, which separate the parts of a child's path.
 
     :see-also: [](#implementing-devices) for examples of how to use this class.
     """
@@ -434,9 +445,13 @@ class DeviceMap(MutableMapping[str, DeviceT], Device):
         name: str = "",
         connector: DeviceConnector | None = None,
     ) -> None:
-        self._children: dict[str, DeviceT] = {}
         self.update(children or {})
         super().__init__(name=name, connector=connector)
+
+    # Created on first use, so a subclass can add children before __init__
+    @cached_property
+    def _children(self) -> dict[str, DeviceT]:
+        return {}
 
     def __getitem__(self, key: str) -> DeviceT:
         return self._children[key]
@@ -447,6 +462,9 @@ class DeviceMap(MutableMapping[str, DeviceT], Device):
         if not isinstance(key, str):
             msg = f"Expected str, got {key}"
             raise TypeError(msg)
+        if "." in key or ":" in key:
+            msg = f"DeviceMap key {key!r} must not contain '.' or ':'"
+            raise ValueError(msg)
         if not isinstance(value, Device):
             msg = f"Expected Device, got {value}"
             raise TypeError(msg)
@@ -494,24 +512,26 @@ class DeviceProcessor:
 
     def _caller_locals(self) -> dict[str, Any]:
         """Walk up until we find a stack frame that doesn't have us as self."""
+        # Holding frame references in our locals creates a reference cycle that
+        # keeps the caller's frame (and all its locals) alive until the cycle
+        # collector runs, so start from our caller (never reading our own
+        # f_locals) and drop the references before returning
+        current_frame = error_if_none(
+            inspect.currentframe(), "Can't get current frame, this shouldn't happen"
+        )
+        caller_frame = current_frame.f_back
         try:
-            raise ValueError
-        except ValueError:
-            _, _, tb = sys.exc_info()
-            tb = error_if_none(tb, "Can't get traceback, this shouldn't happen")
-
-            caller_frame = tb.tb_frame
-            while caller_frame.f_locals.get("self", None) is self:
+            while caller_frame and caller_frame.f_locals.get("self", None) is self:
                 caller_frame = caller_frame.f_back
-                if not caller_frame:
-                    msg = (
-                        "No previous frame to the one with self in it, "
-                        "this shouldn't happen"
-                    )
-                    raise RuntimeError(  # noqa: B904
-                        msg
-                    )
+            if not caller_frame:
+                msg = (
+                    "No previous frame to the one with self in it, "
+                    "this shouldn't happen"
+                )
+                raise RuntimeError(msg)
             return caller_frame.f_locals.copy()
+        finally:
+            del current_frame, caller_frame
 
     def __enter__(self) -> DeviceProcessor:
         # Stash the names that were defined before we were called

@@ -111,7 +111,7 @@ class SeqBlock(Device):
     active: SignalR[bool]
     repeats: SignalRW[int]
     prescale: SignalRW[float]
-    prescale_units: SignalRW[PandaTimeUnits]
+    prescale_units: SignalRW[PandaTimeUnits] | None
     enable: SignalRW[PandaBitMux]
     posa: SignalRW[PandaPosMux]
 

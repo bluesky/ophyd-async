@@ -4,6 +4,8 @@ on:
 jobs:
   artifacts:
     runs-on: ubuntu-latest
+    env:
+      PRERELEASE: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
 
     steps:
       - name: Download artifacts
@@ -20,13 +22,41 @@ jobs:
             rm -rf $GITHUB_REF_NAME
           fi
 
+      # Stop-gap until python-copier-template PR 373 replaces this file: the notes
+      # start with this release's CHANGELOG.md section, then the generated PR list.
+      - name: Checkout CHANGELOG.md
+        # Into a subdirectory, so that `files: "*"` below does not upload the repo
+        uses: actions/checkout@v7
+        with:
+          path: source
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          # A prerelease gets everything since the last release, still under Unreleased
+          if [ "$PRERELEASE" = true ]; then
+            heading="## Unreleased"
+          else
+            heading="## [${GITHUB_REF_NAME#v}]"
+          fi
+          awk -v heading="$heading" '
+            /^## / { in_section = index($0, heading) == 1; next }
+            in_section
+          ' source/CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "::error::No non-empty '$heading' section in CHANGELOG.md"
+            exit 1
+          fi
+
       - name: Create GitHub Release
         # We pin to the SHA, not the tag, for security reasons.
         # https://docs.github.com/en/actions/learn-github-actions/security-hardening-for-github-actions#using-third-party-actions
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          prerelease: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
+          prerelease: ${{ env.PRERELEASE }}
           files: "*"
+          body_path: ${{ runner.temp }}/release-notes.md
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

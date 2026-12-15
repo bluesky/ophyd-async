@@ -19,6 +19,7 @@ from ophyd_async.core import (
     Device,
     SignalR,
     SignalRW,
+    SignalX,
     SoftSignalBackend,
     StandardReadable,
     StrictEnum,
@@ -32,13 +33,14 @@ from ophyd_async.core import (
     soft_signal_rw,
     wait_for_value,
     walk_devices,
+    walk_rw_signals,
     walk_signal_sources,
 )
 from ophyd_async.core import (
     StandardReadableFormat as Format,
 )
 
-# _SignalCache is the internal object behind Signal.subscribe()/caching -
+# _SignalCache is the internal object behind Signal.subscribe_reading()/caching -
 # a caller gets one automatically, never constructs it directly. Tested
 # here (test_get_reading_runtime_error/test_notify_runtime_error) to
 # exercise internal error paths that aren't otherwise reachable from the
@@ -328,7 +330,7 @@ async def test_status_of_set_and_wait_for_value():
 
     await set_signal.connect(mock=True)
     await match_signal.connect(mock=True)
-    callback_on_mock_put(set_signal, set_match_signal_after_delay)  # type: ignore
+    callback_on_mock_put(set_signal, set_match_signal_after_delay)
     before = asyncio.all_tasks()
 
     status = await set_and_wait_for_value(set_signal, 2)
@@ -378,7 +380,7 @@ async def test_set_and_wait_for_other_value_keeps_the_set_running_past_the_match
 
     await set_signal.connect(mock=True)
     await match_signal.connect(mock=True)
-    callback_on_mock_put(set_signal, set_slower_than_the_match_timeout)  # type: ignore
+    callback_on_mock_put(set_signal, set_slower_than_the_match_timeout)
     before = asyncio.all_tasks()
 
     with pytest.raises(asyncio.TimeoutError):
@@ -404,7 +406,7 @@ async def test_callable_match_value_set_and_wait_for_value():
 
     await set_signal.connect(mock=True)
     await match_signal.connect(mock=True)
-    callback_on_mock_put(set_signal, set_match_signal_after_delay)  # type: ignore
+    callback_on_mock_put(set_signal, set_match_signal_after_delay)
     before = asyncio.all_tasks()
 
     def _equals_x(value, x):
@@ -1167,14 +1169,11 @@ def test_notify_with_reading(signal_cache):
     mock_function.assert_called_once_with({"test_signal": partial_reading(42)})
 
 
-async def test_notify_runtime_error(signal_cache: _SignalCache[Any]) -> None:
+def test_notify_runtime_error(signal_cache: _SignalCache[Any]) -> None:
     function = MagicMock()
 
     with pytest.raises(RuntimeError, match="Monitor not working"):
-        await asyncio.wait_for(
-            signal_cache._notify(function),
-            timeout=1.0,
-        )
+        signal_cache._notify(function)
 
 
 def test_signal_backend_throws_type_error() -> None:
@@ -1188,25 +1187,39 @@ async def test_remove_non_existing_listener():
     assert signal_rw.clear_sub(cbs.append) is None
 
 
-async def test_walk_devices_returns_all_devices(mock_readable: DummyReadableArray):
-    """
-    Test that walk_devices returns all child devices with correct dotted paths.
-    """
+@pytest.mark.parametrize(
+    "match, expected",
+    [
+        (
+            None,
+            ["int_value", "int_array", "float_array", "str_value", "strictEnum_value"],
+        ),
+        (
+            SignalR,
+            ["int_value", "int_array", "float_array", "str_value", "strictEnum_value"],
+        ),
+        (SignalX, []),
+    ],
+)
+async def test_walk_devices_returns_devices_of_cls(
+    mock_readable: DummyReadableArray, match, expected
+):
+    devices = (
+        walk_devices(mock_readable)
+        if match is None
+        else walk_devices(mock_readable, match=match)
+    )
 
-    # Get all devices in the tree
-    devices = walk_devices(mock_readable)
+    assert devices == {path: getattr(mock_readable, path) for path in expected}
 
-    assert devices == {
-        "int_value": mock_readable.int_value,
-        "int_array": mock_readable.int_array,
-        "float_array": mock_readable.float_array,
-        "str_value": mock_readable.str_value,
-        "strictEnum_value": mock_readable.strictEnum_value,
-    }
 
-    # All returned objects should be Device instances
-    for dev in devices.values():
-        assert isinstance(dev, Device)
+async def test_walk_rw_signals_is_deprecated(mock_readable: DummyReadableArray):
+    with pytest.warns(
+        DeprecationWarning, match=r"walk_devices\(device, match=SignalRW\)"
+    ):
+        signals = walk_rw_signals(mock_readable)
+
+    assert signals == walk_devices(mock_readable, match=SignalRW)
 
 
 async def test_walk_signal_sources_returns_signal_sources(
@@ -1258,7 +1271,7 @@ async def test_soft_signal_rw_with_getter():
 
 
 async def test_soft_signal_rw_with_setter():
-    store = [0.0]
+    store: list[Any] = [0.0]
     signal = soft_signal_rw(float, setter=lambda v: store.__setitem__(0, v))
     await signal.connect()
     await signal.set(7.0)
@@ -1266,7 +1279,7 @@ async def test_soft_signal_rw_with_setter():
 
 
 async def test_soft_signal_rw_with_getter_and_setter():
-    store = [0.0]
+    store: list[Any] = [0.0]
     signal = soft_signal_rw(
         float,
         setter=lambda v: store.__setitem__(0, v),
@@ -1308,7 +1321,9 @@ async def test_soft_signal_r_and_setter_with_getter():
     assert await signal.get_value() == pytest.approx(42.0)
     # set_value still works independently of the getter
     set_value(99.0)
-    assert signal._connector.backend.reading["value"] == pytest.approx(99.0)
+    backend = signal._connector.backend
+    assert isinstance(backend, SoftSignalBackend)
+    assert backend.reading["value"] == pytest.approx(99.0)
 
 
 async def test_soft_signal_r_and_setter_with_poll_period():
@@ -1342,7 +1357,7 @@ async def test_set_and_wait_for_other_value_cancelled_before_first_value():
     await match_signal.connect(mock=True)
 
     async def never_yields(signal):
-        await asyncio.sleep(1000)
+        await asyncio.Future()
         yield  # pragma: no cover - unreachable, just makes this a generator
 
     with patch("ophyd_async.core._signal.observe_value", never_yields):
@@ -1355,3 +1370,48 @@ async def test_set_and_wait_for_other_value_cancelled_before_first_value():
             await task
     # The match wait it started must not outlive it
     assert asyncio.all_tasks() == {asyncio.current_task()}
+
+
+async def test_wait_for_value_unsubscribes_before_it_returns():
+    signal = soft_signal_rw(int, initial_value=1)
+    await signal.connect()
+    with patch.object(
+        SignalR, "clear_sub", autospec=True, side_effect=SignalR.clear_sub
+    ) as clear_sub:
+        await wait_for_value(signal, 1, timeout=1)
+        # Not left for the abandoned generators to do when they are finalised
+        clear_sub.assert_called_once()
+
+
+class _Group(Device):
+    def __init__(self):
+        self.inner = Device()
+        self.inner.leaf = soft_signal_rw(int)
+        super().__init__()
+
+
+class _Tree(Device):
+    def __init__(self):
+        self.plain = _Group()
+        self.matching = _Group()
+        self.matching.inner = _Group()
+        super().__init__()
+
+
+@pytest.mark.parametrize(
+    "match, recurse_on_match, expected",
+    [
+        (_Group, True, ["plain", "matching", "matching.inner"]),
+        (_Group, False, ["plain", "matching"]),
+        (SignalRW, True, ["plain.inner.leaf", "matching.inner.inner.leaf"]),
+        (SignalRW, False, ["plain.inner.leaf", "matching.inner.inner.leaf"]),
+        (Device, False, ["plain", "matching"]),
+    ],
+)
+def test_walk_devices_recurse_on_match(match, recurse_on_match, expected):
+    tree = _Tree()
+
+    assert (
+        list(walk_devices(tree, match=match, recurse_on_match=recurse_on_match))
+        == expected
+    )
