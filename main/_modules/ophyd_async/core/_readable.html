@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.core._readable &#8212; ophyd-async 0.23.1.dev1+g2975c3794 documentation</title>
+    <title>ophyd_async.core._readable &#8212; ophyd-async 0.23.1.dev2+g0b99172e4 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=3b2afcb2"></script>
+    <script src="../../../_static/documentation_options.js?v=2b1cc105"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev1+g2975c3794 documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev1+g2975c3794 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev2+g0b99172e4 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev2+g0b99172e4 documentation - Home"/>
   
   
 </a></div>
@@ -1001,6 +1001,10 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    The behavior is customized with a [](#StandardReadableFormat), which can be</span>
 <span class="sd">    changed at runtime with [](#StandardReadable.set_readable_format).</span>
+
+<span class="sd">    A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`</span>
+<span class="sd">    contributes each of its entries as `CHILD` after its registered children,</span>
+<span class="sd">    including entries a connector adds at connect.</span>
 <span class="sd">    """</span>
 
     <span class="nd">@cached_property</span>
@@ -1047,11 +1051,20 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_describe_configuration_funcs</span> <span class="o">+=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__on_describe_configuration</span><span class="p">,)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_hints_funcs</span> <span class="o">+=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__on_hints</span><span class="p">,)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">__contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Contribution</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Yield each registered child, then each entry if this is a container."""</span>
+        <span class="k">yield from</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="c1"># Looked up when a verb runs, so entries a connector adds at connect count</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">):</span>
+            <span class="k">yield from</span> <span class="n">_expand_containers</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_stageables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">AsyncStageable</span><span class="p">]:</span>
         <span class="c1"># HINTED_SIGNAL stages so that caching is set up and read() is fast; a</span>
         <span class="c1"># CHILD stages because it may have staging of its own. The uncached and</span>
         <span class="c1"># config formats deliberately do not.</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncStageable</span><span class="p">):</span>
@@ -1075,7 +1088,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_describe_configuration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DataKey</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `describe_configuration()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncConfigurable</span><span class="p">):</span>
@@ -1094,7 +1107,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_read_configuration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Reading</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `read_configuration()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncConfigurable</span><span class="p">):</span>
@@ -1113,7 +1126,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_describe</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DataKey</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `describe()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncReadable</span><span class="p">):</span>
@@ -1132,7 +1145,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_read</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Reading</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `read()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncReadable</span><span class="p">):</span>
@@ -1150,7 +1163,7 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__on_hints</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Hints</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `hints`."""</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">HasHints</span><span class="p">):</span>
@@ -1294,18 +1307,21 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        :raises TypeError:</span>
 <span class="sd">            If `device` is not a `Device`, `format` is not a</span>
 <span class="sd">            `StandardReadableFormat` or `None`, a signal-only format is given</span>
-<span class="sd">            a device that is not or does not hold `SignalR`, or `device` is a</span>
-<span class="sd">            `DeviceVector` or `DeviceMap` that holds containers, or is empty and</span>
-<span class="sd">            declares no entry type.</span>
+<span class="sd">            a device that is not or does not hold `SignalR` or that is a</span>
+<span class="sd">            `StandardReadable`, or `device` is a `DeviceVector` or `DeviceMap`</span>
+<span class="sd">            that holds containers, or is empty and declares no entry type.</span>
 <span class="sd">        :raises ValueError:</span>
 <span class="sd">            If `device` is an entry of a registered `DeviceVector` or `DeviceMap`,</span>
-<span class="sd">            or is one of them holding an entry that is registered.</span>
+<span class="sd">            or of this Device, or is one of them holding an entry that is</span>
+<span class="sd">            registered.</span>
 
 <span class="sd">        A `DeviceVector` or `DeviceMap` stands for the entries it holds each time</span>
 <span class="sd">        a verb runs, so entries added after this call contribute too. Given</span>
 <span class="sd">        `CHILD`, each entry contributes as a child, unless the container is itself</span>
 <span class="sd">        readable or configurable. Given a signal format, each entry contributes</span>
-<span class="sd">        with that format. Its entries cannot be given formats of their own.</span>
+<span class="sd">        with that format. Its entries cannot be given formats of their own. A</span>
+<span class="sd">        container that is also a `StandardReadable` contributes its own entries,</span>
+<span class="sd">        so it can only be given `CHILD`.</span>
 
 <span class="sd">        After construction, a warning is given if `device` is not within this</span>
 <span class="sd">        Device, as its format will not be stored in snapshots.</span>
@@ -1323,10 +1339,11 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
         <span class="n">parent</span> <span class="o">=</span> <span class="n">device</span><span class="o">.</span><span class="n">parent</span>
         <span class="c1"># A member declared on a container subclass is not an entry, so it may</span>
-        <span class="c1"># have a format of its own</span>
+        <span class="c1"># have a format of its own. A container that is a StandardReadable</span>
+        <span class="c1"># contributes its own entries, so it cannot format them either</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="nb">isinstance</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">)</span>
-            <span class="ow">and</span> <span class="n">parent</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_readables</span>
+            <span class="ow">and</span> <span class="p">(</span><span class="n">parent</span> <span class="ow">is</span> <span class="bp">self</span> <span class="ow">or</span> <span class="n">parent</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="p">)</span>
             <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">entry</span> <span class="ow">is</span> <span class="n">device</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">parent</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1357,6 +1374,13 @@ window.runMermaid = runMermaid;</script>
                 <span class="o">|</span> <span class="n">Format</span><span class="o">.</span><span class="n">UNCACHED_SIGNAL</span>
                 <span class="o">|</span> <span class="n">Format</span><span class="o">.</span><span class="n">HINTED_UNCACHED_SIGNAL</span>
             <span class="p">):</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span>
+                    <span class="n">device</span><span class="p">,</span> <span class="n">StandardReadable</span>
+                <span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">device</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">device</span><span class="si">}</span><span class="s2"> is a StandardReadable that formats "</span>
+                        <span class="s2">"its own entries and members, so it can only be a CHILD"</span>
+                    <span class="p">)</span>
                 <span class="c1"># The isinstance only narrows device for pyright, as a non-container</span>
                 <span class="c1"># contributes its own type</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
