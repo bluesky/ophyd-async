@@ -697,7 +697,7 @@ def get_source_metadata(
             tr_dtype = get_python_type(config)
 
             if tr_dtype == CmdArgType.DevState:
-                _choices = list(DevState.names.keys())  # type: ignore
+                _choices = list(DevState.names.keys())
 
             _precision = parse_precision(config)
 
@@ -771,6 +771,8 @@ def make_converter(info: AttributeConfig | CommandConfig, datatype) -> TangoConv
                     AttrDataFormat.IMAGE,
                 ]:
                     return TangoDevStateArrayConverter()
+            case _:
+                pass
     else:  # command info
         match info.in_type:
             case CmdArgType.DevState:
@@ -787,6 +789,8 @@ def make_converter(info: AttributeConfig | CommandConfig, datatype) -> TangoConv
                 return TangoLongStringTableConverter()
             case CmdArgType.DevVarDoubleStringArray:
                 return TangoDoubleStringTableConverter()
+            case _:
+                pass
     # default case return trivial converter
     return TangoConverter()
 
