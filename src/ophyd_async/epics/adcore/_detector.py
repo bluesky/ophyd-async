@@ -17,6 +17,7 @@ from ._io import (
     NDPluginBaseIO,
     NDPluginBaseIOT,
     NDProcessIO,
+    _get_plugin,
 )
 from ._trigger_logic import ADContAcqTriggerLogic
 
@@ -71,15 +72,7 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
         :raises AttributeError: If the plugin does not exist
         :raises TypeError: If the plugin is not of the expected type
         """
-        plugin = getattr(self, name, None)
-        if plugin is None:
-            raise AttributeError(f"{self.name} has no plugin named '{name}'")
-        elif not isinstance(plugin, plugin_type):
-            raise TypeError(
-                f"Expected {self.name}.{name} to be a {plugin_type.__name__}, "
-                f"got {type(plugin).__name__}"
-            )
-        return plugin
+        return _get_plugin(self, name, plugin_type)
 
 
 def plugins_with_proc(
