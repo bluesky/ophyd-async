@@ -86,12 +86,12 @@ Bases: {py:obj}`ophyd_async.core.StandardReadable`
 `````{py:class} PmacTrajectoryFlyableLogic(pmac: ~ophyd_async.epics.pmac._pmac_io.PmacIO)
 :canonical: ophyd_async.epics.pmac._pmac_trajectory.PmacTrajectoryFlyableLogic
 
-Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.epics.pmac._pmac_trajectory.PmacScanInfo`\, {py:obj}`ophyd_async.epics.pmac._pmac_trajectory.PmacPrepareCtx`\]
+Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.epics.pmac._pmac_trajectory.PmacScanInfo`\, {py:obj}`ophyd_async.epics.pmac._pmac_trajectory._PmacPrepareCtx`\]
 
 ```{autodoc2-docstring} ophyd_async.epics.pmac._pmac_trajectory.PmacTrajectoryFlyableLogic
 ```
 
-````{py:method} prepare_to_fly(name: str, value: ~ophyd_async.epics.pmac._pmac_trajectory.PmacScanInfo, previous_ctx: ~ophyd_async.epics.pmac._pmac_trajectory.PmacPrepareCtx | None) -> ~collections.abc.AsyncGenerator[~ophyd_async.epics.pmac._pmac_trajectory.PmacPrepareCtx, None]
+````{py:method} prepare_to_fly(name: str, value: ~ophyd_async.epics.pmac._pmac_trajectory.PmacScanInfo, previous_ctx: ~ophyd_async.epics.pmac._pmac_trajectory._PmacPrepareCtx | None) -> ~collections.abc.AsyncGenerator[~ophyd_async.epics.pmac._pmac_trajectory._PmacPrepareCtx, None]
 :canonical: ophyd_async.epics.pmac._pmac_trajectory.PmacTrajectoryFlyableLogic.prepare_to_fly
 :async:
 
@@ -100,7 +100,7 @@ Bases: {py:obj}`ophyd_async.core.FlyableLogic`\[{py:obj}`ophyd_async.epics.pmac.
 
 ````
 
-````{py:method} fly(ctx: ~ophyd_async.epics.pmac._pmac_trajectory.PmacPrepareCtx) -> ~collections.abc.AsyncGenerator[~ophyd_async.core.KICKED_OFF, None]
+````{py:method} fly(ctx: ~ophyd_async.epics.pmac._pmac_trajectory._PmacPrepareCtx) -> ~collections.abc.AsyncGenerator[~ophyd_async.core.KICKED_OFF, None]
 :canonical: ophyd_async.epics.pmac._pmac_trajectory.PmacTrajectoryFlyableLogic.fly
 :async:
 

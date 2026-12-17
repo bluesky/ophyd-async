@@ -66,7 +66,7 @@
 `````{py:class} SimMotor(name: str = '', instant: bool = True, initial_value: float = 0.0, units: str = 'mm')
 :canonical: ophyd_async.sim._motor.SimMotor
 
-Bases: {py:obj}`ophyd_async.core.StandardReadable`, {py:obj}`ophyd_async.core.StandardMovable`\[{py:obj}`float`\], {py:obj}`ophyd_async.core.StandardFlyable`\[{py:obj}`ophyd_async.core.FlyMotorInfo`\, {py:obj}`ophyd_async.sim._motor.SimMotorPrepareCtx`\]
+Bases: {py:obj}`ophyd_async.core.StandardReadable`, {py:obj}`ophyd_async.core.StandardMovable`\[{py:obj}`float`\], {py:obj}`ophyd_async.core.StandardFlyable`\[{py:obj}`ophyd_async.core.FlyMotorInfo`\, {py:obj}`ophyd_async.sim._motor._SimMotorPrepareCtx`\]
 
 ```{autodoc2-docstring} ophyd_async.sim._motor.SimMotor
 ```

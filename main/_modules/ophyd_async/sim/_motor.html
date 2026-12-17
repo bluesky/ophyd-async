@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.sim._motor &#8212; ophyd-async 0.23.1.dev2+g0b99172e4 documentation</title>
+    <title>ophyd_async.sim._motor &#8212; ophyd-async 0.23.1.dev3+gcbf263bf1 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=2b1cc105"></script>
+    <script src="../../../_static/documentation_options.js?v=3883168b"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev2+g0b99172e4 documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev2+g0b99172e4 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev3+gcbf263bf1 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev3+gcbf263bf1 documentation - Home"/>
   
   
 </a></div>
@@ -864,7 +864,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SimMotorPrepareCtx</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_SimMotorPrepareCtx</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""What a simulated motor fly scan needs after `prepare_to_fly`."""</span>
 
     <span class="c1">#: Where to start from: the start position with the run-up distance added.</span>
@@ -877,7 +877,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SimMotorLogic</span><span class="p">(</span>
-    <span class="n">MovableLogic</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">FlyableLogic</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">SimMotorPrepareCtx</span><span class="p">]</span>
+    <span class="n">MovableLogic</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">FlyableLogic</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">_SimMotorPrepareCtx</span><span class="p">]</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Combined move + fly logic for a simulated motor."""</span>
 
@@ -900,14 +900,14 @@ window.runMermaid = runMermaid;</script>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">setpoint</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">new_position</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">())</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">prepare_to_fly</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="n">SimMotorPrepareCtx</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">SimMotorPrepareCtx</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">previous_ctx</span><span class="p">:</span> <span class="n">_SimMotorPrepareCtx</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">_SimMotorPrepareCtx</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Work out the run-up and run-down positions, then move to the run-up start.</span>
 
 <span class="sd">        Progress of the move is reported.</span>
 <span class="sd">        """</span>
         <span class="n">acceleration_time</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">acceleration_time</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span>
-        <span class="n">ctx</span> <span class="o">=</span> <span class="n">SimMotorPrepareCtx</span><span class="p">(</span>
+        <span class="n">ctx</span> <span class="o">=</span> <span class="n">_SimMotorPrepareCtx</span><span class="p">(</span>
             <span class="n">start</span><span class="o">=</span><span class="n">value</span><span class="o">.</span><span class="n">ramp_up_start_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">),</span>
             <span class="n">end</span><span class="o">=</span><span class="n">value</span><span class="o">.</span><span class="n">ramp_down_end_pos</span><span class="p">(</span><span class="n">acceleration_time</span><span class="p">),</span>
             <span class="n">acceleration_time</span><span class="o">=</span><span class="n">acceleration_time</span><span class="p">,</span>
@@ -925,7 +925,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">velocity</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">speed</span><span class="p">)</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fly</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">SimMotorPrepareCtx</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">_SimMotorPrepareCtx</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncGenerator</span><span class="p">[</span><span class="n">KICKED_OFF</span> <span class="o">|</span> <span class="n">WatcherUpdate</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Move from the run-up start to the run-down end, reporting progress.</span>
 
@@ -947,7 +947,7 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">SimMotor</span><span class="p">(</span>
     <span class="n">StandardReadable</span><span class="p">,</span>
     <span class="n">StandardMovable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
-    <span class="n">StandardFlyable</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">SimMotorPrepareCtx</span><span class="p">],</span>
+    <span class="n">StandardFlyable</span><span class="p">[</span><span class="n">FlyMotorInfo</span><span class="p">,</span> <span class="n">_SimMotorPrepareCtx</span><span class="p">],</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""For usage when simulating a motor.</span>
 
