@@ -16,6 +16,8 @@ silently dropped.
 """
 
 import asyncio
+import json
+import math
 import os
 import re
 import time
@@ -28,10 +30,12 @@ import bluesky.plan_stubs as bps
 import numpy as np
 import numpy.typing as npt
 import pytest
-from aioca import Subscription, purge_channel_caches
+from aioca import FORMAT_CTRL, Subscription, caget, purge_channel_caches
 from bluesky.protocols import Location
-from event_model import Limits, LimitsRange
+from event_model import DocumentNames, Limits, LimitsRange, schema_validators
 from ophyd.signal import EpicsSignal
+from p4p import Value
+from p4p.client.asyncio import Context
 
 from ophyd_async.core import (
     Array1D,
@@ -184,6 +188,20 @@ QUIRK_FIELDS: dict[str, _Quirk] = {
         ),
         units="",
     ),
+    "partialfloat": _Quirk(
+        42.5,
+        43.5,
+        "number",
+        "<f8",
+        limits=Limits(
+            control=LimitsRange(low=10.0, high=90.0),
+            alarm=LimitsRange(low=None, high=98.0),
+            display=LimitsRange(low=0.0, high=100.0),
+            warning=LimitsRange(low=5.0, high=None),
+        ),
+        precision=1,
+        units="mm",
+    ),
     "lessint": _Quirk(
         42,
         43,
@@ -212,6 +230,55 @@ async def test_epics_quirk_fields_get_put_monitor(
     await assert_monitor_then_put(signal, data.initial, data.put, data.metadata)
     # Put back, proving the round trip works in both directions.
     await assert_monitor_then_put(signal, data.put, data.initial, data.metadata)
+
+
+@pytest.mark.timeout(TIMEOUT)
+@pytest.mark.parametrize("protocol", get_args(Protocol))
+async def test_partial_float_nan_limits_converted_to_none(
+    ioc_devices: MechanismIocAndDevices, protocol: Protocol
+):
+    """Unset float alarm/warning limits arrive as NaN from both aioca and p4p
+    and must be converted to None in event-model DataKey limits."""
+    pv_name = f"{ioc_devices.prefix}{protocol}:partialfloat"
+    if protocol == "ca":
+        raw_value = await caget(pv_name, format=FORMAT_CTRL, timeout=TIMEOUT)
+        assert math.isnan(raw_value.lower_alarm_limit)
+        assert raw_value.upper_alarm_limit == 98.0
+        assert raw_value.lower_warning_limit == 5.0
+        assert math.isnan(raw_value.upper_warning_limit)
+    else:
+        ctx = Context("pva", nt=False)
+        try:
+            raw_pva_value = await asyncio.wait_for(
+                ctx.get(pv_name, request=""), timeout=TIMEOUT
+            )
+        finally:
+            ctx.close()
+        assert isinstance(raw_pva_value, Value)
+        assert math.isnan(raw_pva_value.valueAlarm.lowAlarmLimit)
+        assert raw_pva_value.valueAlarm.highAlarmLimit == 98.0
+        assert raw_pva_value.valueAlarm.lowWarningLimit == 5.0
+        assert math.isnan(raw_pva_value.valueAlarm.highWarningLimit)
+
+    signal = ioc_devices.get_signal(protocol, "partialfloat")
+    await signal.connect(timeout=TIMEOUT)
+    description = await signal.describe()
+    assert description[signal.name].get("limits") == Limits(
+        control=LimitsRange(low=10.0, high=90.0),
+        alarm=LimitsRange(low=None, high=98.0),
+        display=LimitsRange(low=0.0, high=100.0),
+        warning=LimitsRange(low=5.0, high=None),
+    )
+    descriptor = {
+        "uid": "00000000-0000-0000-0000-000000000000",
+        "run_start": "00000000-0000-0000-0000-000000000001",
+        "time": 0.0,
+        "name": "primary",
+        "data_keys": {"partialfloat": description[signal.name]},
+        "configuration": {},
+    }
+    schema_validators[DocumentNames.descriptor].validate(descriptor)
+    json.dumps(descriptor, allow_nan=False)
 
 
 @pytest.mark.timeout(TIMEOUT)
