@@ -5,6 +5,7 @@ from ophyd_async.core import (
     SignalRW,
     StrictEnum,
     SubsetEnum,
+    TriggerableCommand,
 )
 
 from ._table import DatasetTable, SeqTable
@@ -101,6 +102,14 @@ class PcompBlock(Device):
     width: SignalRW[int]
 
 
+class PandaSeqWrite(StrictEnum):
+    """Options for subsequent write command in the Panda table."""
+
+    REPLACE = "REPLACE"
+    APPEND = "APPEND"
+    APPEND_LAST = "APPEND_LAST"
+
+
 class SeqBlock(Device):
     """Sequencer block in the PandA.
 
@@ -114,6 +123,9 @@ class SeqBlock(Device):
     prescale_units: SignalRW[PandaTimeUnits] | None
     enable: SignalRW[PandaBitMux]
     posa: SignalRW[PandaPosMux]
+    table_line: SignalR[int]
+    table_clear: TriggerableCommand | None
+    table_next_write: SignalRW[PandaSeqWrite] | None
 
 
 class PcapBlock(Device):

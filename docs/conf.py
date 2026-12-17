@@ -193,6 +193,8 @@ obj_ignore = [
     "0.001",
     "1.0",
     "bluesky.protocols.T_co",
+    "ophyd_async.epics.pmac._pmac_trajectory.PmacPrepareCtx",
+    "ophyd_async.fastcs.panda._fly_logic.PandaPrepareContext",
 ]
 nitpick_ignore = []
 for var in obj_ignore:
