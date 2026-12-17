@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from ._motor import DemoMotor
-from ._point_detector import DemoPointDetector
+from ._point_detector import DemoPointDetector, DemoPointDetectorChannels
 from ._point_detector_channel import DemoPointDetectorChannel, EnergyMode
 from ._stage import DemoStage
 
@@ -19,4 +19,5 @@ __all__ = [
     "EnergyMode",
     "DemoPointDetectorChannel",
     "DemoPointDetector",
+    "DemoPointDetectorChannels",
 ]

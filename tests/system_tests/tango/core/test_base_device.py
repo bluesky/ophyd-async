@@ -227,6 +227,7 @@ async def test_tango_sim(sim_test_context_trls):
         channel_trls=[
             sim_test_context_trls["channel-1"],
             sim_test_context_trls["channel-2"],
+            sim_test_context_trls["channel-3"],
         ],
     )
     await detector.connect()
@@ -242,6 +243,10 @@ async def test_tango_sim(sim_test_context_trls):
     RE = RunEngine()
 
     RE(bps.read(detector))
+    reading = await detector.read()
+    assert reading["detector-channel-total"]["value"] == sum(
+        reading[f"detector-channel-{i}-value"]["value"] for i in (1, 2, 3)
+    )
     RE(bps.mv(motor, 0))
     RE(bp.count(list(detector.channel.values())))
 

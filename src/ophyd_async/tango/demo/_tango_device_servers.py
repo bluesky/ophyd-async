@@ -150,6 +150,10 @@ class DemoMultiChannelDetectorDevice(Device):
     async def elapsed(self):
         return self._elapsed
 
+    @attribute(dtype=int, access=AttrWriteType.READ)
+    async def total(self):
+        return sum([await dp.value for dp in self._dps])
+
     @attribute(dtype=DevState, access=AttrWriteType.READ)
     async def state(self):
         return self.get_state()

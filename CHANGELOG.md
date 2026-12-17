@@ -5,6 +5,7 @@
 ### Added
 
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
+- The EPICS and Tango demo point detectors have a `channel.total` Signal, the sum of the channel values, on a new `DemoPointDetectorChannels`: a `DeviceVector` of channels that is also a `StandardReadable` and an `EpicsDevice` (a `TangoDevice` for Tango), declaring `total` with a type hint. The sim point detector has the same on a new `SimPointDetectorChannels`, which is given its `total` soft signal, and `SimPointDetectorChannel` is now exported from `ophyd_async.sim`.
 
 ### Fixed
 

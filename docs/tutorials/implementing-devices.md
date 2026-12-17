@@ -167,14 +167,15 @@ The demo creates the following structure of Devices:
 :config: { "theme": "neutral" }
 :align: center
 flowchart LR
-    DemoPointDetector-- channel ---DeviceVector
-    DeviceVector-- 1 ---pdet.1(DemoPointDetectorChannel)
-    DeviceVector-- 2 ---pdet.2(DemoPointDetectorChannel)
-    DeviceVector-- 3 ---pdet.3(DemoPointDetectorChannel)
+    DemoPointDetector-- channel ---DemoPointDetectorChannels
+    DemoPointDetectorChannels-- total ---pdet.total(SignalR)
+    DemoPointDetectorChannels-- 1 ---pdet.1(DemoPointDetectorChannel)
+    DemoPointDetectorChannels-- 2 ---pdet.2(DemoPointDetectorChannel)
+    DemoPointDetectorChannels-- 3 ---pdet.3(DemoPointDetectorChannel)
     DemoStage-- x ---stage.x(DemoMotor)
     DemoStage-- y ---stage.y(DemoMotor)
 ```
-The `DemoStage` contains two `DemoMotor`s, called `x` and `y`. The `DemoPointDetector` contains a `DeviceVector` called `channel` that contains 3 `DemoPointDetectorChannel`s, called `1`, `2` and `3`.
+The `DemoStage` contains two `DemoMotor`s, called `x` and `y`. The `DemoPointDetector` contains a `DemoPointDetectorChannels` called `channel`. This is a `DeviceVector` that contains 3 `DemoPointDetectorChannel`s, called `1`, `2` and `3`, and also has a Signal of its own called `total`.
 
 We will now inspect the `Demo` classes in the diagram to see how they talk to the underlying control system.
 
@@ -241,7 +242,7 @@ Moving up a level, we have the point detector itself. This also has some Signals
 - `acquiring`: a boolean that is True when acquiring
 - `reset`: a [](#TriggerableCommand) to reset the counts on all channels
 
-We also have a [](#DeviceVector) called `channel` with `DemoPointDetectorChannel` instances within it. These will all contribute their configuration values at the start of scan, and their values at every point in the scan.
+We also have `channel`, a `DemoPointDetectorChannels` that we will look at below. It contributes the configuration values of all the channels at the start of scan, and their values, and their total, at every point in the scan.
 
 Finally, we need to communicate to bluesky that it has to `trigger()` an acquisition before it can `read()` from the underlying channels. We do this by implementing the [`Triggerable`](#bluesky.protocols.Triggerable) protocol. This involves writing a `trigger()` method with the logic that must be run, calling [](#TriggerableCommand.trigger), [](#SignalW.set) and [](#SignalR.get_value) to manipulate the values of the underlying Signals and Commands, returning when complete. This is wrapped in an [](#AsyncStatus), which is used by bluesky to run this operation in the background and know when it is complete.
 
@@ -261,7 +262,9 @@ Finally, we need to communicate to bluesky that it has to `trigger()` an acquisi
 
 [](#TriggerableCommand) is used for `start` and `reset` rather than Signals because these are actions to fire on the hardware, not values to read or write. Calling `.trigger()` executes the action and waits for the hardware to acknowledge it.
 
-Although the Signals are declared via type hints, the DeviceVector requires explicit instantiation in an `__init__` method. This is because it requires the `num_channels` to be passed in to the constructor to know how many channels require creation. This means that we also need to do the PV concatenation ourselves, so if the PV prefix for the device as `PREFIX:` then the first channel would have prefix `PREFIX:CHAN1:`. We also register them with `StandardReadable` in a different way, adding them within a [](#StandardReadable.add_children_as_readables) context manager which adds all the children created within its body.
+Although the Signals are declared via type hints, the channels require explicit instantiation in an `__init__` method. This is because it requires the `num_channels` to be passed in to the constructor to know how many channels require creation. This means that we also need to do the PV concatenation ourselves, so if the PV prefix for the device is `PREFIX:` then the first channel would have prefix `PREFIX:1:`. We make `DemoPointDetectorChannels` with the prefix `PREFIX:`, so its `total` has PV `PREFIX:Total`, then add the channels to it with `update()`. We also register it with `StandardReadable` in a different way, adding it within a [](#StandardReadable.add_children_as_readables) context manager which adds all the children created within its body.
+
+`DemoPointDetectorChannels` is also an [](#EpicsDevice), so it declares `total` with a type hint, just like the Signals above. `DeviceVector` goes last in its list of base classes, so that it is made with the same arguments as any other `EpicsDevice`.
 
 Whilst it is not required for the call to `super().__init__` to be after all signals have been created it is more efficient to do so. However, there may be some edge cases where signals need to be created after this e.g. for [derived signals](../how-to/derive-one-signal-from-others.md) that depend on their parent.
 :::
@@ -273,7 +276,9 @@ Whilst it is not required for the call to `super().__init__` to be after all sig
 :language: python
 ```
 
-Although the Signals are declared via type hints, the DeviceVector requires explicit instantiation in an `__init__` method. This is because it requires a list of TRLs to be passed in to the constructor to know how many channels require creation, and how to connect to each channel through the channel's TRL. We also register them with `StandardReadable` in a different way, adding them within a [](#StandardReadable.add_children_as_readables) context manager which adds all the children created within its body.
+Although the Signals are declared via type hints, the channels require explicit instantiation in an `__init__` method. This is because it requires a list of TRLs to be passed in to the constructor to know how many channels require creation, and how to connect to each channel through the channel's TRL. We make `DemoPointDetectorChannels` with the detector's TRL, so its `total` is the detector's `total` attribute, then add the channels to it with `update()`. We also register it with `StandardReadable` in a different way, adding it within a [](#StandardReadable.add_children_as_readables) context manager which adds all the children created within its body.
+
+`DemoPointDetectorChannels` is also a [](#TangoDevice), so it declares `total` with a type hint, just like the Signals above. `DeviceVector` goes last in its list of base classes, so that it is made with the same arguments as any other `TangoDevice`.
 
 Whilst it is not required for the call to `super().__init__` to be made after all signals have been created it is more efficient to do so. However, there may be some edge cases where signals need to be created after this e.g. for [derived signals](../how-to/derive-one-signal-from-others.md) that depend on their parent.
 
@@ -286,6 +291,8 @@ TODO
 :::
 
 ::::
+
+`DemoPointDetectorChannels` is a [](#DeviceVector) of channels, so each channel is reachable as `channel[1]`, `channel[2]` and so on. It is also a [](#StandardReadable) with a Signal of its own: `total`, the sum of the values of all the channels. That Signal is all the class contains: it does not know how the channels are named or how many there are, as the detector adds them to it. The channels do not need registering with `StandardReadable`, as the container does that itself. When the detector is read, the container reports `total` first, then each of its channels, so `read()` gives `pdet-channel-total` and `pdet-channel-1-value`, `pdet-channel-2-value` and `pdet-channel-3-value`.
 
 ```{seealso}
 For more information on when to construct Devices declaratively using type hints, and when to construct them procedurally with an `__init__` method, see [](../explanations/declarative-vs-procedural)

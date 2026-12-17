@@ -49,6 +49,14 @@ def test_implementing_devices(module, capsys, expected_scan_output):
         assert captured.err == ""
         assert SCAN_LINE.findall(captured.out) == expected_scan_output
 
+        # The channels' total is read alongside the values it sums
+        events = []
+        RE(main.bp.count([main.pdet]), lambda n, doc: events.append((n, doc)))
+        data = [doc["data"] for n, doc in events if n == "event"][0]
+        assert data["pdet-channel-total"] == sum(
+            value for key, value in data.items() if key.endswith("-value")
+        )
+
         # If we are testing the EPICS demo, we need to stop the IOC and purge caches
         # to avoid CA virtual circuit disconnect errors.
         if module == "ophyd_async.epics.demo":
