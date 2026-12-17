@@ -32,7 +32,7 @@ from ._motor_hardware import SimMotorHardware
 
 
 @dataclass(frozen=True)
-class SimMotorPrepareCtx:
+class _SimMotorPrepareCtx:
     """What a simulated motor fly scan needs after `prepare_to_fly`."""
 
     #: Where to start from: the start position with the run-up distance added.
@@ -45,7 +45,7 @@ class SimMotorPrepareCtx:
 
 @dataclass
 class SimMotorLogic(
-    MovableLogic[float], FlyableLogic[FlyMotorInfo, SimMotorPrepareCtx]
+    MovableLogic[float], FlyableLogic[FlyMotorInfo, _SimMotorPrepareCtx]
 ):
     """Combined move + fly logic for a simulated motor."""
 
@@ -68,14 +68,14 @@ class SimMotorLogic(
         await self.setpoint.set(new_position, timeout=timeout())
 
     async def prepare_to_fly(
-        self, name: str, value: FlyMotorInfo, previous_ctx: SimMotorPrepareCtx | None
-    ) -> AsyncGenerator[SimMotorPrepareCtx | WatcherUpdate, None]:
+        self, name: str, value: FlyMotorInfo, previous_ctx: _SimMotorPrepareCtx | None
+    ) -> AsyncGenerator[_SimMotorPrepareCtx | WatcherUpdate, None]:
         """Work out the run-up and run-down positions, then move to the run-up start.
 
         Progress of the move is reported.
         """
         acceleration_time = await self.acceleration_time.get_value()
-        ctx = SimMotorPrepareCtx(
+        ctx = _SimMotorPrepareCtx(
             start=value.ramp_up_start_pos(acceleration_time),
             end=value.ramp_down_end_pos(acceleration_time),
             acceleration_time=acceleration_time,
@@ -93,7 +93,7 @@ class SimMotorLogic(
         await self.velocity.set(value.speed)
 
     async def fly(
-        self, ctx: SimMotorPrepareCtx
+        self, ctx: _SimMotorPrepareCtx
     ) -> AsyncGenerator[KICKED_OFF | WatcherUpdate, None]:
         """Move from the run-up start to the run-down end, reporting progress.
 
@@ -113,7 +113,7 @@ class SimMotorLogic(
 class SimMotor(
     StandardReadable,
     StandardMovable[float],
-    StandardFlyable[FlyMotorInfo, SimMotorPrepareCtx],
+    StandardFlyable[FlyMotorInfo, _SimMotorPrepareCtx],
 ):
     """For usage when simulating a motor.
 
