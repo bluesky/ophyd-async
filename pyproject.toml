@@ -40,7 +40,8 @@ demo = [
     "ipython",
     "matplotlib",
     "pyqt6 < 6.10", # 6.10+ needs glibc 2.34; keep dev installable on RHEL8-era hosts
-    "pytest"
+    "pytest",
+    "fastcs[epicspva]>=0.14.5",
 ]
 
 [dependency-groups]
@@ -187,9 +188,10 @@ commands = [
         # passes each --cov= straight through as Coverage(source=[...]), and a
         # package name only matches files that were actually *imported* under
         # that dotted name in the measured process. _ioc.py/_tango_device_servers.py
-        # (ophyd_async.epics/tango .testing/.demo) are deliberately run *by file
-        # path* as standalone subprocess scripts - see their own docstrings - so
-        # they load as `__main__`, not under their ophyd_async.* name, and the
+        # (ophyd_async.epics/tango .testing/.demo) and _fastcs_server.py
+        # (ophyd_async.fastcs.demo) are deliberately run *by file path* as
+        # standalone subprocess scripts - see their own docstrings - so they
+        # load as `__main__`, not under their ophyd_async.* name, and the
         # package-name source spec alone can never match them. Path-based source
         # matches by file location instead, so it isn't fooled by that.
         "--cov=src",
@@ -299,14 +301,16 @@ source_modules = [
     "ophyd_async.tango.*",
 ]
 ignore_imports = [
-    # epics.testing._launch.start_ioc and tango.testing._launch.
-    # start_tango_device_servers both wrap the shared ManagedSubprocess/
+    # epics.testing._launch.start_ioc, tango.testing._launch.
+    # start_tango_device_servers and fastcs.testing._launch.
+    # start_fastcs_server all wrap the shared ManagedSubprocess/
     # start_subprocess helpers in ophyd_async.testing, which is otherwise
     # off-limits at runtime.
     "ophyd_async.*.testing.* -> ophyd_async.testing",
-    # epics.demo.__main__ and tango.demo.__main__ are tutorial entry points,
-    # not real runtime code - they use ophyd_async.testing to spin up a fake
-    # IOC/device servers to demo against, same as the testing modules above.
+    # epics.demo.__main__, tango.demo.__main__ and fastcs.demo.__main__ are
+    # tutorial entry points, not real runtime code - they use ophyd_async.testing
+    # to spin up a fake IOC/device servers/FastCS server to demo against, same as
+    # the testing modules above.
     "ophyd_async.*.demo.* -> ophyd_async.testing",
 ]
 
