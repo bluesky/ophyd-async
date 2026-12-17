@@ -1109,6 +1109,14 @@ async def test_child_readable_hints_merged(tmp_path):
     assert "det" in det.hints["fields"]
 
 
+def test_trigger_logic_defining_config_sigs_raises_type_error():
+    with pytest.raises(TypeError, match="defines config_sigs"):
+
+        class StaleTriggerLogic(DetectorTriggerLogic):
+            def config_sigs(self):
+                return set()
+
+
 async def test_trigger_logic_not_implemented_errors():
     """Test NotImplementedError for unimplemented DetectorTriggerLogic methods."""
     logic = DetectorTriggerLogic()

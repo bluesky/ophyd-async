@@ -141,7 +141,6 @@ class DetectorTriggerLogic:
     trigger modes and manage exposure parameters.
 
     The class manages:
-    - Configuration signals that should appear in detector metadata
     - Deadtime calculations based on detector configuration
     - Preparation for internal (self-triggered) exposures
     - Preparation for external edge-triggered exposures
@@ -152,6 +151,14 @@ class DetectorTriggerLogic:
     mode the detector supports, and `get_deadtime` if it supports external
     triggering.
     """
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+        if "config_sigs" in cls.__dict__:
+            raise TypeError(
+                f"{cls.__name__} defines config_sigs, which DetectorTriggerLogic no "
+                "longer calls: register those signals as CONFIG_SIGNAL instead"
+            )
 
     def get_deadtime(self, config_values: SignalDict) -> float:
         """Return the deadtime in seconds for the detector.
