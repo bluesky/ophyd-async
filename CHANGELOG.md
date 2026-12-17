@@ -9,6 +9,7 @@
 ### Added
 
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
+- `NDStatsIO` exposes the horizontal and vertical centroid readbacks as `centroid_x` and `centroid_y`.
 
 ### Fixed
 
