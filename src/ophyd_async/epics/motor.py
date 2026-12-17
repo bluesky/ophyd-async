@@ -98,7 +98,7 @@ class UseSetMode(StrictEnum):
 
 
 @dataclass(frozen=True)
-class MotorPrepareCtx:
+class _MotorPrepareCtx:
     """What a motor fly scan needs after `prepare_to_fly` has worked it out."""
 
     #: Where to start from: the start position with the run-up distance added.
@@ -113,14 +113,14 @@ class MotorPrepareCtx:
 
 @dataclass
 class MotorFlyableMovableLogic(
-    MovableLogic[float], FlyableLogic[FlyMotorInfo, MotorPrepareCtx]
+    MovableLogic[float], FlyableLogic[FlyMotorInfo, _MotorPrepareCtx]
 ):
     """Combined move + fly logic for a motor record.
 
     A single logic object backs a `Motor`'s `logic`:
     it implements `MovableLogic` (the motor-record move, limit and timeout logic)
     and `FlyableLogic` (the fly hooks, which reuse `move`/`check_move` and carry
-    all per-scan state in a `MotorPrepareCtx` rather than on the logic).
+    all per-scan state in a `_MotorPrepareCtx` rather than on the logic).
     """
 
     motor_stop: SignalW[int]
@@ -225,8 +225,8 @@ class MotorFlyableMovableLogic(
             )
 
     async def prepare_to_fly(
-        self, name: str, value: FlyMotorInfo, previous_ctx: MotorPrepareCtx | None
-    ) -> AsyncGenerator[MotorPrepareCtx | WatcherUpdate, None]:
+        self, name: str, value: FlyMotorInfo, previous_ctx: _MotorPrepareCtx | None
+    ) -> AsyncGenerator[_MotorPrepareCtx | WatcherUpdate, None]:
         """Check the scan is possible, then move to the beginning of the run-up.
 
         Progress of the move is reported.
@@ -245,7 +245,7 @@ class MotorFlyableMovableLogic(
         start = value.ramp_up_start_pos(acceleration_time)
         end = value.ramp_down_end_pos(acceleration_time)
         await asyncio.gather(self.check_move(start), self.check_move(end))
-        yield MotorPrepareCtx(
+        yield _MotorPrepareCtx(
             start=start,
             end=end,
             acceleration_time=acceleration_time,
@@ -264,7 +264,7 @@ class MotorFlyableMovableLogic(
         await self.velocity.set(value.speed)
 
     async def fly(
-        self, ctx: MotorPrepareCtx
+        self, ctx: _MotorPrepareCtx
     ) -> AsyncGenerator[KICKED_OFF | WatcherUpdate, None]:
         """Move from the run-up start to the run-down end, reporting progress.
 
@@ -349,7 +349,7 @@ class VeloAndAcclRespectingMotorMock(DeviceMock["Motor"]):
 @default_mock_class(InstantMotorMock)
 class Motor(
     StandardMovable[float],
-    StandardFlyable[FlyMotorInfo, MotorPrepareCtx],
+    StandardFlyable[FlyMotorInfo, _MotorPrepareCtx],
     StandardReadable,
 ):
     """Device that moves a motor record."""
