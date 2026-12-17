@@ -1,4 +1,5 @@
-from collections.abc import Iterable, Sequence
+import warnings
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Annotated as A
 from typing import TypeVar
 
@@ -231,6 +232,11 @@ class NDPluginBaseIO(NDArrayBaseIO):
 
     This mirrors the interface provided by ADCore/db/NDPluginBase.template.
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginDriver.html
+
+    :param plugins:
+        Plugins attached to this one, such as a time series plugin fed by a stats
+        plugin, each added as a child under its key. Use `get_plugin` to get one
+        back with its type.
     """
 
     nd_array_port: A[SignalRW[str], PvSuffix.rbv("NDArrayPort")]
@@ -255,6 +261,54 @@ class NDPluginBaseIO(NDArrayBaseIO):
     sort_free: A[SignalR[int], PvSuffix("SortFree")]
     dropped_output_arrays: A[SignalRW[int], PvSuffix.rbv("DroppedOutputArrays")]
     disordered_arrays: A[SignalRW[int], PvSuffix.rbv("DisorderedArrays")]
+
+    def __init__(
+        self,
+        prefix: str = "",
+        with_pvi: bool = False,
+        name: str = "",
+        connector: DeviceConnector | None = None,
+        plugins: Mapping[str, "NDPluginBaseIO"] | None = None,
+    ):
+        for plugin_name, plugin in (plugins or {}).items():
+            if hasattr(self, plugin_name) or any(
+                plugin_name in getattr(cls, "__annotations__", {})
+                for cls in type(self).__mro__
+            ):
+                raise ValueError(
+                    f"Cannot attach plugin '{plugin_name}' to {type(self).__name__}, "
+                    "it already has a child with that name"
+                )
+            setattr(self, plugin_name, plugin)
+        super().__init__(prefix, with_pvi, name, connector)
+
+    def get_plugin(
+        self, name: str, plugin_type: type[NDPluginBaseIOT] | None = None
+    ) -> NDPluginBaseIOT:
+        """Get an attached plugin by name and type.
+
+        :param name: Name the plugin was attached under
+        :param plugin_type: Expected type of the plugin, defaults to `NDPluginBaseIO`
+        :return: The plugin instance
+        :raises AttributeError: If the plugin does not exist
+        :raises TypeError: If the plugin is not of the expected type
+        """
+        return _get_plugin(self, name, plugin_type or NDPluginBaseIO)  # type: ignore
+
+
+def _get_plugin(
+    device: Device, name: str, plugin_type: type[NDPluginBaseIOT]
+) -> NDPluginBaseIOT:
+    """Get the plugin attached to a device under name, checking its type."""
+    plugin = getattr(device, name, None)
+    if plugin is None:
+        raise AttributeError(f"{device.name} has no plugin named '{name}'")
+    elif not isinstance(plugin, plugin_type):
+        raise TypeError(
+            f"Expected {device.name}.{name} to be a {plugin_type.__name__}, "
+            f"got {type(plugin).__name__}"
+        )
+    return plugin
 
 
 class NDROIIO(NDPluginBaseIO):
@@ -425,11 +479,18 @@ class NDROIStatIO(NDPluginBaseIO):
 
     reset_all: A[SignalRW[bool], PvSuffix("ResetAll")]
 
-    def __init__(self, prefix, num_channels=8, with_pvi=False, name=""):
+    def __init__(
+        self,
+        prefix,
+        num_channels=8,
+        with_pvi=False,
+        name="",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
+    ):
         self.channels = DeviceVector(
             {i: NDROIStatNIO(f"{prefix}{i}:") for i in range(1, num_channels + 1)}
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDTimeSeriesAcquireMode(StrictEnum):
@@ -480,11 +541,12 @@ class NDTimeSeriesIO(NDPluginBaseIO):
         num_channels: int = 0,
         with_pvi: bool = False,
         name: str = "",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
     ):
         self.channels = DeviceVector(
             {i: NDTimeSeriesNIO(f"{prefix}{i}:") for i in range(1, num_channels + 1)}
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDCBFlushOnSoftTrgMode(StrictEnum):
@@ -540,6 +602,10 @@ class NDProcessFilterType(StrictEnum):
 class NDProcessIO(NDPluginBaseIO):
     """Plugin for processing NDArray data.
 
+    :param tiff_suffix:
+        Deprecated, attach the TIFF plugin that loads background and flat field
+        files with `plugins={"tiff": NDFileTIFFIO(prefix + tiff_suffix)}` instead.
+
     This mirrors the interface provided by ADCore/db/NDProcess.template.
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginProcess.html
     """
@@ -593,16 +659,32 @@ class NDProcessIO(NDPluginBaseIO):
     f_scale: A[SignalRW[float], PvSuffix.rbv("FScale")]
     r_offset: A[SignalRW[float], PvSuffix.rbv("ROffset")]
 
-    def __init__(self, prefix: str, name: str = "", tiff_suffix: str | None = None):
-        # Process Plugin has a tiff plugin for loading background and FF files
-        self.tiff = (
-            NDPluginFileIO(prefix + tiff_suffix) if tiff_suffix is not None else None
-        )
+    def __init__(
+        self,
+        prefix: str,
+        name: str = "",
+        tiff_suffix: str | None = None,
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
+    ):
+        plugins = dict(plugins or {})
+        if tiff_suffix is not None:
+            warnings.warn(
+                "tiff_suffix is deprecated, pass "
+                "plugins={'tiff': NDFileTIFFIO(prefix + tiff_suffix)} instead",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            if "tiff" in plugins:
+                raise ValueError("Pass either tiff_suffix or plugins['tiff'], not both")
+            plugins["tiff"] = NDFileTIFFIO(prefix + tiff_suffix)
+        elif "tiff" not in plugins:
+            # Until tiff_suffix is removed, keep tiff as None when there isn't one
+            self.tiff = None
         # Recursive filter coefficients OC1-4, FC1-4 and RC1-2
         self.oc = _rw_rbv_vector(float, prefix + "OC{}", range(1, 5))
         self.fc = _rw_rbv_vector(float, prefix + "FC{}", range(1, 5))
         self.rc = _rw_rbv_vector(float, prefix + "RC{}", range(1, 3))
-        super().__init__(prefix, name=name)
+        super().__init__(prefix, name=name, plugins=plugins)
 
 
 # Codec/compression classes
@@ -694,11 +776,18 @@ class NDAttributeIO(NDPluginBaseIO):
 
     reset: A[SignalRW[bool], PvSuffix("Reset")]
 
-    def __init__(self, prefix, num_channels=8, with_pvi=False, name=""):
+    def __init__(
+        self,
+        prefix,
+        num_channels=8,
+        with_pvi=False,
+        name="",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
+    ):
         self.channels = DeviceVector(
             {i: NDAttributeNIO(f"{prefix}{i}:") for i in range(1, num_channels + 1)}
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDAttrPlotDataIO(Device):
@@ -747,6 +836,7 @@ class NDAttrPlotIO(NDPluginBaseIO):
         data_blocks: Sequence[tuple[str, int]] = (),
         with_pvi: bool = False,
         name: str = "",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
     ):
         self.attrs = DeviceVector(
             {i: epics_signal_r(str, f"{prefix}Attr{i}") for i in range(num_attributes)}
@@ -757,7 +847,7 @@ class NDAttrPlotIO(NDPluginBaseIO):
                 for i, (axis, index) in enumerate(data_blocks)
             }
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDColorConvertFalseColor(StrictEnum):
@@ -815,13 +905,20 @@ class NDGatherIO(NDPluginBaseIO):
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginGather.html
     """
 
-    def __init__(self, prefix, num_inputs=8, with_pvi=False, name=""):
+    def __init__(
+        self,
+        prefix,
+        num_inputs=8,
+        with_pvi=False,
+        name="",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
+    ):
         inputs = range(1, num_inputs + 1)
         self.nd_array_ports = _rw_rbv_vector(str, prefix + "NDArrayPort_{}", inputs)
         self.nd_array_addresses = _rw_rbv_vector(
             int, prefix + "NDArrayAddress_{}", inputs
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDOverlayShape(StrictEnum):
@@ -882,11 +979,18 @@ class NDOverlayIO(NDPluginBaseIO):
     max_size_x: A[SignalR[int], PvSuffix("MaxSizeX_RBV")]
     max_size_y: A[SignalR[int], PvSuffix("MaxSizeY_RBV")]
 
-    def __init__(self, prefix, num_channels=8, with_pvi=False, name=""):
+    def __init__(
+        self,
+        prefix,
+        num_channels=8,
+        with_pvi=False,
+        name="",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
+    ):
         self.channels = DeviceVector(
             {i: NDOverlayNIO(f"{prefix}{i}:") for i in range(1, num_channels + 1)}
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDPosPluginMode(StrictEnum):
@@ -945,12 +1049,13 @@ class NDPvaIO(NDPluginBaseIO):
         prefix: str,
         image_pv: str | None = None,
         name: str = "",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
     ):
         if image_pv is None:
             image_pv = prefix + "Image"
         # NTNDArrays are only available over pvAccess, so replace any protocol
         self.image = epics_signal_r(np.ndarray, "pva://" + image_pv.split("://", 1)[-1])
-        super().__init__(prefix, name=name)
+        super().__init__(prefix, name=name, plugins=plugins)
 
 
 class NDScatterMethod(SubsetEnum):
@@ -984,11 +1089,12 @@ class NDStdArraysIO(NDPluginBaseIO):
         prefix: str,
         dtype: type[np.number] = np.uint8,
         name: str = "",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
     ):
         self.array_data: SignalR[Array1D[np.number]] = epics_signal_r(
             Array1D[dtype], f"{prefix}ArrayData"
         )
-        super().__init__(prefix, name=name)
+        super().__init__(prefix, name=name, plugins=plugins)
 
 
 class NDTransformType(StrictEnum):
@@ -1150,7 +1256,13 @@ class NDFileHDF5IO(NDPluginFileIO):
     chunk_size_auto: A[SignalRW[bool], PvSuffix.rbv("ChunkSizeAuto")]
     jpeg_quality: A[SignalRW[int], PvSuffix.rbv("JPEGQuality")]
 
-    def __init__(self, prefix: str = "", with_pvi: bool = False, name: str = ""):
+    def __init__(
+        self,
+        prefix: str = "",
+        with_pvi: bool = False,
+        name: str = "",
+        plugins: Mapping[str, NDPluginBaseIO] | None = None,
+    ):
         # Extra dimensions are keyed 0-9, which correspond to the N, X, Y, 3-9
         # suffixes of their PVs
         suffixes = dict(enumerate(["N", "X", "Y", *map(str, range(3, 10))]))
@@ -1187,7 +1299,7 @@ class NDFileHDF5IO(NDPluginFileIO):
                 for i, s in suffixes.items()
             }
         )
-        super().__init__(prefix, with_pvi, name)
+        super().__init__(prefix, with_pvi, name, plugins=plugins)
 
 
 class NDFileJPEGIO(NDPluginFileIO):
