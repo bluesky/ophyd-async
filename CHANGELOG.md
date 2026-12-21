@@ -5,11 +5,15 @@
 ### Added
 
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
-- An areaDetector plugin IO takes `plugins` to attach other plugins to it, in the same way as `AreaDetector`, such as `NDStatsIO("P:Stats1:", plugins={"ts": NDTimeSeriesIO("P:Stats1:TS:")})`. `get_plugin(name, plugin_type)` gets one back with its type. A plugin with the same name as an existing child raises `ValueError`.
+- `NDProcessWithTIFFIO`, an `NDProcessIO` with the `NDFileTIFFIO` the IOC loads at `TIFF:` to read background and flat field files, as `tiff`.
+
+### Changed
+
+- `read_background_tiff_seq` and `read_flat_field_tiff_seq` move from `NDProcessIO` to `NDProcessWithTIFFIO`, as they do nothing without a TIFF plugin. `NDProcessIO` has no `tiff` child unless given the deprecated `tiff_suffix`.
 
 ### Deprecated
 
-- `NDProcessIO(tiff_suffix=...)`: pass `plugins={"tiff": NDFileTIFFIO(prefix + tiff_suffix)}` instead.
+- `NDProcessIO(tiff_suffix=...)`: use `NDProcessWithTIFFIO` instead.
 
 ### Fixed
 
