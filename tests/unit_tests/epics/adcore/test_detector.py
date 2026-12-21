@@ -6,7 +6,7 @@ from ophyd_async.core import (
     init_devices,
     set_mock_value,
 )
-from ophyd_async.epics import adcore
+from ophyd_async.epics import adcore, adsimdetector
 
 
 @pytest.mark.parametrize(
@@ -185,3 +185,21 @@ def test_plugins_proc_is_reserved_for_proc_suffix(proc_suffix: str | None):
         adcore.plugins_with_proc(
             {"proc": adcore.NDProcessIO("PREFIX:PROC:")}, "PREFIX:", proc_suffix
         )
+
+
+@pytest.mark.parametrize(
+    "detector_cls", [adcore.ContAcqDetector, adsimdetector.SimDetector]
+)
+@pytest.mark.parametrize(
+    "kwargs, proc_cls",
+    [
+        ({}, adcore.NDProcessWithTIFFIO),
+        ({"proc_with_tiff": False}, adcore.NDProcessIO),
+    ],
+)
+def test_proc_with_tiff(detector_cls, kwargs: dict, proc_cls: type):
+    det = detector_cls("PREFIX:", proc_suffix="PROC:", **kwargs)
+    proc = det.get_plugin("proc", adcore.NDProcessIO)
+    assert type(proc) is proc_cls
+    if proc_cls is adcore.NDProcessWithTIFFIO:
+        assert proc.tiff.file_path.source == "ca://PREFIX:PROC:TIFF:FilePath_RBV"

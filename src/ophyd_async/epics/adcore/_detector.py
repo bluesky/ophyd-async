@@ -17,6 +17,7 @@ from ._io import (
     NDPluginBaseIO,
     NDPluginBaseIOT,
     NDProcessIO,
+    NDProcessWithTIFFIO,
 )
 from ._trigger_logic import ADContAcqTriggerLogic
 
@@ -86,12 +87,17 @@ def plugins_with_proc(
     plugins: Mapping[str, NDPluginBaseIO] | None,
     prefix: str,
     proc_suffix: str | None,
+    proc_with_tiff: bool = False,
 ) -> tuple[dict[str, NDPluginBaseIO], NDProcessIO | None]:
     """Add a process plugin made from proc_suffix to plugins.
 
     :param plugins: The caller's plugins, which must not include "proc"
     :param prefix: The detector's PV prefix
     :param proc_suffix: The process plugin's PV suffix, if it has one
+    :param proc_with_tiff:
+        Create the process plugin as an NDProcessWithTIFFIO, with the TIFF plugin
+        the IOC loads at `TIFF:` to read background and flat field files,
+        defaults to False
     :returns: The plugins with "proc" added, and the process plugin
     """
     plugins = dict(plugins or {})
@@ -99,8 +105,9 @@ def plugins_with_proc(
         msg = "Pass proc_suffix to add a process plugin, not plugins['proc']"
         raise ValueError(msg)
     proc = None
+    proc_cls = NDProcessWithTIFFIO if proc_with_tiff else NDProcessIO
     if proc_suffix:
-        proc = NDProcessIO(prefix + proc_suffix)
+        proc = proc_cls(prefix + proc_suffix)
         plugins["proc"] = proc
     return plugins, proc
 
@@ -114,6 +121,10 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
     :param driver_suffix: Suffix for the driver PV, defaults to "cam1:"
     :param cb_suffix: Suffix for the circular buffer plugin PV, defaults to "CB1:"
     :param proc_suffix: Suffix for the NDProcessIO plugin PV, if any, defaults to None
+    :param proc_with_tiff:
+        Create the process plugin as an NDProcessWithTIFFIO, with the TIFF plugin
+        the IOC loads at `TIFF:` to read background and flat field files,
+        defaults to True
     :param num_frames_to_skip:
         Incoming frames to skip before each CB gate opening, defaults to 0
     :param plugins:
@@ -131,6 +142,7 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
         driver_suffix: str = "cam1:",
         cb_suffix: str = "CB1:",
         proc_suffix: str | None = None,
+        proc_with_tiff: bool = True,
         num_frames_to_skip: int = 0,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
@@ -138,7 +150,9 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
     ) -> None:
         driver = driver_cls(prefix + driver_suffix)
         cb_plugin = NDCircularBuffIO(prefix + cb_suffix)
-        plugins, proc = plugins_with_proc(plugins, prefix, proc_suffix)
+        plugins, proc = plugins_with_proc(
+            plugins, prefix, proc_suffix, proc_with_tiff=proc_with_tiff
+        )
         super().__init__(
             driver,
             prefix,
