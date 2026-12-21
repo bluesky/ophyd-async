@@ -113,7 +113,7 @@ async def test_prepare_exposures(
     ("exposures_per_collection", "filter_type", "expected_filter"),
     [
         # None keeps the filter type pre-configured in the IOC (AVERAGE)
-        (1, None, adcore.NDProcessFilterType.AVERAGE),
+        (5, None, adcore.NDProcessFilterType.AVERAGE),
         (5, adcore.NDProcessFilterType.AVERAGE, adcore.NDProcessFilterType.AVERAGE),
         (10, adcore.NDProcessFilterType.SUM, adcore.NDProcessFilterType.SUM),
         (
@@ -150,7 +150,14 @@ async def test_prepare_filter(
     assert await process_plugin.filter_type.get_value() == expected_filter
 
 
+@pytest.mark.parametrize("with_plugin", [True, False])
+async def test_prepare_filter_for_one_exposure_leaves_plugin_alone(
+    process_plugin: adcore.NDProcessIO, with_plugin: bool
+):
+    await adcore.prepare_filter(process_plugin if with_plugin else None, num_filter=1)
+    assert get_mock(process_plugin).mock_calls == []
+
+
 async def test_prepare_filter_without_plugin():
-    await adcore.prepare_filter(None, num_filter=1)
     with pytest.raises(ValueError, match="Process plugin must be provided"):
         await adcore.prepare_filter(None, num_filter=2)

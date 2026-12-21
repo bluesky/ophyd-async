@@ -26,7 +26,7 @@ from .adcore import (
     AreaDetector,
     NDPluginBaseIO,
     NDProcessIO,
-    plugins_with_proc,
+    find_proc_plugin,
     prepare_exposures,
     prepare_filter,
     trigger_info_from_driver,
@@ -154,14 +154,10 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
         based on camera model.
     :param trigger_source:
         Camera input line to use for external triggers, defaults to `Line1`.
-    :param proc_suffix: If provided, an NDProcessIO plugin is created at this suffix
-    :param proc_with_tiff:
-        Create the process plugin as an NDProcessWithTIFFIO, with the TIFF plugin
-        the IOC loads at `TIFF:` to read background and flat field files,
-        defaults to True
     :param plugins:
-        Additional areaDetector plugins to include. "proc" is reserved: use
-        proc_suffix instead.
+        Additional areaDetector plugins to include. The `NDProcessIO` called
+        "proc", or failing that the first one, is used to filter exposures into
+        collections.
     :param config_sigs: Additional signals to include in configuration
     :param name: Name for the detector device
     """
@@ -173,16 +169,12 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
         driver_suffix="cam1:",
         override_deadtime: float | None = None,
         trigger_source: VimbaTriggerSource = VimbaTriggerSource.LINE1,
-        proc_suffix: str | None = None,
-        proc_with_tiff: bool = True,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
         name: str = "",
     ) -> None:
         driver = VimbaDriverIO(prefix + driver_suffix)
-        plugins, proc = plugins_with_proc(
-            plugins, prefix, proc_suffix, proc_with_tiff=proc_with_tiff
-        )
+        proc = find_proc_plugin(plugins)
         super().__init__(
             driver,
             prefix,

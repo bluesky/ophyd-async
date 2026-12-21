@@ -6,6 +6,7 @@ from ophyd_async.core import (
     DetectorTriggerLogic,
     SignalR,
     StandardDetector,
+    logger,
 )
 
 from ._acquire_logic import ADContAcqAcquireLogic
@@ -17,7 +18,6 @@ from ._io import (
     NDPluginBaseIO,
     NDPluginBaseIOT,
     NDProcessIO,
-    NDProcessWithTIFFIO,
 )
 from ._trigger_logic import ADContAcqTriggerLogic
 
@@ -83,33 +83,34 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
         return plugin
 
 
-def plugins_with_proc(
+def find_proc_plugin(
     plugins: Mapping[str, NDPluginBaseIO] | None,
-    prefix: str,
-    proc_suffix: str | None,
-    proc_with_tiff: bool = False,
-) -> tuple[dict[str, NDPluginBaseIO], NDProcessIO | None]:
-    """Add a process plugin made from proc_suffix to plugins.
+) -> NDProcessIO | None:
+    """Find the process plugin to filter exposures into collections with.
 
-    :param plugins: The caller's plugins, which must not include "proc"
-    :param prefix: The detector's PV prefix
-    :param proc_suffix: The process plugin's PV suffix, if it has one
-    :param proc_with_tiff:
-        Create the process plugin as an NDProcessWithTIFFIO, with the TIFF plugin
-        the IOC loads at `TIFF:` to read background and flat field files,
-        defaults to False
-    :returns: The plugins with "proc" added, and the process plugin
+    This is the plugin called "proc", or failing that the first `NDProcessIO`
+    in `plugins`, with a warning. Only the detector's trigger logic uses it, so
+    it stays under its own name in `plugins`.
+
+    :param plugins: The detector's plugins
+    :returns: The process plugin, or None if there isn't one
+    :raises TypeError: If the plugin called "proc" is not an `NDProcessIO`
     """
-    plugins = dict(plugins or {})
+    plugins = plugins or {}
     if "proc" in plugins:
-        msg = "Pass proc_suffix to add a process plugin, not plugins['proc']"
-        raise ValueError(msg)
-    proc = None
-    proc_cls = NDProcessWithTIFFIO if proc_with_tiff else NDProcessIO
-    if proc_suffix:
-        proc = proc_cls(prefix + proc_suffix)
-        plugins["proc"] = proc
-    return plugins, proc
+        proc = plugins["proc"]
+        if not isinstance(proc, NDProcessIO):
+            msg = f"plugins['proc'] must be an NDProcessIO, got {type(proc).__name__}"
+            raise TypeError(msg)
+        return proc
+    for name, plugin in plugins.items():
+        if isinstance(plugin, NDProcessIO):
+            logger.warning(
+                f"No plugin called 'proc', so using plugins['{name}'] to filter "
+                "exposures into collections. Call it 'proc' to silence this warning"
+            )
+            return plugin
+    return None
 
 
 class ContAcqDetector(AreaDetector[ADBaseIOT]):
@@ -120,16 +121,12 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
     :param driver_cls: IO class for the driver, defaults to ADBaseIO
     :param driver_suffix: Suffix for the driver PV, defaults to "cam1:"
     :param cb_suffix: Suffix for the circular buffer plugin PV, defaults to "CB1:"
-    :param proc_suffix: Suffix for the NDProcessIO plugin PV, if any, defaults to None
-    :param proc_with_tiff:
-        Create the process plugin as an NDProcessWithTIFFIO, with the TIFF plugin
-        the IOC loads at `TIFF:` to read background and flat field files,
-        defaults to True
     :param num_frames_to_skip:
         Incoming frames to skip before each CB gate opening, defaults to 0
     :param plugins:
-        Additional areaDetector plugins to include. "proc" is reserved: use
-        proc_suffix instead.
+        Additional areaDetector plugins to include. The `NDProcessIO` called
+        "proc", or failing that the first one, is used to filter exposures into
+        collections.
     :param config_sigs: Additional signals to include in configuration
     :param name: Name for the detector device
     """
@@ -141,8 +138,6 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
         driver_cls: type[ADBaseIOT] = ADBaseIO,
         driver_suffix: str = "cam1:",
         cb_suffix: str = "CB1:",
-        proc_suffix: str | None = None,
-        proc_with_tiff: bool = True,
         num_frames_to_skip: int = 0,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
@@ -150,16 +145,14 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
     ) -> None:
         driver = driver_cls(prefix + driver_suffix)
         cb_plugin = NDCircularBuffIO(prefix + cb_suffix)
-        plugins, proc = plugins_with_proc(
-            plugins, prefix, proc_suffix, proc_with_tiff=proc_with_tiff
-        )
+        proc = find_proc_plugin(plugins)
         super().__init__(
             driver,
             prefix,
             *writer_factories,
             acquire_logic=ADContAcqAcquireLogic(driver, cb_plugin, num_frames_to_skip),
             trigger_logic=ADContAcqTriggerLogic(driver, cb_plugin, proc),
-            plugins={**plugins, "cb": cb_plugin},
+            plugins={**(plugins or {}), "cb": cb_plugin},
             config_sigs=config_sigs,
             name=name,
         )

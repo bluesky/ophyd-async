@@ -4,6 +4,7 @@
 
 ### Breaking changes
 
+- areaDetector detectors no longer take `proc_suffix`, and `plugins_with_proc` is replaced by `find_proc_plugin`. Pass the process plugin in `plugins` instead, such as `plugins={"proc": NDProcessIO(prefix + "PROC:")}`, which also lets it be an `NDProcessWithTIFFIO`. The `NDProcessIO` called `"proc"` is used to filter exposures into collections, or failing that the first `NDProcessIO`, with a warning.
 - `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
 
 ### Added
@@ -13,8 +14,8 @@
 
 ### Changed
 
+- `prepare_filter`, and so an areaDetector's `prepare()`, leaves the process plugin as it is for 1 exposure per collection, rather than enabling it with a filter of 1. A filter an earlier `prepare()` enabled for more exposures stays enabled, so disable it before taking 1 exposure per collection.
 - `read_background_tiff_seq` and `read_flat_field_tiff_seq` move from `NDProcessIO` to `NDProcessWithTIFFIO`, as they do nothing without a TIFF plugin. `NDProcessIO` has no `tiff` child unless given the deprecated `tiff_suffix`.
-- A detector given `proc_suffix` makes its process plugin an `NDProcessWithTIFFIO`, so it also connects to the TIFF plugin at `<proc_suffix>TIFF:`. Pass `proc_with_tiff=False` for a plain `NDProcessIO` if the IOC does not load one. `plugins_with_proc` takes `proc_with_tiff` too, defaulting to `False`.
 
 ### Deprecated
 

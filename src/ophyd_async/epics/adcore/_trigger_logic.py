@@ -54,14 +54,17 @@ async def prepare_filter(
 ) -> None:
     """Prepare the AD process plugin for a given number of images to filter.
 
+    A single image needs no filtering, so the plugin is left as it is. This
+    means a filter enabled for more images by an earlier call is not disabled.
+
     :param process_plugin: The NDProcessIO plugin instance (optional)
     :param num_filter: Number of images to filter (default: 1)
     :param filter_type: Type of filter to apply (optional)
     """
+    # prepare() always calls this, so a single exposure leaves the plugin alone
+    if num_filter == 1:
+        return
     if process_plugin is None:
-        # prepare() always calls this, so a single exposure needs no plugin
-        if num_filter == 1:
-            return
         raise ValueError("Process plugin must be provided to setup filtering!")
 
     # Clear any already ingested frames

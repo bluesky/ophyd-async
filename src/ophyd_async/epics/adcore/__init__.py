@@ -11,7 +11,7 @@ from ._data_logic import (
     NDArrayDescription,
     PluginSignalDataLogic,
 )
-from ._detector import AreaDetector, ContAcqDetector, plugins_with_proc
+from ._detector import AreaDetector, ContAcqDetector, find_proc_plugin
 from ._io import (
     NDFFTIO,
     NDROIIO,
@@ -174,7 +174,7 @@ __all__ = [
     # Detector
     "AreaDetector",
     "ContAcqDetector",
-    "plugins_with_proc",
+    "find_proc_plugin",
     # NDAttributes
     "NDAttributeDataType",
     "NDAttributePvDbrType",
