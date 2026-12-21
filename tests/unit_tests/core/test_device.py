@@ -1,7 +1,10 @@
 import asyncio
+import gc
 import os
 import time
-import traceback
+import weakref
+from types import SimpleNamespace
+from typing import TypeVar
 from unittest.mock import AsyncMock, MagicMock, Mock, call
 
 import pytest
@@ -72,7 +75,10 @@ class DummyBaseDevice(Device):
         super().__init__()
 
     async def connect(
-        self, mock=False, timeout=DEFAULT_TIMEOUT, force_reconnect: bool = False
+        self,
+        mock: bool | DeviceMock = False,
+        timeout: float = DEFAULT_TIMEOUT,
+        force_reconnect: bool = False,
     ):
         self.connected = True
 
@@ -132,7 +138,8 @@ def test_reserved_attr_allowed_by_env_var(monkeypatch, value):
     device = Device()
     mock = AsyncMock()
     device.set = mock
-    assert device.set is mock
+    # reserved name, set through the escape hatch under test
+    assert device.set is mock  # pyright: ignore[reportAttributeAccessIssue]
 
 
 @pytest.mark.parametrize("value", ["NO", "", "true", "1"])
@@ -146,7 +153,8 @@ def test_reserved_attr_still_raises_when_env_var_not_yes(monkeypatch, value):
 def test_set_mock_attr_overrides_reserved_name_and_returns_mock():
     device = Device()
     mock = set_mock_attr(device, "set", AsyncMock())
-    assert device.set is mock
+    # reserved name, set through the escape hatch under test
+    assert device.set is mock  # pyright: ignore[reportAttributeAccessIssue]
 
 
 async def test_device_connect_missing_connector() -> None:
@@ -706,12 +714,62 @@ async def test_connect_again_applies_new_mock_choice(first, second):
     assert connected_with(root) == connected_with(fresh)
 
 
+def test_init_devices_does_not_keep_caller_locals_alive(RE):
+    class Thing:
+        pass
+
+    def make_devices_and_thing() -> weakref.ref:
+        with init_devices(mock=True):
+            parent = DummyDeviceGroup("parent")  # noqa: F841
+        thing = Thing()
+        return weakref.ref(thing)
+
+    gc.collect()
+    gc.disable()  # so only reference counting frees things
+    try:
+        ref = make_devices_and_thing()
+        assert ref() is None
+    finally:
+        gc.enable()
+
+
+@pytest.mark.parametrize(
+    "make_current_frame, match",
+    [
+        (lambda processor: None, "Can't get current frame"),
+        (
+            # Every frame up the stack has the processor as self
+            lambda processor: SimpleNamespace(
+                f_back=SimpleNamespace(f_locals={"self": processor}, f_back=None)
+            ),
+            "No previous frame to the one with self in it",
+        ),
+    ],
+)
+def test_init_devices_errors_if_caller_frame_is_none(
+    monkeypatch, make_current_frame, match
+):
+    processor = init_devices(mock=True)
+    monkeypatch.setattr(
+        "ophyd_async.core._init_devices.inspect.currentframe",
+        lambda: make_current_frame(processor),
+    )
+    with pytest.raises(RuntimeError, match=match):
+        with processor:
+            pass
+
+
 async def test_wait_for_connection():
     class DummyDeviceWithSleep(DummyBaseDevice):
         def __init__(self, name) -> None:
             self.set_name(name)
 
-        async def connect(self, mock=False, timeout=DEFAULT_TIMEOUT):
+        async def connect(
+            self,
+            mock: bool | DeviceMock = False,
+            timeout: float = DEFAULT_TIMEOUT,
+            force_reconnect: bool = False,
+        ):
             await asyncio.sleep(0.01)
             self.connected = True
 
@@ -733,11 +791,12 @@ async def test_wait_for_connection_propagates_error(
 
     with pytest.raises(NotConnectedError) as exc:
         await wait_for_connection(**failing_coros)
-        assert traceback.extract_tb(exc.__traceback__)[-1].name == "failing_coroutine"
+    assert list(exc.value.sub_errors) == ["failing"]
 
 
 async def test_device_log_has_correct_name():
     device = DummyBaseDevice()
+    assert device.log.extra is not None
     assert device.log.extra["ophyd_async_device_name"] == ""
     device.set_name("device")
     assert device.log.extra["ophyd_async_device_name"] == "device"
@@ -850,6 +909,14 @@ def test_setitem_with_non_device_value(collection_cls, key):
         collection[key] = "not_a_device"
 
 
+@pytest.mark.parametrize("key", ["a.b", "a:b"])
+def test_device_map_rejects_keys_with_dots_or_colons(key):
+    with pytest.raises(ValueError, match="must not contain"):
+        DeviceMap({key: Device()})
+    with pytest.raises(ValueError, match="must not contain"):
+        DeviceMap()[key] = Device()
+
+
 def test_device_map_bans_device_attributes():
     # A DeviceMap child must be set via `device_map[key] = child` so it gets a
     # string key; setting a Device as an attribute is rejected (but `parent`
@@ -902,6 +969,41 @@ def test_device_filler_appends_underscore_if_signal_shadows_protocol(
     assert hasattr(device, "collect_")
 
 
+class MapEntry(Device):
+    pass
+
+
+MapEntryT = TypeVar("MapEntryT", bound=Device)
+
+
+class GenericMap(DeviceMap[MapEntryT]):
+    pass
+
+
+class MapOfEntries(DeviceMap[MapEntry]):
+    pass
+
+
+class MapOfEntriesThroughGeneric(GenericMap[MapEntry]):
+    pass
+
+
+@pytest.mark.parametrize("map_class", [MapOfEntries, MapOfEntriesThroughGeneric])
+def test_device_filler_fills_a_device_map_entry_with_its_entry_type(map_class):
+    """Fill a DeviceMap subclass entry with its entry type, even via a generic base."""
+    device_map = map_class()
+    filler = DeviceFiller(
+        device=device_map,
+        signal_backend_factory=Mock,
+        device_connector_factory=Mock,
+        command_backend_factory=Mock,
+    )
+
+    filler.fill_child_device("entry", map_key="entry")
+
+    assert type(device_map["entry"]) is MapEntry
+
+
 class DummyDisconnectDevice(Device):
     async def connect(
         self, mock=False, timeout=DEFAULT_TIMEOUT, force_reconnect: bool = False
@@ -931,11 +1033,11 @@ async def test_device_processor_customization():
 
     with pytest.raises(NotConnectedError):
         async with DeviceProcessor(process_devices):
-            ok = DummyDeviceGroup("parent")
-            not_ok = DummyDisconnectDevice("not_ok")
+            ok = DummyDeviceGroup("parent")  # noqa: F841
+            not_ok = DummyDisconnectDevice("not_ok")  # noqa: F841
 
-    assert ok.name in registry
-    assert not_ok.name not in registry
+    assert "parent" in registry
+    assert "not_ok" not in registry
 
 
 def test_device_repr_and_str_with_name():

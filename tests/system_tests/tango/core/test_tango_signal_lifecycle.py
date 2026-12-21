@@ -85,13 +85,15 @@ from ophyd_async.core import (
     NotConnectedError,
     SignalRW,
     StandardReadable,
+    TriggerableCommand,
     YamlSettingsProvider,
 )
 from ophyd_async.plan_stubs import (
+    apply_readable_formats,
     apply_settings,
     ensure_connected,
-    retrieve_settings,
-    store_settings,
+    retrieve_snapshot,
+    store_snapshot,
 )
 from ophyd_async.tango.core import DevStateEnum, TangoDevice
 from ophyd_async.tango.testing import ExampleStrEnum, TangoTestDevice
@@ -108,6 +110,10 @@ LIFECYCLE_FIELDS = [
     "int32_spectrum",
     "float64_image",
 ]
+
+
+class _Resetter(TangoDevice):
+    reset_values: TriggerableCommand
 
 
 # Set the first time `reset_everything_device` actually does its (slow)
@@ -145,7 +151,7 @@ async def reset_everything_device(everything_device_trl: str) -> None:
     global _reset_everything_device_done
     if _reset_everything_device_done:
         return
-    resetter = TangoDevice(everything_device_trl, name="resetter")
+    resetter = _Resetter(everything_device_trl, name="resetter")
     await resetter.connect()
     await resetter.reset_values.trigger()
     await asyncio.sleep(1)
@@ -376,11 +382,13 @@ async def test_signal_error_paths(everything_device_trl: str):
 
     # Wrong Python type for a StrictEnum signal
     with pytest.raises(TypeError):
-        await device.strenum.set(0)
+        # deliberately wrong, tests the runtime check
+        await device.strenum.set(0)  # pyright: ignore[reportArgumentType]
 
     # Right type, not a valid choice
     with pytest.raises(ValueError):
-        await device.strenum.set("NOT_A_REAL_CHOICE")
+        # deliberately wrong, tests the runtime check
+        await device.strenum.set("NOT_A_REAL_CHOICE")  # pyright: ignore[reportArgumentType]
 
     # A well-formed TRL (real host:port, so PyTango accepts the syntax) but
     # for a device name nothing is serving
@@ -409,9 +417,11 @@ async def test_enum_set_accepts_name_value_and_member(
     device = TangoTestDevice(everything_device_trl, name="enum_converter")
     await device.connect()
     try:
-        await device.strenum.set("AAA")
+        # runtime coerces enum names and values, not part of the typed API
+        await device.strenum.set("AAA")  # pyright: ignore[reportArgumentType]
         await device.strenum.set(ExampleStrEnum.B)
-        await device.strenum.set(ExampleStrEnum.C.value)
+        # runtime coerces enum names and values, not part of the typed API
+        await device.strenum.set(ExampleStrEnum.C.value)  # pyright: ignore[reportArgumentType]
         await device.my_state.set(DevStateEnum.EXTRACT)
     finally:
         # Leave the server as documented-default for the next test/module.
@@ -434,7 +444,7 @@ async def test_retrieve_apply_store_settings(
     the device's current values back out, and assert the two files agree.
 
     Uses the curated `TangoTestDevice`, not the exhaustive procedural tier
-    above - `walk_rw_signals` (what `retrieve_settings`/`store_settings`
+    above - `walk_rw_signals` (what `retrieve_snapshot`/`store_snapshot`
     walk) only ever sees a device's *declared* signals, so settings
     save/apply is inherently about the declarative flavour, the same way
     mock-parity is (see this module's docstring) - there's no equivalent
@@ -461,16 +471,21 @@ async def test_retrieve_apply_store_settings(
 
     def a_plan():
         yield from ensure_connected(device)
-        settings = yield from retrieve_settings(
+        snapshot = yield from retrieve_snapshot(
             expected_provider, "test_yaml_save", device
         )
-        yield from apply_settings(settings)
-        yield from store_settings(tmp_provider, "test_file", device)
+        yield from apply_settings(snapshot.settings)
+        yield from apply_readable_formats(snapshot.device, snapshot.formats)
+        yield from store_snapshot(tmp_provider, "test_file", device)
         with open(tmp_path / "test_file.yaml") as actual_file:
-            with open(HERE / "test_yaml_save.yaml") as expected_file:
-                # If this test fails because you added/removed a field on
-                # TangoTestDevice, regenerate the golden file with:
-                # cp /tmp/pytest-of-root/pytest-current/test_retrieve_apply_st0/test_file.yaml tests/system_tests/tango/core/test_yaml_save.yaml  # noqa: E501
-                assert yaml.safe_load(actual_file) == yaml.safe_load(expected_file)
+            actual = yaml.safe_load(actual_file)
+        with open(HERE / "test_yaml_save.yaml") as expected_file:
+            expected = yaml.safe_load(expected_file)
+        # The golden file is signal values only, the layout stored before readable
+        # formats were, so retrieving it checks that layout still loads. If this
+        # fails because you changed a signal, regenerate the golden file from the
+        # `settings` section of the stored file, at:
+        # /tmp/pytest-of-root/pytest-current/test_retrieve_apply_st0/test_file.yaml  # noqa: E501
+        assert actual["settings"] == expected
 
     RE(a_plan())
