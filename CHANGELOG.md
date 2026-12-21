@@ -4,6 +4,7 @@
 
 ### Breaking changes
 
+- `DeviceConnector.connect_mock()` and `connect_real()` are replaced by `connect(device, mock, timeout, force_reconnect)`; a subclass that still defines them raises `TypeError`.
 - `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
 
 ### Added

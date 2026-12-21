@@ -175,6 +175,19 @@ async def _connect_serially(coros: Mapping[str, Awaitable[None]]) -> None:
 class DeviceConnector:
     """Defines how a `Device` should be connected and type hints processed."""
 
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        old_methods = [
+            name for name in ("connect_mock", "connect_real") if name in vars(cls)
+        ]
+        if old_methods:
+            raise TypeError(
+                f"{cls.__name__} defines {' and '.join(old_methods)}, which "
+                "DeviceConnector no longer calls. Implement "
+                "`async def connect(self, device, mock, timeout, force_reconnect)` "
+                "instead, connecting for real unless `mock.mocked`."
+            )
+
     def create_children_from_annotations(self, device: Device):
         """Use when children can be created from introspecting the hardware.
 

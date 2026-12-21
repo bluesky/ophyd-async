@@ -1148,3 +1148,35 @@ async def test_get_mock_works_for_every_connected_device():
     # A Device that was never connected has no DeviceMock
     with pytest.raises(RuntimeError, match="not connected"):
         get_mock(Root())
+
+
+async def _connect(self, device, mock, timeout, force_reconnect): ...
+
+
+def _connect_mock(self, device): ...
+
+
+def _connect_real(self, device, timeout, force_reconnect): ...
+
+
+@pytest.mark.parametrize(
+    "namespace, old_methods",
+    [
+        ({"connect_mock": _connect_mock}, "connect_mock"),
+        ({"connect_real": _connect_real}, "connect_real"),
+        (
+            {"connect_mock": _connect_mock, "connect_real": _connect_real},
+            "connect_mock and connect_real",
+        ),
+        ({"connect_mock": _connect_mock, "connect": _connect}, "connect_mock"),
+    ],
+)
+def test_connector_subclass_with_old_connect_methods_raises(namespace, old_methods):
+    with pytest.raises(
+        TypeError, match=rf"OldConnector defines {old_methods}.*connect"
+    ):
+        type("OldConnector", (DeviceConnector,), namespace)
+
+
+def test_connector_subclass_implementing_connect_is_allowed():
+    type("NewConnector", (DeviceConnector,), {"connect": _connect})
