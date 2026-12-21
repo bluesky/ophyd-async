@@ -2041,7 +2041,7 @@ Bases: {py:obj}`ophyd_async.core._signal_backend.SignalBackend`\[{py:obj}`ophyd_
 
 ````
 
-````{py:method} set_units(units: str)
+````{py:method} set_units(units: str | None)
 :canonical: ophyd_async.core._mock_signal_backend.MockSignalBackend.set_units
 
 ```{autodoc2-docstring} ophyd_async.core._mock_signal_backend.MockSignalBackend.set_units
@@ -2237,7 +2237,7 @@ Bases: {py:obj}`ophyd_async.core._signal_backend.SignalBackend`\[{py:obj}`ophyd_
 ```
 ````
 
-````{py:function} set_mock_units(signal: ~ophyd_async.core._signal.Signal, units: str)
+````{py:function} set_mock_units(signal: ~ophyd_async.core._signal.Signal, units: str | None)
 :canonical: ophyd_async.core._mock_signal_utils.set_mock_units
 
 ```{autodoc2-docstring} ophyd_async.core._mock_signal_utils.set_mock_units
