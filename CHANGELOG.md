@@ -8,6 +8,7 @@
 
 ### Added
 
+- A `StandardDetector` takes a `DetectorProgressLogic` in `add_detector_logics()` to report the progress of `trigger()` and `complete()` instead of the number of collections written, such as `SignalProgressLogic(time_elapsed, driver.count_time, initial=0)` for a detector that takes one long exposure. The status still finishes when the data logics have written every collection.
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
 
 ### Fixed

@@ -1,6 +1,7 @@
 """Module which defines abstract classes to work with detectors."""
 
 import asyncio
+import dataclasses
 import functools
 import os
 import time
@@ -9,7 +10,7 @@ from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, 
 from dataclasses import dataclass
 from enum import Enum
 from functools import cached_property
-from typing import cast
+from typing import Any, Generic, TypeVar, cast
 
 from bluesky.protocols import (
     Collectable,
@@ -37,12 +38,14 @@ from ._signal import (
     SignalR,
     SignalRW,
     observe_signals_value,
+    observe_value,
     soft_signal_rw,
 )
 from ._status import AsyncStatus, WatchableAsyncStatus
 from ._utils import (
     DEFAULT_TIMEOUT,
     ConfinedModel,
+    T,
     WatcherUpdate,
     error_if_none,
     merge_gathered_dicts,
@@ -344,6 +347,105 @@ class DetectorDataLogic:
 _data_logic_supported = functools.partial(_logic_supported, DetectorDataLogic)
 
 
+class DetectorProgressLogic(ABC):
+    """Abstract base class for reporting acquisition progress from the detector.
+
+    By default `[](#StandardDetector)` reports the progress of `trigger()` and
+    `complete()` as the number of collections its data logics have written. This
+    is a poor fit when a single collection takes a long time, such as one long
+    exposure. A progress logic replaces those updates with its own, while the
+    status still finishes when the data logics have written every collection.
+    """
+
+    @abstractmethod
+    def observe_progress(self) -> AsyncIterator[WatcherUpdate]:
+        """Yield progress updates for the acquisition that has just started.
+
+        Called from `trigger()` and `complete()` after acquisition has started.
+        It is stopped when the acquisition finishes, so may yield indefinitely.
+        The detector fills in `name` and `time_elapsed` if they are not given.
+        """
+
+
+ProgressT = TypeVar("ProgressT", int, float)
+
+
+@dataclass
+class SignalProgressLogic(DetectorProgressLogic, Generic[ProgressT]):
+    """Report progress as a signal moves from an initial value to a target.
+
+    Each of `initial` and `target` is read when the acquisition starts, so can
+    be a signal or a fixed value. This covers progress that counts up (elapsed
+    time to an acquire time), counts down (time remaining to 0), or is a
+    fraction (0 to 1).
+
+    :param current: Signal that holds the current progress.
+    :param target: The value `current` will reach when the acquisition finishes.
+    :param initial:
+        The value `current` starts from, defaults to the value of `current` when
+        the acquisition starts.
+    :param unit: Unit of the progress values, if any.
+    :param precision: Decimal places to display the progress values to, if any.
+    """
+
+    current: SignalR[ProgressT]
+    target: SignalR[ProgressT] | ProgressT
+    initial: SignalR[ProgressT] | ProgressT | None = None
+    unit: str | None = None
+    precision: int | None = None
+
+    async def observe_progress(self) -> AsyncIterator[WatcherUpdate[ProgressT]]:
+        initial, target = await asyncio.gather(
+            _get_progress_value(self.current if self.initial is None else self.initial),
+            _get_progress_value(self.target),
+        )
+        async for current in observe_value(self.current):
+            yield WatcherUpdate(
+                current=current,
+                initial=initial,
+                target=target,
+                unit=self.unit,
+                precision=self.precision,
+            )
+
+
+async def _get_progress_value(value: SignalR[ProgressT] | ProgressT) -> ProgressT:
+    return await value.get_value() if isinstance(value, SignalR) else value
+
+
+async def _yield_until_done(
+    updates: AsyncIterator[T], done: Awaitable[None]
+) -> AsyncIterator[T]:
+    """Yield from updates until done completes, then raise any error from done."""
+    done_task = asyncio.ensure_future(done)
+    next_task: asyncio.Future[T] | None = None
+    try:
+        while not done_task.done():
+            if next_task is None:
+                next_task = asyncio.ensure_future(anext(updates))
+            await asyncio.wait(
+                {done_task, next_task}, return_when=asyncio.FIRST_COMPLETED
+            )
+            if next_task.done() and not done_task.done():
+                try:
+                    update = next_task.result()
+                except StopAsyncIteration:
+                    # No more updates, so just wait for done
+                    break
+                next_task = None
+                yield update
+        await done_task
+    finally:
+        pending: list[asyncio.Future[Any]] = [
+            t for t in (done_task, next_task) if t and not t.done()
+        ]
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
+        if isinstance(updates, AsyncGenerator):
+            await updates.aclose()
+
+
 @dataclass
 class _PrepareCtx:
     trigger_info: TriggerInfo
@@ -382,6 +484,7 @@ class StandardDetector(
     _trigger_logic: DetectorTriggerLogic | None = None
     _acquire_logic: DetectorAcquireLogic | None = None
     _data_logics: Sequence[DetectorDataLogic] = ()
+    _progress_logic: DetectorProgressLogic | None = None
     # Signals to include in read_configuration
     _config_signals: Sequence[SignalR] = ()
     # Context produced by prepare, used by trigger and kickoff
@@ -405,9 +508,13 @@ class StandardDetector(
         return signal
 
     def add_detector_logics(
-        self, *logics: DetectorTriggerLogic | DetectorAcquireLogic | DetectorDataLogic
+        self,
+        *logics: DetectorTriggerLogic
+        | DetectorAcquireLogic
+        | DetectorDataLogic
+        | DetectorProgressLogic,
     ) -> None:
-        """Add acquire, trigger or data logic to the detector.
+        """Add acquire, trigger, data or progress logic to the detector.
 
         :param logic: The logic to add
         """
@@ -426,6 +533,10 @@ class StandardDetector(
                 self._acquire_logic = logic
             elif isinstance(logic, DetectorDataLogic):
                 self._data_logics = (*self._data_logics, logic)
+            elif isinstance(logic, DetectorProgressLogic):
+                if self._progress_logic is not None:
+                    raise RuntimeError("Detector already has progress logic")
+                self._progress_logic = logic
             else:
                 raise TypeError(f"Unknown logic type: {type(logic)}")
 
@@ -537,6 +648,61 @@ class StandardDetector(
         watcher_divisor: int = 1,
     ) -> AsyncIterator[WatcherUpdate]:
         start_time = time.monotonic()
+        collection_updates = self._observe_collections_written(
+            data_providers,
+            trigger_info,
+            initial_collections_written,
+            collections_requested,
+            watcher_divisor,
+            start_time,
+        )
+
+        if self._progress_logic is None:
+            async for update in collection_updates:
+                yield update
+            if self._acquire_logic and wait_for_idle:
+                await self._acquire_logic.wait_for_idle()
+        else:
+            # Completion is still gated on collections written, but the
+            # progress logic provides the updates
+            async def wait_until_done():
+                async for _ in collection_updates:
+                    pass
+                if self._acquire_logic and wait_for_idle:
+                    await self._acquire_logic.wait_for_idle()
+
+            last_update: WatcherUpdate | None = None
+            async for update in _yield_until_done(
+                self._progress_logic.observe_progress(), wait_until_done()
+            ):
+                last_update = dataclasses.replace(
+                    update,
+                    name=self.name if update.name is None else update.name,
+                    time_elapsed=time.monotonic() - start_time
+                    if update.time_elapsed is None
+                    else update.time_elapsed,
+                )
+                yield last_update
+            # The progress signal may not have reached its target when the data was
+            # written, so report that we finished to let clients clear progress bars
+            if last_update and last_update.current != last_update.target:
+                yield dataclasses.replace(
+                    last_update,
+                    current=last_update.target,
+                    fraction=None if last_update.fraction is None else 1.0,
+                    time_elapsed=time.monotonic() - start_time,
+                    time_remaining=None if last_update.time_remaining is None else 0.0,
+                )
+
+    async def _observe_collections_written(
+        self,
+        data_providers: Sequence[StreamableDataProvider],
+        trigger_info: TriggerInfo,
+        initial_collections_written: int,
+        collections_requested: int,
+        watcher_divisor: int,
+        start_time: float,
+    ) -> AsyncIterator[WatcherUpdate]:
         current_collections_written = {
             dp.collections_written_signal: initial_collections_written
             for dp in data_providers
@@ -560,8 +726,6 @@ class StandardDetector(
                 )
                 if collections_written >= target_collections_written:
                     break
-        if self._acquire_logic and wait_for_idle:
-            await self._acquire_logic.wait_for_idle()
 
     @AsyncStatus.wrap
     async def prepare(self, value: TriggerInfo) -> None:

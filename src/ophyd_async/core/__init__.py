@@ -26,8 +26,10 @@ from ._derived_signal_backend import Transform, merge_gathered_dicts
 from ._detector import (
     DetectorAcquireLogic,
     DetectorDataLogic,
+    DetectorProgressLogic,
     DetectorTrigger,
     DetectorTriggerLogic,
+    SignalProgressLogic,
     StandardDetector,
     TriggerInfo,
 )
@@ -290,6 +292,8 @@ __all__ = [
     "DetectorTriggerLogic",
     "DetectorAcquireLogic",
     "DetectorDataLogic",
+    "DetectorProgressLogic",
+    "SignalProgressLogic",
     "StandardDetector",
     # Path
     "PathInfo",
