@@ -259,7 +259,7 @@ async def test_device_with_init_devices():
 
 class RecordingMock(DeviceMock):
     async def connect(self, device: Device) -> None:
-        device.connected_with = self  # type: ignore
+        device.connected_with = self
 
 
 class RootMock(RecordingMock):
@@ -332,7 +332,9 @@ def is_mocked(device: Device) -> bool:
 def connected_with(device: Device) -> dict[str, type[DeviceMock] | None]:
     """Map each non-Signal Device name to its DeviceMock class, None if real."""
     mocked = is_mocked(device)
-    result = {device.name: type(device.connected_with) if mocked else None}  # type: ignore
+    result: dict[str, type[DeviceMock] | None] = {
+        device.name: type(device.connected_with) if mocked else None  # type: ignore
+    }
     for _, child in device.children():
         if isinstance(child, Signal):
             # Signals always follow their parent
@@ -519,22 +521,23 @@ class CountingConnector(DeviceConnector):
 async def test_real_connect_is_cached_until_the_mock_choice_changes():
     CountingConnector.real_connects = 0
     root = Device(connector=CountingConnector())
-    root.leaf = Leaf()
+    leaf = Leaf()
+    root.leaf = leaf
 
     await root.connect()
     await root.connect()
     assert CountingConnector.real_connects == 1
-    assert not is_mocked(root.leaf)
+    assert not is_mocked(leaf)
 
     # A different choice for the children reconnects, the same one does not
     await root.connect(mock=DeviceMock(mocked=False, mock_types={Leaf: True}))
     await root.connect(mock=DeviceMock(mocked=False, mock_types={Leaf: True}))
     assert CountingConnector.real_connects == 2
-    assert is_mocked(root.leaf)
+    assert is_mocked(leaf)
 
     await root.connect()
     assert CountingConnector.real_connects == 3
-    assert not is_mocked(root.leaf)
+    assert not is_mocked(leaf)
 
 
 class RealOne(Device):
