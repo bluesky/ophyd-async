@@ -19,8 +19,8 @@ from ophyd_async.core import (
     StandardReadable,
     StandardReadableFormat,
     Table,
-    walk_config_signals,
     walk_devices,
+    walk_readable_formats,
 )
 
 from ._utils import T
@@ -78,9 +78,18 @@ def _get_values_of_signals(
     return named_values
 
 
+def _config_signal_paths(device: Device) -> dict[str, SignalRW]:
+    """The SignalRWs registered as config signals in the readable tree of a Device."""
+    config_signals = walk_readable_formats(
+        device, [StandardReadableFormat.CONFIG_SIGNAL]
+    )
+    signals = walk_devices(device, match=SignalRW)
+    return {path: sig for path, sig in signals.items() if sig in config_signals}
+
+
 def _config_settings(settings: Settings) -> Settings:
     """The settings whose signals are configuration signals of their Device."""
-    config_signals = walk_config_signals(settings.device)
+    config_signals = _config_signal_paths(settings.device)
     config, _ = settings.partition(lambda sig: sig in config_signals.values())
     return config
 
@@ -91,11 +100,11 @@ def get_current_settings(
 ) -> MsgGenerator[Settings]:
     """Get current settings on `Device`.
 
-    If `only_config` is True, get only the SignalRWs that a `StandardReadable` in the
-    tree marks as `StandardReadableFormat.CONFIG_SIGNAL`.
+    If `only_config` is True, get only the SignalRWs registered as
+    `StandardReadableFormat.CONFIG_SIGNAL` in the readable tree of `device`.
     """
     if only_config:
-        signals = walk_config_signals(device)
+        signals = _config_signal_paths(device)
     else:
         signals = walk_devices(device, match=SignalRW)
     named_values = yield from _get_values_of_signals(signals)
@@ -122,7 +131,7 @@ def store_snapshot(
         are always stored.
     """
     if only_config:
-        signals = walk_config_signals(device)
+        signals = _config_signal_paths(device)
     else:
         signals = walk_devices(device, match=SignalRW)
     values = yield from _get_values_of_signals(signals)

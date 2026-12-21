@@ -5,9 +5,13 @@
 ### Breaking changes
 
 - `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
+- `walk_config_signals()` is removed: use `walk_readable_formats(device, [StandardReadableFormat.CONFIG_SIGNAL])`, whose keys are Devices (for dotted paths, filter `walk_devices()` by them). The `only_config` settings plans now cover only the readable tree, so a `StandardReadable` that is not registered with its parent contributes no configuration signals.
 
 ### Added
 
+- `ReadFormat` and `SignalFormat` name the `StandardReadableFormat`s that put a signal in `read()`, and that register a signal rather than a `CHILD` Device, as `Literal`s for type hints.
+- `walk_readable_formats(device, match, recurse_on_match)` returns the Devices below a Device in its readable tree whose format is in `match`, with their formats, following `CHILD` entries. With `recurse_on_match=False` it does not look below a matching `CHILD`, so `match=[StandardReadableFormat.CHILD]` finds the nearest readable children.
+- `get_readable_contributions(device)` yields what the verbs of a `StandardReadable` read, as `ReadableContribution`s: each registered child, with a `DeviceVector` or `DeviceMap` child replaced by its entries, then a readable container's own entries as `CHILD`.
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
 
 ### Fixed
