@@ -1055,7 +1055,6 @@ async def test_child_readable_config_signals_in_describe_configuration():
     det = StandardDetector(name="det")
     det.child = child
     det.set_readable_format(child, Format.CHILD)
-    await det.prepare(TriggerInfo())
 
     config = await det.describe_configuration()
     assert "det-child-exposure" in config

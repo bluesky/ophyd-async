@@ -107,7 +107,31 @@ async def test_step_scan_hdf_detector_with_stats_and_temp(
     path_info = static_path_provider()
     uri = f"file://localhost/{path_info.directory_path.as_posix().lstrip('/')}/{path_info.filename}.h5"
     description = await det.describe()
-    assert set(description) == {"det", "det-sum", "sample-temp"} | STATS_SCALARS
+    stats_description = {k: v for k, v in description.items() if k in STATS_SCALARS}
+    assert set(stats_description) == STATS_SCALARS
+    assert {k: v for k, v in description.items() if k not in STATS_SCALARS} == {
+        "det": {
+            "dtype": "array",
+            "dtype_numpy": "|i1",
+            "external": "STREAM:",
+            "shape": [1, 768, 1024],
+            "source": uri,
+        },
+        "det-sum": {
+            "dtype": "number",
+            "dtype_numpy": "<f8",
+            "external": "STREAM:",
+            "shape": [1],
+            "source": uri,
+        },
+        "sample-temp": {
+            "dtype": "number",
+            "dtype_numpy": "<f8",
+            "external": "STREAM:",
+            "shape": [1],
+            "source": "ca://SAMP:TEMP:RBV",
+        },
+    }
     assert det.hints == {
         "fields": [
             "det-stats-min_value",
