@@ -327,7 +327,7 @@ async def _get_collections_written(
         return 0
 
 
-class DetectorDataLogic:
+class DetectorDataLogic(ABC):
     """Abstract base class for detector data logic and handling.
 
     Implementations must override `prepare_unbounded`. A source that produces a
@@ -340,9 +340,9 @@ class DetectorDataLogic:
     #: different for each DetectorDataLogic added to a detector
     datakey_suffix: str = ""
 
+    @abstractmethod
     async def prepare_unbounded(self, datakey_name: str) -> StreamableDataProvider:
         """Provider can work for an unbounded number of collections."""
-        raise NotImplementedError(self)
 
     def get_hinted_fields(self, datakey_name: str) -> Sequence[str]:
         """Return the hinted streams."""
@@ -351,9 +351,6 @@ class DetectorDataLogic:
     async def stop(self) -> None:
         """Stop taking data."""
         return None
-
-
-_data_logic_supported = functools.partial(_logic_supported, DetectorDataLogic)
 
 
 @dataclass
@@ -543,9 +540,6 @@ class StandardDetector(
             # Setup the data logic for the right number of collections
             streamable_coros: list[Awaitable[StreamableDataProvider]] = []
             for dl in self._data_logics:
-                if not _data_logic_supported(dl.prepare_unbounded):
-                    msg = f"DataLogic hasn't overridden any prepare_* methods {dl}"
-                    raise RuntimeError(msg)
                 streamable_coros.append(
                     dl.prepare_unbounded(self.name + dl.datakey_suffix)
                 )

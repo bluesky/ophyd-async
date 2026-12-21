@@ -902,17 +902,12 @@ async def test_ensure_ready_vs_ensure_stopped_hooks(initial_shutter_closed: bool
     assert al.shutter_closed is True  # unstage() must close the shutter
 
 
-async def test_data_logic_with_no_prepare_methods_raises():
-    """Test error when DataLogic doesn't override any prepare methods."""
-
+def test_data_logic_without_prepare_unbounded_cannot_be_instantiated():
     class EmptyDataLogic(DetectorDataLogic):
         pass
 
-    det = StandardDetector()
-    det.add_detector_logics(EmptyDataLogic())
-
-    with pytest.raises(RuntimeError, match="hasn't overridden any prepare_\\* methods"):
-        await det.prepare(TriggerInfo())
+    with pytest.raises(TypeError, match="prepare_unbounded"):
+        EmptyDataLogic()  # type: ignore[abstract]
 
 
 async def test_unstage_disarms_detector():
@@ -1137,15 +1132,15 @@ async def test_trigger_logic_not_implemented_errors():
         await logic.prepare_exposures_per_collection(2)
 
 
-async def test_data_logic_not_implemented_errors():
-    """Test NotImplementedError for unimplemented DetectorDataLogic methods."""
-    logic = DetectorDataLogic()
+async def test_data_logic_defaults():
+    class MinimalDataLogic(DetectorDataLogic):
+        async def prepare_unbounded(self, datakey_name: str) -> StreamableDataProvider:
+            raise NotImplementedError
 
-    with pytest.raises(NotImplementedError):
-        await logic.prepare_unbounded("test")
+    logic = MinimalDataLogic()
 
-    # stop() should not raise (has default implementation)
-    await logic.stop()  # Should pass
+    assert logic.get_hinted_fields("test") == []
+    await logic.stop()  # The base stop does nothing
 
 
 async def test_detector_readable_format_changes_at_runtime():
