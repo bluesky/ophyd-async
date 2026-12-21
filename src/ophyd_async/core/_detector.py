@@ -474,11 +474,9 @@ class StandardDetector(
     ) -> tuple[set[DetectorTrigger], float | None]:
         """Get supported trigger types and deadtime for the detector.
 
-        The trigger logic is given the value of every signal this detector
-        reports as configuration, rather than nominating the ones it wants:
-        the values that determine deadtime are exactly the ones that ought to
-        be recorded for the scan anyway, so a second list to keep in step
-        earned nothing.
+        The trigger logic is given the value of every signal the detector reports as
+        configuration, so a signal that affects deadtime must be registered as
+        `CONFIG_SIGNAL`.
 
         :param settings: Optional settings to use when getting configuration values
         :return: Tuple of supported trigger types and deadtime in seconds
@@ -509,7 +507,6 @@ class StandardDetector(
             deadtime = None
         return self._supported_triggers, deadtime
 
-    @AsyncStatus.wrap
     async def _stage_detector(self) -> None:
         """Make sure the detector is idle and ready to be used."""
         coros: list[Awaitable] = [data_logic.stop() for data_logic in self._data_logics]
@@ -758,13 +755,7 @@ class StandardDetector(
             yield update
 
     async def __on_read(self) -> dict[str, Reading]:
-        """What the data logics contribute to `read()`: nothing, but checks prepare.
-
-        Raising when nothing has been prepared is deliberate, and predates
-        registered children being readable at all: a detector that has not been
-        prepared has no data keys. In practice `trigger()` prepares implicitly,
-        so `trigger_and_read` never reaches this.
-        """
+        """Contribute no readings to `read()`, raising if nothing has been prepared."""
         error_if_none(self._prepare_ctx, "Prepare not run")
         return {}
 
@@ -820,7 +811,6 @@ class StandardDetector(
         )
         return min_collections_written // ctx.trigger_info.collections_per_event
 
-    @AsyncStatus.wrap
     async def _unstage_detector(self) -> None:
         """Stop the detector and file writing."""
         coros: list[Awaitable] = [data_logic.stop() for data_logic in self._data_logics]
