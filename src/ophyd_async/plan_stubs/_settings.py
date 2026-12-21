@@ -50,8 +50,8 @@ def _stored_formats(device: Device) -> dict[str, str | None]:
     A default child that has been removed is stored as `None`. A child that is not
     within its owner has no path to store it against, so it is skipped.
     """
-    paths: dict[Device, str] = {device: ""}
-    paths.update({dev: path for path, dev in walk_devices(device).items()})
+    tree = walk_devices(device, include_root=True)
+    paths: dict[Device, str] = {dev: path for path, dev in tree.items()}
     readables = [dev for dev in paths if isinstance(dev, StandardReadable)]
     stored: dict[str, str | None] = {}
     for owner in readables:

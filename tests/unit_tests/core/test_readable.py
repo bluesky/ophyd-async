@@ -814,11 +814,34 @@ class _Outer(StandardReadable):
 def test_walk_readable_formats_follows_the_readable_tree(
     match, recurse_on_match, expected
 ):
+    """Walk the registered children, not the Device tree, below a StandardReadable."""
     outer = _Outer(name="outer")
 
     found = walk_readable_formats(outer, match, recurse_on_match)
 
     assert [(device.name, format) for device, format in found.items()] == expected
+
+
+class _Composite(Device):
+    """A plain Device holding StandardReadables, one nested in a plain Device."""
+
+    def __init__(self, name: str = "") -> None:
+        self.axis = _Axis()
+        self.holder = Device()
+        self.holder.inner = _Inner()
+        super().__init__(name)
+
+
+def test_walk_readable_formats_finds_the_readables_below_a_plain_device():
+    """Walk the nearest StandardReadables below a root that is not one."""
+    composite = _Composite(name="composite")
+
+    found = walk_readable_formats(composite, [Format.CONFIG_SIGNAL])
+
+    assert [device.name for device in found] == [
+        "composite-axis-limit",
+        "composite-holder-inner-config",
+    ]
 
 
 class _Axis(StandardReadable):

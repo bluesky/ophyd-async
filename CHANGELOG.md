@@ -9,6 +9,7 @@
 
 ### Added
 
+- `walk_devices(device, include_root=True)` also returns the root device under the path `""` if it is an instance of `match`, and with `recurse_on_match=False` stops there.
 - `ReadFormat` and `SignalFormat` name the `StandardReadableFormat`s that put a signal in `read()`, and that register a signal rather than a `CHILD` Device, as `Literal`s for type hints.
 - `walk_readable_formats(device, match, recurse_on_match)` returns the Devices below a Device in its readable tree whose format is in `match`, with their formats, following `CHILD` entries. With `recurse_on_match=False` it does not look below a matching `CHILD`, so `match=[StandardReadableFormat.CHILD]` finds the nearest readable children.
 - `get_readable_contributions(device)` yields what the verbs of a `StandardReadable` read, as `ReadableContribution`s: each registered child, with a `DeviceVector` or `DeviceMap` child replaced by its entries, then a readable container's own entries as `CHILD`.

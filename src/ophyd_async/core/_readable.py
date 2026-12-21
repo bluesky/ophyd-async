@@ -652,6 +652,10 @@ def walk_readable_formats(
     entries, rather than the Device tree. It reads the registry rather than calling
     the verbs, so it does no I/O.
 
+    If `device` is not a `StandardReadable`, the nearest `StandardReadable`s below
+    it in the Device tree are walked instead, and likewise for a `CHILD` entry that
+    is not one. Below a `StandardReadable` only registered children are walked.
+
     :param device: Root device to start from, which is not included.
     :param match: Only children with one of these formats are returned.
     :param recurse_on_match:
@@ -659,14 +663,18 @@ def walk_readable_formats(
         only the nearest matches are returned.
     :return: A dictionary mapping each matching Device to its format, in walk order.
     """
+    readables = walk_devices(
+        device, match=StandardReadable, recurse_on_match=False, include_root=True
+    ).values()
     formats: dict[Device, StandardReadableFormat] = {}
-    for child, format in get_readable_contributions(device):
-        matches = format in match
-        if matches:
-            formats[child] = format
-        is_child = format is StandardReadableFormat.CHILD
-        if is_child and (recurse_on_match or not matches):
-            formats.update(walk_readable_formats(child, match, recurse_on_match))
+    for readable in readables:
+        for child, format in get_readable_contributions(readable):
+            matches = format in match
+            if matches:
+                formats[child] = format
+            is_child = format is StandardReadableFormat.CHILD
+            if is_child and (recurse_on_match or not matches):
+                formats.update(walk_readable_formats(child, match, recurse_on_match))
     return formats
 
 

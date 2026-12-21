@@ -452,6 +452,28 @@ async def test_only_config_finds_only_registered_readables_in_the_tree(RE):
     RE(my_plan())
 
 
+async def test_only_config_finds_the_readables_below_a_plain_device(RE):
+    class Plugin(StandardReadable):
+        def __init__(self):
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.enable = soft_signal_rw(bool, False)
+            self.other = soft_signal_rw(int, 0)
+            super().__init__()
+
+    class Composite(Device):
+        def __init__(self):
+            self.plugin = Plugin()
+            super().__init__()
+
+    composite = Composite()
+
+    def my_plan():
+        config = yield from get_current_settings(composite, only_config=True)
+        assert set(config) == {composite.plugin.enable}
+
+    RE(my_plan())
+
+
 def test_apply_readable_formats_resets_a_tree_under_a_plain_device(RE):
     root = Device(name="root")
     root.beamline = beamline = _Beamline()
