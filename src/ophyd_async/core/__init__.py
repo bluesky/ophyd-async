@@ -58,6 +58,7 @@ from ._mock_signal_utils import (
     MockPutHandle,
     callback_on_mock_execute,
     callback_on_mock_put,
+    get_device_mock,
     get_mock,
     get_mock_execute,
     get_mock_put,
@@ -254,6 +255,7 @@ __all__ = [
     "MockSignalBackend",
     "default_mock_class",
     # Mocking utilities
+    "get_device_mock",
     "get_mock",
     "set_mock_attr",
     "set_mock_value",

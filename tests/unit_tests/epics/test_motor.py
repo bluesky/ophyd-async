@@ -14,7 +14,7 @@ from ophyd_async.core import (
     StoppedError,
     callback_on_mock_put,
     default_mock_class,
-    get_mock,
+    get_device_mock,
     get_mock_put,
     init_devices,
     set_mock_precision,
@@ -562,18 +562,18 @@ async def test_device_mock_explicit_instance():
         (VeloAndAcclRespectingMotorMock, False),
     ],
 )
-async def test_get_mock_with_explicit_mock_cls(
+async def test_get_device_mock_with_explicit_mock_cls(
     mock_cls: type[DeviceMock], matches: bool
 ):
     async with init_devices(mock=True):
         test_motor = Motor("TEST:MOTOR")
 
     if matches:
-        mock = get_mock(test_motor, mock_cls)
+        mock = get_device_mock(test_motor, mock_cls)
         assert isinstance(mock, InstantMotorMock)
     else:
-        with pytest.raises(RuntimeError, match="mock is not of type"):
-            get_mock(test_motor, mock_cls)
+        with pytest.raises(TypeError, match="to be a VeloAndAcclRespectingMotorMock"):
+            get_device_mock(test_motor, mock_cls)
 
 
 async def test_device_mock_inheritance():

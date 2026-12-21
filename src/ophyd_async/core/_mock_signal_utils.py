@@ -3,7 +3,7 @@ import inspect
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from typing import Any, TypeVar
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 from ._command import Command, CommandConnector, MockCommandBackend, MockExecuteCallback
 from ._device import Device, DeviceMock
@@ -12,6 +12,7 @@ from ._signal import Signal, SignalConnector, SignalR
 from ._signal_backend import SignalDatatypeT
 
 MockT = TypeVar("MockT")
+DeviceMockT = TypeVar("DeviceMockT", bound=DeviceMock)
 
 
 def set_mock_attr(device: Device, attr: str, mock: MockT) -> MockT:
@@ -40,28 +41,44 @@ def set_mock_attr(device: Device, attr: str, mock: MockT) -> MockT:
     return mock
 
 
-def get_mock(device: Device | Signal, mock_cls: type[MockT] = DeviceMock) -> MockT:
+def get_mock(device: Device | Signal) -> Mock:
     """Return the mock (which may have child mocks attached) for a Device.
 
     The device must have been connected in mock mode.
-
-    :param device: The device to get the mock for.
-    :param mock_cls: The expected mock class, defaults to DeviceMock.
-    :return: The mock instance.
-    :raises RuntimeError: If the device is not connected in mock mode.
     """
-    mock = device._mock  # noqa: SLF001
+    return _get_device_mock(device)()
 
-    # If the mock is not a DeviceMock, the device is not connected in mock mode.
+
+def get_device_mock(
+    device: Device | Signal, mock_cls: type[DeviceMockT] = DeviceMock
+) -> DeviceMockT:
+    """Return the `DeviceMock` a Device was connected with, checking its type.
+
+    Use this to reach the attributes of a `DeviceMock` subclass, such as one
+    registered with `default_mock_class`. Use `get_mock` for the
+    `unittest.mock.Mock` that records the calls made on the Device.
+
+    :param device: The Device to get the `DeviceMock` for.
+    :param mock_cls: The expected `DeviceMock` class.
+    :return: The `DeviceMock` instance.
+    :raises RuntimeError: If the Device is not connected in mock mode.
+    :raises TypeError: If the `DeviceMock` is not an instance of `mock_cls`.
+    """
+    mock = _get_device_mock(device)
+    if not isinstance(mock, mock_cls):
+        msg = (
+            f"Expected {device} mock to be a {mock_cls.__name__}, "
+            f"got {type(mock).__name__}"
+        )
+        raise TypeError(msg)
+    return mock
+
+
+def _get_device_mock(device: Device | Signal) -> DeviceMock:
+    mock = device._mock  # noqa: SLF001
     if not isinstance(mock, DeviceMock):
         msg = f"Device {device} not connected in mock mode"
         raise RuntimeError(msg)
-
-    # If the mock is not of the expected class, raise an error.
-    if not isinstance(mock, mock_cls):
-        msg = f"Device {device} mock is not of type {mock_cls}"
-        raise RuntimeError(msg)
-
     return mock
 
 
