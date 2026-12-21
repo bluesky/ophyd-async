@@ -14,6 +14,7 @@ from ophyd_async.core import (
     StoppedError,
     callback_on_mock_put,
     default_mock_class,
+    get_mock,
     get_mock_put,
     init_devices,
     set_mock_precision,
@@ -23,6 +24,7 @@ from ophyd_async.core import (
     wait_for_value,
 )
 from ophyd_async.epics.motor import (
+    InstantMotorMock,
     Motor,
     MotorAlarmError,
     MotorLimitsError,
@@ -550,6 +552,28 @@ async def test_device_mock_explicit_instance():
     await test_motor2.connect(mock=True)  # Use default InstantMotorMock
     await test_motor2.user_setpoint.set(20.0)
     assert await test_motor2.user_readback.get_value() == 20.0
+
+
+@pytest.mark.parametrize(
+    "mock_cls, matches",
+    [
+        (InstantMotorMock, True),
+        (DeviceMock, True),
+        (VeloAndAcclRespectingMotorMock, False),
+    ],
+)
+async def test_get_mock_with_explicit_mock_cls(
+    mock_cls: type[DeviceMock], matches: bool
+):
+    async with init_devices(mock=True):
+        test_motor = Motor("TEST:MOTOR")
+
+    if matches:
+        mock = get_mock(test_motor, mock_cls)
+        assert isinstance(mock, InstantMotorMock)
+    else:
+        with pytest.raises(RuntimeError, match="mock is not of type"):
+            get_mock(test_motor, mock_cls)
 
 
 async def test_device_mock_inheritance():

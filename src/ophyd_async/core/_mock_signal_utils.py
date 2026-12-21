@@ -3,7 +3,7 @@ import inspect
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from typing import Any, TypeVar
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock
 
 from ._command import Command, CommandConnector, MockCommandBackend, MockExecuteCallback
 from ._device import Device, DeviceMock
@@ -40,16 +40,29 @@ def set_mock_attr(device: Device, attr: str, mock: MockT) -> MockT:
     return mock
 
 
-def get_mock(device: Device | Signal) -> Mock:
+def get_mock(device: Device | Signal, mock_cls: type[MockT] = DeviceMock) -> MockT:
     """Return the mock (which may have child mocks attached) for a Device.
 
     The device must have been connected in mock mode.
+
+    :param device: The device to get the mock for.
+    :param mock_cls: The expected mock class, defaults to DeviceMock.
+    :return: The mock instance.
+    :raises RuntimeError: If the device is not connected in mock mode.
     """
     mock = device._mock  # noqa: SLF001
+
+    # If the mock is not a DeviceMock, the device is not connected in mock mode.
     if not isinstance(mock, DeviceMock):
         msg = f"Device {device} not connected in mock mode"
         raise RuntimeError(msg)
-    return mock()
+
+    # If the mock is not of the expected class, raise an error.
+    if not isinstance(mock, mock_cls):
+        msg = f"Device {device} mock is not of type {mock_cls}"
+        raise RuntimeError(msg)
+
+    return mock
 
 
 def _get_mock_signal_backend(signal: Signal) -> MockSignalBackend:
