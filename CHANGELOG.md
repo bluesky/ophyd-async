@@ -4,6 +4,21 @@
 
 ### Breaking changes
 
+- `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
+
+### Added
+
+- A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
+
+### Fixed
+
+- A `DeviceVector` or `DeviceMap` subclass can add children before calling `super().__init__()`.
+- A connector finds the entry type of a `DeviceVector` or `DeviceMap` subclass whose base is a generic subclass, such as `class Lasers(MyVector[Laser])`.
+
+## [0.23.0] - 2026-12-11
+
+### Breaking changes
+
 - The `subscribe` alias on `SignalR` and `StandardMovable` is removed; call `subscribe_reading` instead.
 - `StandardReadable` keeps one format per child, so registering a child again replaces its format. A subclass that added to the private `_describe_config_funcs`, `_read_config_funcs` or `_has_hints` adds a hook to `_describe_configuration_funcs`, `_read_configuration_funcs` or `_hints_funcs` instead.
 - The deprecated `ConfigSignal` and `HintedSignal` are removed: use `StandardReadableFormat.CONFIG_SIGNAL` or `HINTED_SIGNAL`.
@@ -15,6 +30,7 @@
 - `StandardReadable.set_readable_format()` changes what a child contributes to `read()`, `read_configuration()` and `hints` at runtime, like `Kind` in ophyd v1, and replaces the now deprecated `add_readables()`. `reset_readable_formats()` undoes these changes on a Device and every `StandardReadable` below it. `store_snapshot()` and `retrieve_snapshot()` save and restore every readable format, with the signal values, as a `DeviceSnapshot`, which resolves its paths against the Device when it is made. The `apply_snapshot()` plan applies one: `apply_readable_formats()` resets every `StandardReadable` in the tree to its construction defaults and sets the stored formats, then the settings are applied, or with `only_config=True` only those of configuration signals. A snapshot stores a child that was registered at construction and then removed as `null`, and leaves a child registered outside its owner out, so a snapshot stored before a child existed loads into a newer Device and keeps its default for it. `set_readable_format()` raises `TypeError` for a format that is not a `StandardReadableFormat` or `None`, and warns after construction if the child is not within the Device, as its format will not be stored.
 - `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
 - `set_mock_units()` accepts `None` to give a mock signal no units.
+- `AravisDetector` and `VimbaDetector` take a `trigger_source` argument, defaulting to `Line1`, so an external trigger can come from another camera input line. `AravisDetector` accepts any string, as the cameras support different sources.
 
 ### Deprecated
 
@@ -27,6 +43,12 @@
 - `walk_devices()` no longer takes `path_prefix`, which was for internal use.
 - Requires `bluesky>=1.16` and `aioca>=2.0` (with the `ca` extra), replacing the pre-release lower bounds, and `scanspec<2`, as scanspec 2.0 removes the API ophyd-async uses.
 - `DeviceMap` raises `ValueError` for a key containing `.` or `:`, as the path of a child must stay unique and splittable.
+- A `DeviceVector` or `DeviceMap` registered with a `StandardReadable` is contributed to `read()`, `read_configuration()` and `hints` each time they are called, so entries added when it connects take its readable format. A container that is itself readable or configurable is kept as one child rather than expanded.
+- The `prescale_units` signal of the PandA `SeqBlock` is optional, as newer PandA servers drop it and fix `prescale` in seconds. The seq table fly logic sets the prescale in microseconds for older servers and in seconds for newer ones.
+
+### Fixed
+
+- `init_devices()` no longer keeps the local variables of the function that called it alive after that function returns.
 
 ### Fixed
 

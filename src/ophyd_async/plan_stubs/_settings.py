@@ -185,8 +185,9 @@ def apply_readable_formats(
         The formats as `{StandardReadable: {child: format}}`, such as
         [](#DeviceSnapshot.formats). `None` leaves the formats alone.
     :raises TypeError:
-        If a signal format is given for a child that is not a `SignalR`. The tree
-        has been reset and the formats before it applied.
+        If a signal format is given for a child that is not a `SignalR`, or a
+        `DeviceVector` or `DeviceMap` of them. The tree has been reset and the
+        formats before it applied.
     """
     if formats is not None:
         # Reset the whole tree first, so anything the formats do not mention is
