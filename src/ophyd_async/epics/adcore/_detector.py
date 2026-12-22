@@ -1,11 +1,14 @@
 from collections.abc import Mapping, Sequence
+from functools import cached_property
 from typing import Generic
 
 from ophyd_async.core import (
     DetectorAcquireLogic,
+    DetectorLogic,
     DetectorTriggerLogic,
     SignalR,
     StandardDetector,
+    UnboundedDataLogic,
     logger,
 )
 from ophyd_async.core import StandardReadableFormat as Format
@@ -38,11 +41,10 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
         self.driver = driver
         if plugins is not None:
             for plugin_name, plugin in plugins.items():
-                setattr(self, plugin_name, plugin)
-        if trigger_logic:
-            self.add_detector_logics(trigger_logic)
-        if acquire_logic:
-            self.add_detector_logics(acquire_logic)
+                self._set_unique(plugin_name, plugin)
+        self._trigger_logic = trigger_logic
+        self._acquire_logic = acquire_logic
+        data_logics: list[UnboundedDataLogic] = []
         if writer_factories:
             if prefix is None:
                 raise ValueError("prefix is required when writer_factories are given")
@@ -55,8 +57,9 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
             plugin_list = list(plugins.values()) if plugins else []
             for factory in writer_factories:
                 writer, data_logic = factory(prefix, driver, plugin_list)
-                setattr(self, factory.writer_name, writer)
-                self.add_detector_logics(data_logic)
+                self._set_unique(factory.writer_name, writer)
+                data_logics.append(data_logic)
+        self._data_logics = tuple(data_logics)
         # The driver is always wired up, so register it whole and let ADBaseIO
         # declare which of its signals are configuration. Plugins are
         # deliberately *not* registered: a detector normally carries far more
@@ -66,6 +69,22 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
         for signal in config_sigs:
             self.set_readable_format(signal, Format.CONFIG_SIGNAL)
         super().__init__(name=name)
+
+    def _set_unique(self, attr: str, value: NDPluginBaseIO) -> None:
+        if attr in self.__dict__ or hasattr(type(self), attr):
+            raise ValueError(
+                f"Cannot add {type(value).__name__} as attribute '{attr}': "
+                f"{type(self).__name__} already has an attribute with that name"
+            )
+        setattr(self, attr, value)
+
+    @cached_property
+    def logic(self) -> DetectorLogic:
+        return DetectorLogic(
+            trigger=self._trigger_logic,
+            acquire=self._acquire_logic,
+            data=self._data_logics,
+        )
 
     def get_plugin(
         self, name: str, plugin_type: type[NDPluginBaseIOT] = NDPluginBaseIO
