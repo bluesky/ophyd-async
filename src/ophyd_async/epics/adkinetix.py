@@ -74,7 +74,7 @@ class KinetixTriggerLogic(DetectorTriggerLogic):
 
     async def prepare_internal(self, num: int, livetime: float, deadtime: float):
         await self.driver.trigger_mode.set(KinetixTriggerMode.INTERNAL)
-        await prepare_exposures(self.driver, num, livetime, deadtime)
+        await prepare_exposures(self.driver, num, livetime)
 
     async def prepare_edge(self, num: int, livetime: float):
         await self.driver.trigger_mode.set(KinetixTriggerMode.EDGE)
@@ -88,7 +88,10 @@ class KinetixTriggerLogic(DetectorTriggerLogic):
         await prepare_filter(self.process_plugin, num_filter=exposures_per_collection)
 
     async def default_trigger_info(self):
-        return await trigger_info_from_driver(self.driver, self.process_plugin)
+        # The camera has no acquire period, so don't read it back
+        return await trigger_info_from_driver(
+            self.driver, self.process_plugin, has_acquire_period=False
+        )
 
 
 class KinetixDetector(AreaDetector[KinetixDriverIO]):

@@ -45,7 +45,8 @@ without a preceding `prepare()`, implement:
   read back the current `num_images`, `acquire_time` and `acquire_period` from the
   driver rather than resetting them. Also pass the process plugin,
   `trigger_info_from_driver(self.driver, self.process_plugin)`, if your detector uses
-  one to produce multiple exposures per collection.
+  one to produce multiple exposures per collection. If the detector has no acquire
+  period, also pass `has_acquire_period=False` so it is not read back and written.
 
 
 
