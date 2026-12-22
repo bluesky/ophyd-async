@@ -806,10 +806,7 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         self.device_proxy = device_proxy
         self.read_trl = read_trl
         self.write_trl = write_trl if write_trl else read_trl
-        self.proxies: dict[str, TangoProxy | DeviceProxy | None] = {
-            read_trl: self.device_proxy,
-            write_trl: self.device_proxy,
-        }
+        self.proxies: dict[str, TangoProxy] = {}  # filled in at connect
         self.trl_configs: dict[str, AttributeConfig | CommandConfig] = {}
         self._polling: tuple[bool, float, float | None, float | None] = (
             False,
@@ -829,10 +826,7 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
     def set_trl(self, read_trl: str = "", write_trl: str = ""):
         self.read_trl = read_trl
         self.write_trl = write_trl if write_trl else read_trl
-        self.proxies = {
-            read_trl: self.device_proxy,
-            write_trl: self.device_proxy,
-        }
+        self.proxies = {}
 
     def source(self, name: str, read: bool) -> str:
         return self.read_trl if read else self.write_trl
@@ -933,6 +927,12 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         else:
             raise TypeError(
                 f"Unrecognized resource configuration: {config} "
+    def _connected_proxy(self, trl: str) -> TangoProxy:
+        proxy = self.proxies.get(trl)
+        if proxy is None:
+            raise NotConnectedError(f"Not connected to {trl}")
+        return proxy
+
                 f"for source {tango_resource}"
             )
 
@@ -940,13 +940,12 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         if not trl:
             raise RuntimeError(f"trl not set for {self}")
         try:
-            self.proxies[trl] = await get_tango_trl(trl, self.proxies[trl], timeout)
-            if self.proxies[trl] is None:
-                raise NotConnectedError(f"Not connected to {trl}")
-            # Pyright does not believe that self.proxies[trl] is not None despite
-            # the check above
-            await self.proxies[trl].connect()  # type: ignore
-            config = await self.proxies[trl].get_config()  # type: ignore
+            proxy = await get_tango_trl(
+                trl, self.proxies.get(trl, self.device_proxy), timeout
+            )
+            self.proxies[trl] = proxy
+            await proxy.connect()
+            config = await proxy.get_config()
             self.trl_configs[trl] = config
 
             # Perform signal verification
@@ -961,7 +960,7 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
                     raise TypeError(
                         "DevString IMAGE attributes are not supported by ophyd-async."
                     )
-            self.proxies[trl].support_events = self.support_events  # type: ignore
+            proxy.support_events = self.support_events
         except TimeoutError as ce:
             raise NotConnectedError(f"tango://{trl}") from ce
 
@@ -977,22 +976,18 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         else:
             # The same, so only need to connect one
             await self._connect_and_store_config(self.read_trl, timeout)
-        self.proxies[self.read_trl].set_polling(*self._polling)  # type: ignore
+        read_proxy = self._connected_proxy(self.read_trl)
+        read_proxy.set_polling(*self._polling)
         self.converter = make_converter(self.trl_configs[self.read_trl], self.datatype)
-        self.proxies[self.read_trl].set_converter(self.converter)  # type: ignore
+        read_proxy.set_converter(self.converter)
 
     async def put(self, value: SignalDatatypeT | None, timeout=None) -> None:
-        if self.proxies[self.write_trl] is None:
-            raise NotConnectedError(f"Not connected to {self.write_trl}")
+        write_proxy = self._connected_proxy(self.write_trl)
         self.status = None
-        put_status = await self.proxies[self.write_trl].put(value, timeout)  # type: ignore
-        self.status = put_status
+        self.status = await write_proxy.put(value, timeout)
 
     async def get_datakey(self, source: str) -> DataKey:
-        try:
-            value: Any = await self.proxies[source].get()  # type: ignore
-        except AttributeError as ae:
-            raise NotConnectedError(f"Not connected to {source}") from ae
+        value: Any = await self._connected_proxy(source).get()
         md = get_source_metadata(source, self.trl_configs)
         return make_datakey(
             self.datatype,  # type: ignore
@@ -1002,24 +997,14 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         )
 
     async def get_reading(self) -> Reading[SignalDatatypeT]:
-        if self.proxies[self.read_trl] is None:
-            raise NotConnectedError(f"Not connected to {self.read_trl}")
-        reading = await self.proxies[self.read_trl].get_reading()  # type: ignore
-        return reading
+        return await self._connected_proxy(self.read_trl).get_reading()
 
     async def get_value(self) -> SignalDatatypeT:
-        if self.proxies[self.read_trl] is None:
-            raise NotConnectedError(f"Not connected to {self.read_trl}")
-        proxy = self.proxies[self.read_trl]
-        if proxy is None:
-            raise NotConnectedError(f"Not connected to {self.read_trl}")
-        value = await proxy.get()
+        value = await self._connected_proxy(self.read_trl).get()
         return cast(SignalDatatypeT, value)
 
     async def get_location(self) -> Location[SignalDatatypeT]:
-        write_proxy = self.proxies[self.write_trl]
-        if write_proxy is None:
-            raise NotConnectedError(f"Not connected to {self.write_trl}")
+        write_proxy = self._connected_proxy(self.write_trl)
         value, w_value = await asyncio.gather(
             self.get_value(),
             write_proxy.get_w_value(),
@@ -1030,8 +1015,7 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         )
 
     def set_callback(self, callback: Callback | None) -> None:
-        if self.proxies[self.read_trl] is None:
-            raise NotConnectedError(f"Not connected to {self.read_trl}")
+        read_proxy = self._connected_proxy(self.read_trl)
         if self.support_events is False and self._polling[0] is False:
             raise RuntimeError(
                 f"Cannot set event for {self.read_trl}. "
@@ -1039,16 +1023,16 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
                 " for which polling is disabled."
             )
 
-        if callback and self.proxies[self.read_trl].has_subscription():  # type: ignore
+        if callback and read_proxy.has_subscription():
             msg = "Cannot set a callback when one is already set"
             raise RuntimeError(msg)
 
-        if self.proxies[self.read_trl].has_subscription():  # type: ignore
-            self.proxies[self.read_trl].unsubscribe_callback()  # type: ignore
+        if read_proxy.has_subscription():
+            read_proxy.unsubscribe_callback()
 
         if callback:
             try:
-                self.proxies[self.read_trl].subscribe_callback(callback)  # type: ignore
+                read_proxy.subscribe_callback(callback)
             except RuntimeError as exc:
                 raise RuntimeError(
                     f"Cannot set callback for {self.read_trl}. {exc}"

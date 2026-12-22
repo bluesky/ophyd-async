@@ -696,6 +696,27 @@ async def test_tango_transport_put_to_a_command(tango_test_device):
 
 # --------------------------------------------------------------------
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "access",
+    [
+        lambda transport: transport.put(1.0),
+        lambda transport: transport.get_reading(),
+        lambda transport: transport.get_value(),
+        lambda transport: transport.get_location(),
+    ],
+    ids=["put", "get_reading", "get_value", "get_location"],
+)
+async def test_tango_transport_given_a_proxy_needs_connect(tango_test_device, access):
+    """Raise NotConnectedError before connect, even when given a device proxy."""
+    device_proxy = await DeviceProxy(tango_test_device)
+    trl = get_full_attr_trl(tango_test_device, "floatvalue")
+    transport = TangoSignalBackend(float, trl, trl, device_proxy)
+    with pytest.raises(NotConnectedError, match="Not connected"):
+        await access(transport)
+
+
+# --------------------------------------------------------------------
+@pytest.mark.asyncio
 async def test_tango_transport_get_datakey(tango_test_device):
     device_proxy = await DeviceProxy(tango_test_device)
     trl = get_full_attr_trl(tango_test_device, "limitedvalue")
