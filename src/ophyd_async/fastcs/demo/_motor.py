@@ -45,7 +45,11 @@ class DemoMotorMoveLogic(MovableLogic[float]):
 
 
 class DemoMotor(StandardReadable, StandardMovable[float]):
-    """A demo movable that moves based on velocity."""
+    """A demo movable that moves based on velocity.
+
+    Has no PV prefix of its own: it is created and connected as a child of
+    `DemoStage`, whose PVI structure says where its PVs are.
+    """
 
     # Define some signals
     readback: A[SignalR[float], Format.HINTED_SIGNAL]

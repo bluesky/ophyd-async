@@ -1,11 +1,14 @@
 """Run the FastCS server backing the `ophyd_async.fastcs.demo` tutorial.
 
 Standalone: nothing in this file imports anything from `ophyd_async`, so it can
-be run from any venv with `fastcs[epicspva]` installed:
+be run from any venv with `fastcs[epicspva]` installed.
+
+Serves an X/Y sample stage plus a multi-channel point detector over PVA. Launch
+it with `ophyd_async.fastcs.testing.start_fastcs_server`, or run it directly:
 
     python /path/to/ophyd_async/fastcs/demo/_fastcs_server.py <prefix> <num_channels>
 
-It prints a readiness marker once serving, then exits when stdin closes.
+It prints a readiness marker once serving, then exits on stdin EOF.
 """
 
 import argparse
@@ -26,6 +29,7 @@ from p4p.client.asyncio import Context
 
 _READY_MARKER = "FASTCS_SERVER_READY"
 UPDATE_PERIOD = 0.1
+STARTUP_TIMEOUT = 10.0
 
 EnergyMode = enum.Enum("EnergyMode", {"Low Energy": 10, "High Energy": 100})
 
@@ -109,16 +113,27 @@ async def _serve(prefix: str, num_channels: int):
     fastcs = FastCS([stage, det], [EpicsPVATransport()], asyncio.get_running_loop())
     serve = asyncio.create_task(fastcs.serve(interactive=False))
     with Context("pva") as ctxt:
-        await ctxt.get(f"{prefix}DET:PVI")
+        # Wait until the last PVI is served, but stop early if serving fails
+        probe = asyncio.create_task(ctxt.get(f"{prefix}DET:PVI"))
+        done, _ = await asyncio.wait(
+            {serve, probe}, timeout=STARTUP_TIMEOUT, return_when=asyncio.FIRST_COMPLETED
+        )
+        probe.cancel()
+    if serve in done:
+        serve.result()  # raises the error that stopped it
+        raise RuntimeError("FastCS stopped serving during startup")
+    if probe not in done:
+        serve.cancel()
+        raise TimeoutError(f"{prefix}DET:PVI not served in {STARTUP_TIMEOUT}s")
     print(_READY_MARKER, flush=True)
     # Nothing reads our output after this, so discard it rather than fill the pipe
     devnull = os.open(os.devnull, os.O_WRONLY)
     os.dup2(devnull, sys.stdout.fileno())
     os.dup2(devnull, sys.stderr.fileno())
     # Block until our parent closes our stdin
-    await asyncio.to_thread(sys.stdin.readline)
+    await asyncio.to_thread(sys.stdin.read)
     serve.cancel()
-    await serve
+    await asyncio.gather(serve, return_exceptions=True)
 
 
 if __name__ == "__main__":

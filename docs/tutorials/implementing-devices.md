@@ -165,7 +165,7 @@ There is no introspection of child devices of a device in TANGO, if we tell the 
 
 ```{literalinclude} ../../src/ophyd_async/fastcs/demo/__main__.py
 :language: python
-:emphasize-lines: 19-
+:emphasize-lines: 18-
 ```
 
 The FastCS server serves its PVs over EPICS PV Access, so like the EPICS demo we pick a random PV prefix to avoid PV name clashes, then start the demo FastCS server using this prefix. Starting the server here is done just for the demo, in production the FastCS server would already be running before you started bluesky.
