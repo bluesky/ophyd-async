@@ -4,6 +4,7 @@
 
 ### Breaking changes
 
+- `ContAcqDetector` no longer takes `cb_suffix`. Pass the circular buffer plugin in `plugins` instead, such as `plugins={"cb": NDCircularBuffIO(prefix + "CB1:")}`. The `NDCircularBuffIO` called `"cb"` gates acquisition, or failing that the first `NDCircularBuffIO`, with a warning.
 - `StandardDetector` is now a `StandardReadable`: register the signals it reads or reports as configuration with `set_readable_format()`. `add_config_signals()` is deprecated, and a detector with no hinted fields reports `hints` as `{}`.
 - `DetectorTriggerLogic.config_sigs()` is removed, and a subclass defining it raises `TypeError`: `get_deadtime()` is given every configuration signal of the detector, so register a signal it needs as `CONFIG_SIGNAL`.
 - The `prepare_single` data logic tier is removed, with `ReadableDataProvider`, `SignalDataProvider` and `adcore.PluginSignalDataLogic`: register a plugin scalar such as `NDStatsIO.total` as `HINTED_SIGNAL` instead.

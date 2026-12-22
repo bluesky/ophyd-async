@@ -50,13 +50,16 @@ async def _make_detector(
     path_provider: StaticPathProvider,
     proc_suffix: str | None,
 ) -> adcore.AreaDetector:
+    plugins: dict[str, adcore.NDPluginBaseIO] = {}
+    if detector_cls is adcore.ContAcqDetector:
+        plugins["cb"] = adcore.NDCircularBuffIO("PREFIX:CB1:")
+    if proc_suffix:
+        plugins["proc"] = adcore.NDProcessIO("PREFIX:" + proc_suffix)
     async with init_devices(mock=True):
         det = detector_cls(
             "PREFIX:",
             adcore.ADWriterFactory.hdf(path_provider),
-            plugins={"proc": adcore.NDProcessIO("PREFIX:" + proc_suffix)}
-            if proc_suffix
-            else None,
+            plugins=plugins,
         )
     set_mock_value(det.get_plugin("hdf", adcore.NDFileHDF5IO).file_path_exists, True)
     if isinstance(det, adpilatus.PilatusDetector):
