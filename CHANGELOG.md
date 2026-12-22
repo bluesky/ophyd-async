@@ -8,6 +8,7 @@
 
 ### Added
 
+- `get_device_mock(device, mock_cls)` returns the `DeviceMock` a Device was connected with, typed as `mock_cls`, such as `get_device_mock(motor, InstantMotorMock)`. It raises `TypeError` if the `DeviceMock` is not a `mock_cls`. `get_mock` still returns the `unittest.mock.Mock` that records calls.
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
 
 ### Fixed
