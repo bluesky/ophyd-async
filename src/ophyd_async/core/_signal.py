@@ -806,18 +806,31 @@ class Ignore:
 
 
 def walk_devices(
-    device: Device, match: type[DeviceT] = Device, recurse_on_match: bool = True
+    device: Device,
+    match: type[DeviceT] = Device,
+    recurse_on_match: bool = True,
+    include_root: bool = False,
 ) -> dict[str, DeviceT]:
     """Recursively retrieve the Devices below a device that are instances of `match`.
 
-    :param device: Root device to start from, which is not included.
+    :param device: Root device to start from, which is not included unless
+        `include_root` is True.
     :param match: Only Devices that are instances of this class are returned.
     :param recurse_on_match:
         If False, do not look below a Device that is an instance of `match`, so only
         the nearest matches are returned.
+    :param include_root:
+        If True, `device` itself is returned under the path `""` when it is an
+        instance of `match`, and with `recurse_on_match=False` nothing below it is.
     :return: A dictionary mapping dotted attribute paths to Device instances.
     """
-    return _walk_devices(device, match, recurse_on_match, "")
+    devices: dict[str, DeviceT] = {}
+    if include_root and isinstance(device, match):
+        devices[""] = device
+    root_included = "" in devices
+    if recurse_on_match or not root_included:
+        devices.update(_walk_devices(device, match, recurse_on_match, ""))
+    return devices
 
 
 def _walk_devices(

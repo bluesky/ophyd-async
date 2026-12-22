@@ -421,7 +421,7 @@ async def test_only_config_applies_and_retrieves_just_the_config_signals(
     RE(my_plan())
 
 
-async def test_only_config_finds_unregistered_readables_but_not_outsiders(RE):
+async def test_only_config_finds_only_registered_readables_in_the_tree(RE):
     class Plugin(StandardReadable):
         def __init__(self):
             with self.add_children_as_readables(Format.CONFIG_SIGNAL):
@@ -432,7 +432,7 @@ async def test_only_config_finds_unregistered_readables_but_not_outsiders(RE):
 
     class Detector(StandardReadable):
         def __init__(self):
-            # Not registered as a readable, but its config is still config
+            # Not registered as a readable, so not in the readable tree
             self.plugin = Plugin()
             self.outsider_ref = Reference(outsider)
             with self.add_children_as_readables(Format.CONFIG_SIGNAL):
@@ -447,7 +447,29 @@ async def test_only_config_finds_unregistered_readables_but_not_outsiders(RE):
         all_settings = yield from get_current_settings(detector)
         config = yield from get_current_settings(detector, only_config=True)
         assert set(config) <= set(all_settings)
-        assert set(config) == {detector.plugin.enable, detector.exposure}
+        assert set(config) == {detector.exposure}
+
+    RE(my_plan())
+
+
+async def test_only_config_finds_the_readables_below_a_plain_device(RE):
+    class Plugin(StandardReadable):
+        def __init__(self):
+            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+                self.enable = soft_signal_rw(bool, False)
+            self.other = soft_signal_rw(int, 0)
+            super().__init__()
+
+    class Composite(Device):
+        def __init__(self):
+            self.plugin = Plugin()
+            super().__init__()
+
+    composite = Composite()
+
+    def my_plan():
+        config = yield from get_current_settings(composite, only_config=True)
+        assert set(config) == {composite.plugin.enable}
 
     RE(my_plan())
 
