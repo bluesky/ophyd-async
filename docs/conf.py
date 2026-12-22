@@ -184,6 +184,8 @@ obj_ignore = [
     "ophyd_async.tango.core._utils.P",
     "ophyd_async.tango.core._utils.P.args",
     "ophyd_async.tango.core._utils.P.kwargs",
+    "ophyd_async.testing._one_of_everything.IntegerT",
+    "ophyd_async.testing._one_of_everything.FloatingT",
     "ophyd_async.testing._utils.T",
     "ophyd_async.core._mock_signal_utils.MockT",
     "ophyd_async.sim._mirror.TwoJackRaw",

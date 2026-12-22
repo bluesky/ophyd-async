@@ -6,8 +6,8 @@ and stdlib/numpy. That's deliberate, not incidental: it means this file can be
 copied into (or run from) a separate PyTango-only venv that doesn't have
 `ophyd_async` installed at all, exactly as a real `softIoc` binary doesn't need
 whatever's launching it to be Python. `int_array_value`/`float_array_value`/
-`DTypeScalar_co` below are local, self-contained duplicates of
-`ophyd_async.testing`/`ophyd_async.core` equivalents for exactly this reason.
+`IntegerT`/`FloatingT` below are local, self-contained duplicates of
+`ophyd_async.testing` equivalents for exactly this reason.
 
 Takes a prefix and a port on the command line, like any other Tango device
 server would - nothing is ever read back about what got served or which port
@@ -51,7 +51,8 @@ from tango.server import Device, attribute, command
 from tango.test_context import MultiDeviceTestContext
 
 T = TypeVar("T")
-DTypeScalar_co = TypeVar("DTypeScalar_co", covariant=True, bound=np.generic)
+IntegerT = TypeVar("IntegerT", bound=np.integer)
+FloatingT = TypeVar("FloatingT", bound=np.floating)
 
 # Labels for the `strenum` attribute below - mirrors
 # `ophyd_async.tango.testing.ExampleStrEnum`'s values, duplicated as a plain
@@ -59,13 +60,13 @@ DTypeScalar_co = TypeVar("DTypeScalar_co", covariant=True, bound=np.generic)
 _EXAMPLE_STR_ENUM_LABELS = ["AAA", "BBB", "CCC"]
 
 
-def int_array_value(dtype: type[DTypeScalar_co]):
-    iinfo = np.iinfo(dtype)  # type: ignore
+def int_array_value(dtype: type[IntegerT]):
+    iinfo = np.iinfo(dtype)
     return np.array([iinfo.min, iinfo.max, 0, 1, 2, 3, 4], dtype=dtype)
 
 
-def float_array_value(dtype: type[DTypeScalar_co]):
-    finfo = np.finfo(dtype)  # type: ignore
+def float_array_value(dtype: type[FloatingT]):
+    finfo = np.finfo(dtype)
     return np.array(
         [
             finfo.min,
@@ -96,7 +97,7 @@ def _make_echo_command(cmd_name: str):
 
 
 def int_image_value(
-    dtype: type[DTypeScalar_co],
+    dtype: type[IntegerT],
 ):
     # how do we type this?
     array_1d = int_array_value(dtype)
@@ -104,7 +105,7 @@ def int_image_value(
 
 
 def float_image_value(
-    dtype: type[DTypeScalar_co],
+    dtype: type[FloatingT],
 ):
     # how do we type this?
     array_1d = float_array_value(dtype)
@@ -355,7 +356,7 @@ class TestDevice(Device):
 
     _label = "Test Device"
 
-    _limitedvalue = 3
+    _limitedvalue = 3.0
 
     _ignored_attr = 1.0
 
