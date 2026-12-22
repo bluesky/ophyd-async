@@ -195,6 +195,7 @@ class SoftCommandBackend(CommandBackend[P, T]):
     ):
         self.command_cb = command_cb
         self._lock = asyncio.Lock()
+        cb_name = getattr(command_cb, "__name__", repr(command_cb))
         params = list(sig.parameters.values())
         for p in params:
             if p.kind in (
@@ -202,18 +203,17 @@ class SoftCommandBackend(CommandBackend[P, T]):
                 inspect.Parameter.VAR_KEYWORD,
             ):
                 raise TypeError(
-                    f"{command_cb.__name__}() must not use *args/**kwargs; "
-                    f"got parameter {p.name!r}"
+                    f"{cb_name}() must not use *args/**kwargs; got parameter {p.name!r}"
                 )
         missing = [p.name for p in params if p.annotation is inspect.Parameter.empty]
         if missing:
             raise TypeError(
-                f"{command_cb.__name__}() missing type annotations for parameter(s) "
+                f"{cb_name}() missing type annotations for parameter(s) "
                 f"{missing}. All parameters must be annotated."
             )
         if sig.return_annotation is inspect.Parameter.empty:
             raise TypeError(
-                f"{command_cb.__name__}() missing a return type annotation. "
+                f"{cb_name}() missing a return type annotation. "
                 "The return type must be annotated."
             )
         self._expected_param_types: dict[str, object] = {

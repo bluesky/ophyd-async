@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, TypeVar
 
 import numpy as np
 
@@ -7,7 +7,6 @@ from ophyd_async.core import (
     Array1D,
     Device,
     DeviceVector,
-    DTypeScalar_co,
     SignalRW,
     StandardReadable,
     StrictEnum,
@@ -18,6 +17,9 @@ from ophyd_async.core import (
     soft_signal_rw,
 )
 from ophyd_async.core import StandardReadableFormat as Format
+
+IntegerT = TypeVar("IntegerT", bound=np.integer)
+FloatingT = TypeVar("FloatingT", bound=np.floating)
 
 
 class ExampleEnum(StrictEnum):
@@ -52,20 +54,20 @@ class ExampleTable(Table):
     a_enum: Sequence[ExampleEnum]
 
 
-def int_array_value(dtype: type[DTypeScalar_co]):
-    iinfo = np.iinfo(dtype)  # type: ignore
+def int_array_value(dtype: type[IntegerT]):
+    iinfo = np.iinfo(dtype)
     return np.array([iinfo.min, iinfo.max, 0, 1, 2, 3, 4], dtype=dtype)
 
 
 def int_array_signal(
-    dtype: type[DTypeScalar_co], name: str = ""
-) -> SignalRW[Array1D[DTypeScalar_co]]:
+    dtype: type[IntegerT], name: str = ""
+) -> SignalRW[Array1D[IntegerT]]:
     value = int_array_value(dtype)
     return soft_signal_rw(Array1D[dtype], value, name)
 
 
-def float_array_value(dtype: type[DTypeScalar_co]):
-    finfo = np.finfo(dtype)  # type: ignore
+def float_array_value(dtype: type[FloatingT]):
+    finfo = np.finfo(dtype)
     return np.array(
         [
             finfo.min,
@@ -82,8 +84,8 @@ def float_array_value(dtype: type[DTypeScalar_co]):
 
 
 def float_array_signal(
-    dtype: type[DTypeScalar_co], name: str = ""
-) -> SignalRW[Array1D[DTypeScalar_co]]:
+    dtype: type[FloatingT], name: str = ""
+) -> SignalRW[Array1D[FloatingT]]:
     value = float_array_value(dtype)
     return soft_signal_rw(Array1D[dtype], value, name)
 

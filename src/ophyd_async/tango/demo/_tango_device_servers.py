@@ -195,8 +195,8 @@ class DemoPointDetectorChannelDevice(Device):
     _locator_x = ""
     _locator_y = ""
     _elapsed = 0.0
-    _dp_x: Device | None = None
-    _dp_y = None
+    _dp_x: tango.DeviceProxy
+    _dp_y: tango.DeviceProxy
     _mode: Mode = Mode.LOW
     _energy_modes = [10, 100]
 
@@ -227,8 +227,8 @@ class DemoPointDetectorChannelDevice(Device):
 
     async def write_elapsed(self, value: float):
         self._elapsed = value
-        x: float = await self._dp_x.readback  # type: ignore
-        y: float = await self._dp_y.readback  # type: ignore
+        x: float = await self._dp_x.readback
+        y: float = await self._dp_y.readback
         self._value = math.floor(
             (
                 math.sin(x) ** self.channel  # type: ignore

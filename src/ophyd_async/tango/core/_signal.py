@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import logging
 import warnings
+from typing import cast
 
 from tango import AttrWriteType, CmdArgType, DeviceProxy
-from tango.asyncio import DeviceProxy as AsyncDeviceProxy
 
 from ophyd_async.core import (
     DEFAULT_TIMEOUT,
@@ -25,7 +25,11 @@ from ._tango_transport import (
     TangoSignalBackend,
     get_python_type,
 )
-from ._utils import get_device_trl_and_attr
+from ._utils import (
+    AwaitableDeviceProxy,
+    connect_device_proxy,
+    get_device_trl_and_attr,
+)
 
 logger = logging.getLogger("ophyd_async")
 
@@ -152,19 +156,15 @@ async def infer_python_type(
     # TODO: work out if this is still needed
     device_trl, tr_name = get_device_trl_and_attr(trl)
     if proxy is None:
-        dev_proxy = await AsyncDeviceProxy(device_trl)  # type: ignore
-    else:
-        dev_proxy = proxy
+        proxy = await connect_device_proxy(device_trl)
+    dev_proxy = cast(AwaitableDeviceProxy, proxy)
     input_type = None
     if tr_name in dev_proxy.get_command_list():
-        # A Device proxy instantiated by awaiting
-        # tango.asyncio.DeviceProxy is typed the same as the sync
-        # despite having awaitable methods.
-        config = await dev_proxy.get_command_config(tr_name)  # type: ignore
+        config = await dev_proxy.get_command_config(tr_name)
         return_type = get_python_type(config)
         input_type = get_python_type(config, return_input_type=True)
     elif tr_name in dev_proxy.get_attribute_list():
-        config = await dev_proxy.get_attribute_config(tr_name)  # type: ignore
+        config = await dev_proxy.get_attribute_config(tr_name)
         return_type = get_python_type(config)
     else:
         raise RuntimeError(f"Cannot find {tr_name} in {device_trl}")
@@ -176,16 +176,15 @@ async def infer_signal_type(
 ) -> type[Signal] | type[Command] | None:
     device_trl, tr_name = get_device_trl_and_attr(trl)
     if proxy is None:
-        dev_proxy = await AsyncDeviceProxy(device_trl)  # type: ignore
-    else:
-        dev_proxy = proxy
+        proxy = await connect_device_proxy(device_trl)
+    dev_proxy = cast(AwaitableDeviceProxy, proxy)
 
     if tr_name not in dev_proxy.get_attribute_list():
         if tr_name not in dev_proxy.get_command_list():
             raise RuntimeError(f"Cannot find {tr_name} in {device_trl}")
 
     if tr_name in dev_proxy.get_attribute_list():
-        config = await dev_proxy.get_attribute_config(tr_name)  # type: ignore
+        config = await dev_proxy.get_attribute_config(tr_name)
         if config.writable in [AttrWriteType.READ_WRITE, AttrWriteType.READ_WITH_WRITE]:
             return SignalRW
         elif config.writable == AttrWriteType.READ:
@@ -194,7 +193,7 @@ async def infer_signal_type(
             return SignalW
 
     if tr_name in dev_proxy.get_command_list():
-        config = await dev_proxy.get_command_config(tr_name)  # type: ignore
+        config = await dev_proxy.get_command_config(tr_name)
         if (
             config.in_type is CmdArgType.DevVoid
             and config.out_type is CmdArgType.DevVoid

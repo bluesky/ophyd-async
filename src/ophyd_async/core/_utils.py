@@ -22,6 +22,7 @@ from typing import (
     Literal,
     ParamSpec,
     TypeVar,
+    cast,
     get_args,
     get_origin,
     get_type_hints,
@@ -43,7 +44,8 @@ logger = logging.getLogger("ophyd_async")
 class UppercaseNameEnumMeta(EnumMeta):
     def __new__(cls, *args, **kwargs):
         ret = super().__new__(cls, *args, **kwargs)
-        lowercase_names = [x.name for x in ret if not x.name.isupper()]  # type: ignore
+        members = cast(type[Enum], ret)
+        lowercase_names = [x.name for x in members if not x.name.isupper()]
         if lowercase_names:
             raise TypeError(f"Names {lowercase_names} should be uppercase")
         return ret
@@ -485,9 +487,11 @@ def abstract_cached_property(func: Callable[[Any], T]) -> cached_property[T]:
 
     :param func: The abstract property body.
     """
-    prop = cached_property(func)
-    prop.__isabstractmethod__ = True  # type: ignore[attr-defined]
-    return prop
+
+    class AbstractCachedProperty(cached_property):
+        __isabstractmethod__ = True
+
+    return AbstractCachedProperty(func)
 
 
 async def cancel_and_wait(*tasks: asyncio.Task[Any]) -> None:

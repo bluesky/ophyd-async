@@ -149,6 +149,19 @@ def test_mismatching_args():
         )
 
 
+def test_a_raw_device_without_a_datatype_is_a_mismatch():
+    """Raise the mismatch TypeError when a raw device has no datatype."""
+    with pytest.raises(
+        TypeError, match="Expected the following to be passed as keyword arguments"
+    ):
+        DerivedSignalFactory(
+            TwoJackTransform,
+            jack1=Device(),
+            jack2=soft_signal_rw(float),
+            distance=soft_signal_rw(float),
+        )
+
+
 @pytest.fixture
 def derived_signal() -> SignalRW[float]:
     signal_r = soft_signal_rw(int, initial_value=4)

@@ -1,10 +1,19 @@
 import inspect
 import re
-from collections.abc import Sequence
-from typing import Any, ParamSpec, Protocol, TypeVar, runtime_checkable
+from collections.abc import Awaitable, Callable, Sequence
+from typing import Any, Literal, ParamSpec, Protocol, TypeVar, cast, runtime_checkable
 
 import numpy as np
-from tango import AttrDataFormat, AttributeAlarmInfo, CmdArgType, StdStringVector
+from tango import (
+    AttrDataFormat,
+    AttributeAlarmInfo,
+    CmdArgType,
+    DeviceProxy,
+    EventType,
+    GreenMode,
+    StdStringVector,
+)
+from tango.asyncio import DeviceProxy as AsyncDeviceProxy
 
 from ophyd_async.core import Array1D, SignalDatatype, StrictEnum, Table
 
@@ -120,3 +129,38 @@ class AttributeConfig(Protocol):
 class CommandConfig(Protocol):
     in_type: CmdArgType
     out_type: CmdArgType
+
+
+# This is a workaround: the better fix is for PyTango to type its asyncio calls.
+# Delete it once https://gitlab.com/tango-controls/pytango/-/work_items/750 is fixed.
+class AwaitableDeviceProxy(Protocol):
+    """The calls of a `DeviceProxy` in asyncio green mode, with their real types.
+
+    PyTango types the network calls as returning their result, not an awaitable.
+    """
+
+    def get_attribute_list(self) -> Sequence[str]: ...
+    def get_command_list(self) -> Sequence[str]: ...
+    def get_attribute_config(self, name: str, /) -> Awaitable[Any]: ...
+    def get_command_config(self, name: str, /) -> Awaitable[CommandConfig]: ...
+    def read_attribute(self, name: str, /) -> Awaitable[Any]: ...
+    def write_attribute(self, name: str, value: Any, /) -> Awaitable[None]: ...
+    def command_inout(self, name: str, value: Any, /) -> Awaitable[Any]: ...
+    def subscribe_event(
+        self,
+        name: str,
+        event_type: EventType,
+        callback: Callable[..., Any],
+        /,
+        *,
+        green_mode: GreenMode | None = None,
+    ) -> Awaitable[int]: ...
+    def unsubscribe_event(
+        self, event_id: int, /, *, green_mode: Literal[False]
+    ) -> None: ...
+
+
+async def connect_device_proxy(trl: str, timeout: float | None = None) -> DeviceProxy:
+    """Connect to a device with a `DeviceProxy` in asyncio green mode."""
+    connect = cast(Callable[..., Awaitable[DeviceProxy]], AsyncDeviceProxy)
+    return await connect(trl, timeout=timeout)

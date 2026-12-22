@@ -6,7 +6,6 @@ from unittest.mock import Mock, call
 
 import pytest
 from bluesky.protocols import Reading
-from event_model import DataKey
 
 from ophyd_async.core import (
     AsyncConfigurable,
@@ -138,7 +137,7 @@ async def assert_describe_signal(signal: SignalR, /, **metadata):
     actual_describe = await signal.describe()
     assert list(actual_describe) == [signal.name]
     (actual_datakey,) = actual_describe.values()
-    expected_datakey = DataKey(source=signal.source, **metadata)
+    expected_datakey = {"source": signal.source, **metadata}
     assert actual_datakey == expected_datakey
 
 
@@ -205,7 +204,7 @@ class ApproxTable:
             k: pytest.approx(v, self.rel, self.abs, self.nan_ok)
             for k, v in self.expected
         }
-        expected = type(self.expected).model_construct(**approx_fields)  # type: ignore
+        expected = type(self.expected).model_construct(None, **approx_fields)
         return expected == value
 
 
