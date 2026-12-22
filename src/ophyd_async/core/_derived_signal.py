@@ -90,16 +90,17 @@ class DerivedSignalFactory(Generic[TransformT]):
                 if set(expected.keys()) - set(received.keys()):
                     raise TypeError(msg)
 
-                for k in set(expected.keys()):
-                    if isinstance(expected[k], type):
-                        if not issubclass(received[k], expected[k]):
-                            raise TypeError(msg)
-                    elif isinstance(expected[k], TypeVar):
-                        bound = expected[k].__bound__
-                        if isinstance(bound, type) and not issubclass(
-                            received[k], bound
-                        ):
-                            raise TypeError(msg)
+                for k, annotation in expected.items():
+                    datatype = received[k]
+                    bound = (
+                        annotation.__bound__
+                        if isinstance(annotation, TypeVar)
+                        else annotation
+                    )
+                    if isinstance(bound, type) and (
+                        datatype is None or not issubclass(datatype, bound)
+                    ):
+                        raise TypeError(msg)
         self._set_derived_takes_dict = (
             is_typeddict(_get_first_arg_datatype(set_derived)) if set_derived else False
         )

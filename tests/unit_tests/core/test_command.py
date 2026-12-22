@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import inspect
 import logging
 from collections.abc import Sequence
@@ -131,6 +132,22 @@ def test_soft_command_backend_raises_on_unannotated_sig_param():
 
     with pytest.raises(TypeError, match="missing type annotations for parameter"):
         SoftCommandBackend(cb, unannotated_sig)
+
+
+def test_soft_command_backend_validates_a_callback_without_a_name():
+    """Raise the validation TypeError for a callback that has no `__name__`."""
+
+    def cb(v: int) -> None: ...
+
+    unannotated_return_sig = inspect.Signature(
+        [
+            inspect.Parameter(
+                "v", inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=int
+            )
+        ]
+    )
+    with pytest.raises(TypeError, match="missing a return type annotation"):
+        SoftCommandBackend(functools.partial(cb), unannotated_return_sig)
 
 
 async def test_execute_raises_typeerror_on_bad_arguments():
