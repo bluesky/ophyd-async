@@ -4,6 +4,7 @@
 
 ### Breaking changes
 
+- areaDetector detectors no longer take `proc_suffix`, and `plugins_with_proc` is replaced by `find_proc_plugin`. Pass the process plugin in `plugins` instead, such as `plugins={"proc": NDProcessIO(prefix + "PROC:")}`, which also lets it be an `NDProcessWithTIFFIO`. The `NDProcessIO` called `"proc"` is used to filter exposures into collections, or failing that the first `NDProcessIO`, with a warning.
 - `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
 - `walk_config_signals()` is removed: use `walk_readable_formats(device, [StandardReadableFormat.CONFIG_SIGNAL])`, whose keys are Devices (for dotted paths, filter `walk_devices()` by them). The `only_config` settings plans now cover only the readable tree, so a `StandardReadable` that is not registered with its parent contributes no configuration signals.
 
@@ -13,6 +14,16 @@
 - `ReadFormat` and `SignalFormat` name the `StandardReadableFormat`s that put a signal in `read()`, and that register a signal rather than a `CHILD` Device, as `Literal`s for type hints.
 - `walk_readable_formats(device, match, recurse_on_match)` returns the Devices below a Device in its readable tree whose format is in `match`, with their formats, following `CHILD` entries. With `recurse_on_match=False` it does not look below a matching `CHILD`, so `match=[StandardReadableFormat.CHILD]` finds the nearest readable children.
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
+- `NDProcessWithTIFFIO`, an `NDProcessIO` with the `NDFileTIFFIO` the IOC loads at `TIFF:` to read background and flat field files, as `tiff`.
+
+### Changed
+
+- `prepare_filter`, and so an areaDetector's `prepare()`, only disables filtering on the process plugin for 1 exposure per collection, rather than enabling it with a filter of 1, so the plugin passes every frame through without the overhead of filtering. This also turns off a filter an earlier `prepare()` enabled for more exposures.
+- `read_background_tiff_seq` and `read_flat_field_tiff_seq` move from `NDProcessIO` to `NDProcessWithTIFFIO`, as they do nothing without a TIFF plugin. `NDProcessIO` has no `tiff` child unless given the deprecated `tiff_suffix`.
+
+### Deprecated
+
+- `NDProcessIO(tiff_suffix=...)`: use `NDProcessWithTIFFIO` instead.
 
 ### Fixed
 

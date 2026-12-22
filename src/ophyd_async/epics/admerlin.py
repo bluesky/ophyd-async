@@ -26,7 +26,7 @@ from .adcore import (
     AreaDetector,
     NDPluginBaseIO,
     NDProcessIO,
-    plugins_with_proc,
+    find_proc_plugin,
     prepare_exposures,
     prepare_filter,
     trigger_info_from_driver,
@@ -124,10 +124,10 @@ class MerlinDetector(AreaDetector[MerlinDriverIO]):
     :param prefix: EPICS PV prefix for the detector
     :param writer_factories: Factories for file writer plugins and their data logics
     :param driver_suffix: Suffix for the driver PV, defaults to "cam1:"
-    :param proc_suffix: If provided, an NDProcessIO plugin is created at this suffix
     :param plugins:
-        Additional areaDetector plugins to include. "proc" is reserved: use
-        proc_suffix instead.
+        Additional areaDetector plugins to include. The `NDProcessIO` called
+        "proc", or failing that the first one, is used to filter exposures into
+        collections.
     :param config_sigs: Additional signals to include in configuration
     :param name: Name for the detector device
     """
@@ -137,13 +137,12 @@ class MerlinDetector(AreaDetector[MerlinDriverIO]):
         prefix: str,
         *writer_factories: ADWriterFactory,
         driver_suffix="cam1:",
-        proc_suffix: str | None = None,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
         name: str = "",
     ) -> None:
         driver = MerlinDriverIO(prefix + driver_suffix)
-        plugins, proc = plugins_with_proc(plugins, prefix, proc_suffix)
+        proc = find_proc_plugin(plugins)
         super().__init__(
             driver,
             prefix,

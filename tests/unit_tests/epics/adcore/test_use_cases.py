@@ -678,7 +678,7 @@ async def test_kinetix_step_scan_with_averaging_filter(
         det = adkinetix.KinetixDetector(
             "PREFIX:",
             adcore.ADWriterFactory.hdf(static_path_provider),
-            proc_suffix="PROC:",
+            plugins={"proc": adcore.NDProcessIO("PREFIX:PROC:")},
         )
 
     proc = det.get_plugin("proc", adcore.NDProcessIO)

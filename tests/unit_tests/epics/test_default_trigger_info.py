@@ -51,7 +51,9 @@ async def _make_detector(
         det = detector_cls(
             "PREFIX:",
             adcore.ADWriterFactory.hdf(path_provider),
-            proc_suffix=proc_suffix,
+            plugins={"proc": adcore.NDProcessIO("PREFIX:" + proc_suffix)}
+            if proc_suffix
+            else None,
         )
     set_mock_value(det.get_plugin("hdf", adcore.NDFileHDF5IO).file_path_exists, True)
     if isinstance(det, adpilatus.PilatusDetector):
@@ -138,5 +140,6 @@ async def test_trigger_uses_num_images_and_process_plugin(
     shape_0 = await _trigger_with_preserved_state(det, expected_collections)
 
     assert shape_0 == expected_collections
-    assert await proc.num_filter.get_value() == expected_exposures
+    # Filtering for 1 exposure leaves the plugin as it was
+    assert await proc.num_filter.get_value() == num_filter
     assert await num_signal.get_value() == expected_collections * expected_exposures

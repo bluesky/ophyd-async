@@ -23,7 +23,7 @@ from .adcore import (
     AreaDetector,
     NDPluginBaseIO,
     NDProcessIO,
-    plugins_with_proc,
+    find_proc_plugin,
     prepare_exposures,
     prepare_filter,
     trigger_info_from_driver,
@@ -102,7 +102,6 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
     :param prefix: EPICS PV prefix for the detector
     :param writer_factories: Factories for file writer plugins and their data logics
     :param driver_suffix: Suffix for the driver PV, defaults to "cam1:"
-    :param proc_suffix: Suffix for the NDProcessIO plugin PV, if any, defaults to None
     :param override_deadtime:
         If provided, this value is used for deadtime instead of looking up
         based on camera model.
@@ -110,8 +109,9 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
         Camera input line to use for external triggers, defaults to `Line1`.
         Any trigger source the camera supports may be given as a string.
     :param plugins:
-        Additional areaDetector plugins to include. "proc" is reserved: use
-        proc_suffix instead.
+        Additional areaDetector plugins to include. The `NDProcessIO` called
+        "proc", or failing that the first one, is used to filter exposures into
+        collections.
     :param config_sigs: Additional signals to include in configuration
     :param name: Name for the detector device
     """
@@ -121,7 +121,6 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
         prefix: str,
         *writer_factories: ADWriterFactory,
         driver_suffix: str = "cam1:",
-        proc_suffix: str | None = None,
         override_deadtime: float | None = None,
         trigger_source: AravisTriggerSource | str = AravisTriggerSource.LINE1,
         plugins: dict[str, NDPluginBaseIO] | None = None,
@@ -129,7 +128,7 @@ class AravisDetector(AreaDetector[AravisDriverIO]):
         name: str = "",
     ) -> None:
         driver = AravisDriverIO(prefix + driver_suffix)
-        plugins, proc = plugins_with_proc(plugins, prefix, proc_suffix)
+        proc = find_proc_plugin(plugins)
         super().__init__(
             driver,
             prefix,

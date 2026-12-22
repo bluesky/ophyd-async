@@ -113,7 +113,7 @@ async def test_prepare_exposures(
     ("exposures_per_collection", "filter_type", "expected_filter"),
     [
         # None keeps the filter type pre-configured in the IOC (AVERAGE)
-        (1, None, adcore.NDProcessFilterType.AVERAGE),
+        (5, None, adcore.NDProcessFilterType.AVERAGE),
         (5, adcore.NDProcessFilterType.AVERAGE, adcore.NDProcessFilterType.AVERAGE),
         (10, adcore.NDProcessFilterType.SUM, adcore.NDProcessFilterType.SUM),
         (
@@ -150,7 +150,30 @@ async def test_prepare_filter(
     assert await process_plugin.filter_type.get_value() == expected_filter
 
 
+@pytest.mark.parametrize("with_plugin", [True, False])
+async def test_prepare_filter_for_one_exposure_leaves_plugin_alone(
+    process_plugin: adcore.NDProcessIO, with_plugin: bool
+):
+    await adcore.prepare_filter(process_plugin if with_plugin else None, num_filter=1)
+    expected = [call.enable_filter.put(False)] if with_plugin else []
+    assert get_mock(process_plugin).mock_calls == expected
+
+
+@pytest.mark.parametrize("num_filter", [2, 10])
+async def test_prepare_filter_for_one_exposure_disables_earlier_filter(
+    process_plugin: adcore.NDProcessIO, num_filter: int
+):
+    await adcore.prepare_filter(process_plugin, num_filter=num_filter)
+    assert await process_plugin.enable_filter.get_value()
+    get_mock(process_plugin).reset_mock()
+
+    await adcore.prepare_filter(process_plugin, num_filter=1)
+    # Only filtering is turned off, so the plugin passes every frame through
+    assert get_mock(process_plugin).mock_calls == [call.enable_filter.put(False)]
+    assert not await process_plugin.enable_filter.get_value()
+    assert await process_plugin.num_filter.get_value() == num_filter
+
+
 async def test_prepare_filter_without_plugin():
-    await adcore.prepare_filter(None, num_filter=1)
     with pytest.raises(ValueError, match="Process plugin must be provided"):
         await adcore.prepare_filter(None, num_filter=2)
