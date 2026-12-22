@@ -1052,16 +1052,16 @@ def test_walking_one_level_expands_containers():
     stage.settings["gain"] = gain = soft_signal_rw(float)
     writers = WritersWithMemberFirst(num_writers=2)
 
-    assert walk_readable_formats(stage, recurse_on_match=False) == {
-        x: Format.CHILD,
-        readback: Format.HINTED_SIGNAL,
-        gain: Format.CONFIG_SIGNAL,
-    }
-    assert walk_readable_formats(writers, recurse_on_match=False) == {
-        writers.chunk_size: Format.CONFIG_SIGNAL,
-        writers[1]: Format.CHILD,
-        writers[2]: Format.CHILD,
-    }
+    assert list(walk_readable_formats(stage, recurse_on_match=False).items()) == [
+        (x, Format.CHILD),
+        (readback, Format.HINTED_SIGNAL),
+        (gain, Format.CONFIG_SIGNAL),
+    ]
+    assert list(walk_readable_formats(writers, recurse_on_match=False).items()) == [
+        (writers.chunk_size, Format.CONFIG_SIGNAL),
+        (writers[1], Format.CHILD),
+        (writers[2], Format.CHILD),
+    ]
     assert walk_readable_formats(stage.settings, recurse_on_match=False) == {}
 
 
