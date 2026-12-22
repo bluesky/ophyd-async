@@ -206,6 +206,36 @@ async def test_stream_resource_data_provider_1d_single_collection_is_array():
     }
 
 
+async def test_stream_resource_data_provider_flushes_only_to_publish_new_collections():
+    written = soft_signal_rw(int)
+    flushed = soft_signal_rw(bool)
+    provider = StreamResourceDataProvider(
+        uri="file://localhost/tmp/test.h5",
+        resources=[
+            StreamResourceInfo(
+                data_key="det",
+                shape=(3,),
+                chunk_shape=(1, 3),
+                dtype_numpy="<f8",
+                parameters={"dataset": "/data"},
+            )
+        ],
+        mimetype="application/x-hdf5",
+        collections_written_signal=written,
+        collections_per_event=2,
+        flush_signal=flushed,
+    )
+
+    assert [doc async for doc in provider.make_stream_docs(0)] == []
+    assert await flushed.get_value() is False
+    assert len([doc async for doc in provider.make_stream_docs(1)]) == 2
+    assert await flushed.get_value() is True
+    await flushed.set(False)
+    # Nothing new since the last publish
+    assert [doc async for doc in provider.make_stream_docs(1)] == []
+    assert await flushed.get_value() is False
+
+
 # Parameterized Tests for Logic Combinations
 
 

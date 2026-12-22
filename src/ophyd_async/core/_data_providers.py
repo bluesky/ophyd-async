@@ -91,7 +91,7 @@ class StreamResourceDataProvider(StreamableDataProvider):
     :param mimetype: the mimetype of the file
     :param collections_written_signal: counts the collections written so far
     :param collections_per_event: how many collections make up one event
-    :param flush_signal: set before making stream docs, to flush the file
+    :param flush_signal: set before publishing new stream docs, to flush the file
     """
 
     def __init__(
@@ -145,14 +145,14 @@ class StreamResourceDataProvider(StreamableDataProvider):
         }
 
     async def make_stream_docs(self, index: int) -> AsyncIterator[StreamAsset]:
-        if self.flush_signal:
-            await self.flush_signal.set(True)
         # TODO: fail if we get dropped frames
         cpe = self.collections_per_event
         written = self._origin + index * cpe
         # StreamDatum indices are events in the file, which may hold earlier runs
         indices: StreamRange = {"start": self._published // cpe, "stop": written // cpe}
         if indices["stop"] > indices["start"]:
+            if self.flush_signal:
+                await self.flush_signal.set(True)
             if not self._resources_emitted:
                 self._resources_emitted = True
                 for bundle in self.bundles:

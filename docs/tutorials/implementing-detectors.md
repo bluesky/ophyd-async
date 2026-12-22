@@ -252,7 +252,7 @@ An [](#UnboundedDataLogic), like a file writer, keeps counting for as long as it
 
 A source that produces one value per event, like a plugin scalar, needs no data logic at all: a detector is a [](#StandardReadable), so register the signal with [](#StandardReadable.set_readable_format).
 
-`start_provider()` is given the detector `name`, which a logic uses for its datakeys (adding its own suffix if it has one), and the fields it needs from the scan's [](#TriggerInfo): `collections_per_event`, a `collection_period` and a `flush_period`. The `collection_period` is `exposures_per_collection * (livetime + deadtime)`, where `prepare()` reads the livetime and deadtime back from the trigger logic when the plan's [](#TriggerInfo) leaves `livetime` at 0 and [](#OPHYD_ASYNC_PRESERVE_DETECTOR_STATE) is `YES`; otherwise it is 0 for "use what is on the hardware".
+`start_provider()` is given the detector `name`, which a logic uses for its datakeys (adding its own suffix if it has one), and the fields it needs from the scan's [](#TriggerInfo): `collections_per_event`, a `collection_period` and a `flush_period`. The `collection_period` is `exposures_per_collection * (livetime + deadtime)`, where `prepare()` reads the livetime and deadtime back from the trigger logic when the plan's [](#TriggerInfo) leaves `livetime` at 0 and [](#OPHYD_ASYNC_PRESERVE_DETECTOR_STATE) is `YES`; otherwise it is 0, which means unknown and sizes a chunk at 1 frame. The `flush_period` is the number of seconds the data may stay unreadable, a target for sizing chunks and flushing.
 
 No two providers may make the same datakey: `prepare()` raises if they do. A datakey a provider makes replaces a registered signal of that name.
 

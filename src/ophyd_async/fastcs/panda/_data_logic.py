@@ -16,6 +16,9 @@ from ._block import DataBlock, PandaCaptureMode
 
 logger = logging.getLogger("ophyd_async")
 
+# Seconds between flushes when the plan sets none
+_DEFAULT_FLUSH_PERIOD = 0.1
+
 
 class PandaHDFDataLogic(UnboundedDataLogic[StreamResourceDataProvider]):
     def __init__(
@@ -40,10 +43,11 @@ class PandaHDFDataLogic(UnboundedDataLogic[StreamResourceDataProvider]):
         # directory path has correct value
         await self.data_block.create_directory.set(path_info.create_dir_depth)
         # Setup the HDF writer. The PandA flushes on a timer rather than by
-        # chunk size, so it takes the flush period directly; 0 means it flushes
-        # only when its buffer fills.
+        # chunk size, so it takes the flush period directly.
+        # PandABlocks-client spins at 0, so ask for 0.1 s instead, see
+        # PandABlocks/PandABlocks-client#122.
         await asyncio.gather(
-            self.data_block.flush_period.set(flush_period),
+            self.data_block.flush_period.set(flush_period or _DEFAULT_FLUSH_PERIOD),
             self.data_block.hdf_directory.set(str(path_info.directory_path)),
             self.data_block.hdf_file_name.set(
                 f"{path_info.filename}.h5",

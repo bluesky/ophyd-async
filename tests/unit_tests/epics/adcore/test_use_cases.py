@@ -685,7 +685,7 @@ async def test_step_scan_keep_numimages(
     # the frame period, which (per ADR 0025) determines the HDF chunk shape, so a
     # new StreamResource is opened rather than the old file being reused. Here the
     # chunk shape is unchanged because this writer leaves flush_period unset and so
-    # reads the chunk size back from the IOC, but the period change still starts a
+    # uses 1 frame per chunk (ADR 0027), but the period change still starts a
     # fresh file.
     # Starting a capture resets the IOC's NumCaptured, which start() waits for
     callback_on_mock_put(

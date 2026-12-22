@@ -12,7 +12,8 @@ Accepted
 After [ADR 0024](0024-standard-detector-is-a-standard-readable.md) removed the
 single-event tier, one tier was left: `prepare_unbounded`, which started writing and
 returned a provider that published stream assets. It got only the datakey name, so a
-writer could not size itself from the scan.
+writer could not size itself from the scan
+([ADR 0027](0027-flushing-makes-collected-data-readable.md)).
 
 ## Decision
 

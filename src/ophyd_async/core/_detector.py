@@ -128,8 +128,13 @@ class TriggerInfo(ConfinedModel):
     at `prepare()`, when the period may be read back from the hardware."""
 
     flush_period: float = Field(default=0.0, ge=0.0)
-    """How many seconds between flushes of the data being written, so a writer sizes
-    its chunks from it. 0 means leave whatever the hardware is set to."""
+    """How many seconds the plan is willing to wait for collected data to become
+    readable, so a writer sizes its chunks from it.
+
+    This is a target, not a guarantee: a writer flushes more often if a chunk sized
+    from it would be too large, and less often if triggers come slower than planned.
+    A provider only publishes collections that can already be read. 0 means each
+    collection is readable as soon as it is written. See ADR 0027."""
 
     # Back compat - delete before 1.0
     @model_validator(mode="before")
@@ -387,8 +392,9 @@ class UnboundedDataLogic(DetectorDataLogic[DataProviderT]):
         :param collections_per_event: how many collections make up one event
         :param collection_period: seconds per collection,
             `exposures_per_collection * (livetime + deadtime)`, for sizing
-            chunks (0 means "use whatever is currently set on the hardware")
-        :param flush_period: how often to flush
+            chunks (0 means unknown, which sizes a chunk at 1 frame)
+        :param flush_period: seconds the data may stay unreadable, a target for
+            sizing chunks and flushing
         """
         raise NotImplementedError(self)
 

@@ -141,16 +141,25 @@ async def test_open_returns_correct_descriptors_and_resources(
         )
 
 
-async def test_open_sets_correct_signals(hdf_panda: HDFPanda, tmp_path):
+@pytest.mark.parametrize(
+    "flush_period,expected_flush_period",
+    # 0 would make the PandA flush on every event loop turn
+    [(0.0, 0.1), (0.5, 0.5)],
+)
+async def test_open_sets_correct_signals(
+    hdf_panda: HDFPanda, tmp_path, flush_period: float, expected_flush_period: float
+):
     await hdf_panda.stage()
     # Only the calls after stage() are of interest
     get_mock(hdf_panda).reset_mock()
-    await hdf_panda.prepare(TriggerInfo(trigger=DetectorTrigger.EXTERNAL_LEVEL))
+    await hdf_panda.prepare(
+        TriggerInfo(trigger=DetectorTrigger.EXTERNAL_LEVEL, flush_period=flush_period)
+    )
     assert_has_calls(
         hdf_panda,
         [
             call.data.create_directory.put(0),
-            call.data.flush_period.put(0),
+            call.data.flush_period.put(expected_flush_period),
             call.data.hdf_directory.put(str(tmp_path)),
             call.data.hdf_file_name.put("test-panda.h5"),
             call.data.capture_mode.put(PandaCaptureMode.FOREVER),

@@ -37,8 +37,7 @@ class OdinDataLogic(UnboundedDataLogic[StreamResourceDataProvider]):
         collection_period: float,
         flush_period: float,
     ) -> StreamResourceDataProvider:
-        # Odin sizes its own chunks and writes for as long as it is told to, so
-        # the periods are not used here yet.
+        # odin-data writes and flushes one frame per chunk, so the periods are unused
         # Work out where to write
         path_info = self.path_provider(name)
         # Get the current bit depth

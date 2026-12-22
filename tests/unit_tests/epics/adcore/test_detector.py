@@ -164,11 +164,11 @@ async def ad_with_stats_and_roi():
 
 
 # ---------------------------------------------------------------------------
-# get_ndarray_resource_info error paths
+# get_ndarray_shape_and_dtype error paths
 # ---------------------------------------------------------------------------
 
 
-async def test_get_ndarray_resource_info_undefined_datatype(
+async def test_get_ndarray_shape_and_dtype_undefined_datatype(
     static_path_provider: StaticPathProvider,
 ):
     async with init_devices(mock=True):
@@ -188,7 +188,7 @@ async def test_get_ndarray_resource_info_undefined_datatype(
         await det.prepare(TriggerInfo())
 
 
-async def test_get_ndarray_resource_info_unsupported_color_mode(
+async def test_get_ndarray_shape_and_dtype_unsupported_color_mode(
     static_path_provider: StaticPathProvider,
 ):
     async with init_devices(mock=True):
