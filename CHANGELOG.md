@@ -20,6 +20,7 @@
 - `StandardDetector.events_to_kickoff` is removed: `kickoff()` requests the whole prepared scan, and a second `kickoff()` needs a new `prepare()` (see ADR 0026).
 - `kickoff()` during or after a `StandardDetector.trigger()` raises `TransitionError`. After a failed `trigger()`, `unstage()` and `stage()` the detector before using it again.
 - `TriggerInfo.number_of_events` must be positive.
+- `TriggerInfo.collection_timeout` defaults to `None`, meaning one collection period plus `DEFAULT_TIMEOUT`, worked out at `prepare()`: code that read the computed default from a `TriggerInfo` gets `None`.
 - `adcore.ADWriterFactory` factories take `always_enable`, default `False`: a plugin whose `EnableCallbacks` is off at the first `prepare()` sits out until the next `stage()`. Pass `always_enable=True` to keep the HDF writer always on.
 - A flyer cannot be prepared again until its fly (or a detector's `trigger()`) has completed.
 
@@ -71,9 +72,11 @@ These names are removed with no deprecation period:
 ### Deprecated
 
 - `NDProcessIO(tiff_suffix=...)`: use `NDProcessWithTIFFIO` instead.
+- `TriggerInfo.exposure_timeout`: it has no effect, use `collection_timeout`.
 
 ### Fixed
 
+- With `OPHYD_ASYNC_PRESERVE_DETECTOR_STATE=YES` and a `livetime` of 0, the default `collection_timeout` allows for the exposure set on the hardware, instead of giving up after `DEFAULT_TIMEOUT`.
 - A `DeviceVector` or `DeviceMap` subclass can add children before calling `super().__init__()`.
 - A connector finds the entry type of a `DeviceVector` or `DeviceMap` subclass whose base is a generic subclass, such as `class Lasers(MyVector[Laser])`.
 - `unstage()` now cancels a running `StandardDetector.trigger()`, and closes an acquisition that an externally triggered `prepare()` armed and nothing ran.

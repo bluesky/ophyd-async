@@ -29,7 +29,7 @@ from bluesky.protocols import (
     WritesStreamAssets,
 )
 from event_model import DataKey
-from pydantic import Field, PositiveInt, computed_field
+from pydantic import Field, PositiveInt, model_validator
 
 from ._data_providers import DataProvider, StreamableDataProvider
 from ._flyable import KICKED_OFF, NOT_PREPARED, FlyableLogic, StandardFlyable
@@ -78,11 +78,15 @@ class TriggerInfo(ConfinedModel):
 
     livetime: float = Field(default=0.0, ge=0.0)
     """For INTERNAL or EXTERNAL_EDGE triggering, how long should each exposure be.
-    0 means whatever is currently set."""
+    0 means whatever is currently set. For EXTERNAL_LEVEL the plan may set it to the
+    shortest gate period it expects, used to size chunks and the default
+    `collection_timeout`."""
 
     deadtime: float = Field(default=0.0, ge=0.0)
     """For INTERNAL triggering, how long should be left between each exposure.
-    0 means use the minimum the detector supports."""
+    0 means use the minimum the detector supports. For EXTERNAL_LEVEL the plan may set
+    it to the shortest gap between gates it expects, used to size chunks and the
+    default `collection_timeout`."""
 
     exposures_per_collection: PositiveInt = Field(default=1)
     """An exposure corresponds to a single trigger sent to the detector.
@@ -107,30 +111,45 @@ class TriggerInfo(ConfinedModel):
     exposure_timeout: float = Field(
         default_factory=lambda d: d["livetime"] + d["deadtime"] + DEFAULT_TIMEOUT,
         gt=0,
+        # Left out of dumps, so a dumped TriggerInfo loads without the warning
+        exclude=True,
     )
-    """What is the maximum timeout on waiting for an exposure"""
+    """What is the maximum timeout on waiting for an exposure
 
-    collection_timeout: float = Field(
-        default_factory=lambda d: (
-            (d["livetime"] + d["deadtime"]) * d["exposures_per_collection"]
-            + DEFAULT_TIMEOUT
-        ),
-        gt=0,
-    )
+    ```{version-deprecated} 0.24
+    This has no effect, use `collection_timeout` instead.
+    ```
+    """
+
+    collection_timeout: float | None = Field(default=None, gt=0)
     """The longest wait for progress before giving up: the most time allowed
     between one collection being written and the next, not a total for the
-    scan."""
+    scan. `None` means one collection period plus `DEFAULT_TIMEOUT`, worked out
+    at `prepare()`, when the period may be read back from the hardware."""
 
     flush_period: float = Field(default=0.0, ge=0.0)
     """How many seconds between flushes of the data being written, so a writer sizes
     its chunks from it. 0 means leave whatever the hardware is set to."""
 
-    @computed_field
+    # Back compat - delete before 1.0
+    @model_validator(mode="before")
+    @classmethod
+    def _warn_exposure_timeout(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "exposure_timeout" in data:
+            warnings.warn(
+                DeprecationWarning(
+                    "TriggerInfo.exposure_timeout has no effect, use "
+                    "collection_timeout instead"
+                ),
+                # Out of the validator and `BaseModel.__init__` to the caller
+                stacklevel=3,
+            )
+        return data
+
     @cached_property
     def number_of_collections(self) -> int:
         return self.number_of_events * self.collections_per_event
 
-    @computed_field
     @cached_property
     def number_of_exposures(self) -> int:
         return self.number_of_collections * self.exposures_per_collection
@@ -394,7 +413,9 @@ class DetectorCtx:
     #: plus deadtime, or what the hardware has set when the livetime is 0 and
     #: its state is preserved
     collection_period: float
-    #: The longest wait for progress before giving up
+    #: The longest wait for progress before giving up: the plan's
+    #: `collection_timeout` if it set one, otherwise `collection_period` plus
+    #: `DEFAULT_TIMEOUT`
     collection_timeout: float
 
     # Filled in by prepare() when it starts the data providers
@@ -604,15 +625,19 @@ class DetectorLogic(FlyableLogic[TriggerInfo, DetectorCtx]):
     ) -> AsyncGenerator[DetectorCtx | WatcherUpdate, None]:
         """Set the trigger logic up, yield the context, then start the data.
 
-        The context holds the parts of `value` the detector uses, and the collection
+        The context holds the parts of `value` the detector uses, the collection
         period, which is read back from the trigger logic when `value` leaves the
-        livetime at 0. An externally triggered detector is armed last, after the
-        data logics are started so their writers are ready.
+        livetime at 0, and the collection timeout worked out from it. An
+        externally triggered detector is armed last, after the data logics are
+        started so their writers are ready.
         """
         await self._prepare_trigger_logic(value)
         # After preparing the trigger logic, as the hardware then holds the
         # values read back
         collection_period = await self._resolve_collection_period(value)
+        collection_timeout = (
+            value.collection_timeout or collection_period + DEFAULT_TIMEOUT
+        )
         ctx = DetectorCtx(
             name=name,
             trigger=value.trigger,
@@ -620,7 +645,7 @@ class DetectorLogic(FlyableLogic[TriggerInfo, DetectorCtx]):
             collections_per_event=value.collections_per_event,
             flush_period=value.flush_period,
             collection_period=collection_period,
-            collection_timeout=value.collection_timeout,
+            collection_timeout=collection_timeout,
         )
         yield ctx
         await self._start_providers(ctx, previous_ctx)

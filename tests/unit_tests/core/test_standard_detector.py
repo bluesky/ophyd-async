@@ -631,14 +631,46 @@ async def test_collect_asset_docs_uses_trigger_observed_event(
     assert stream_datum[1]["indices"] == {"start": 0, "stop": 1}
 
 
-async def test_trigger_times_out_on_collection_timeout(tmp_path):
+class _LongExposureTriggerLogic(JustInternalTriggerLogic):
+    async def default_trigger_info(self) -> TriggerInfo:
+        return TriggerInfo(livetime=30.0)
+
+
+async def test_trigger_times_out_on_collection_timeout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+):
+    # An explicit timeout wins over a long exposure read back from the hardware
+    monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
     det = DetectorLogic(
-        trigger=JustInternalTriggerLogic(), data=[StreamableOnlyDataLogic(tmp_path)]
+        trigger=_LongExposureTriggerLogic(),
+        data=[StreamableOnlyDataLogic(tmp_path)],
     ).with_device("det")
     await det.stage()
     await det.prepare(TriggerInfo(collection_timeout=0.1))
     with pytest.raises(TimeoutError):
         await det.trigger()
+
+
+async def test_collection_timeout_allows_for_hardware_livetime(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+):
+    monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
+    # Shrink the default so a timeout ignoring the hardware would expire here
+    monkeypatch.setattr("ophyd_async.core._detector.DEFAULT_TIMEOUT", 0.05)
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det = DetectorLogic(trigger=_LongExposureTriggerLogic(), data=[dl]).with_device(
+        "det"
+    )
+    await det.stage()
+    await det.prepare(TriggerInfo())
+
+    status = det.trigger()
+    await asyncio.sleep(0.1)
+    assert not status.done
+
+    await dl.collections_written.set(1)
+    await wait_for_pending_wakeups()
+    assert status.done
 
 
 async def test_one_kickoff_per_prepare(tmp_path):
