@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How to change what a Device reports at runtime &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
+    <title>How to change what a Device reports at runtime &#8212; ophyd-async 0.23.1.dev8+g974b11202 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=43bf9217"></script>
+    <script src="../_static/documentation_options.js?v=adea9d92"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev8+g974b11202 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev8+g974b11202 documentation - Home"/>
   
   
 </a></div>
@@ -552,6 +552,17 @@ or a plain <a class="reference internal" href="../_api/ophyd_async/ophyd_async.c
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mono</span><span class="o">.</span><span class="n">reset_readable_formats</span><span class="p">()</span>  <span class="c1"># mono and every StandardReadable below it</span>
 </pre></div>
 </div>
+</section>
+<section id="opting-a-detector-plugin-in">
+<h2>Opting a detector plugin in<a class="headerlink" href="#opting-a-detector-plugin-in" title="Link to this heading">#</a></h2>
+<p>A <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardDetector" title="ophyd_async.core.StandardDetector"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardDetector</span></code></a> is a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardReadable" title="ophyd_async.core.StandardReadable"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardReadable</span></code></a>, so the same call works on one. An
+areaDetector carries more plugins than are wired into its chain, so none is registered
+automatically: opt in the ones producing meaningful values.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">det</span><span class="o">.</span><span class="n">set_readable_format</span><span class="p">(</span><span class="n">det</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">HINTED_UNCACHED_SIGNAL</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Data from a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.DetectorDataLogic" title="ophyd_async.core.DetectorDataLogic"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">DetectorDataLogic</span></code></a> is added on top, so a detector can write a file and
+report a plugin scalar in a step scan.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="store-and-retrieve.html"><span class="std std-doc">How to store and retrieve device settings</span></a> to save formats with signal values and load them back, and
@@ -609,6 +620,7 @@ or a plain <a class="reference internal" href="../_api/ophyd_async/ophyd_async.c
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#changing-one-signal">Changing one signal</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#putting-it-back">Putting it back</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#opting-a-detector-plugin-in">Opting a detector plugin in</a></li>
 </ul>
   </nav></div>
 

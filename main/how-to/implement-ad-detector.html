@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How to implement a Device for an EPICS areaDetector &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
+    <title>How to implement a Device for an EPICS areaDetector &#8212; ophyd-async 0.23.1.dev8+g974b11202 documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=43bf9217"></script>
+    <script src="../_static/documentation_options.js?v=adea9d92"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev8+g974b11202 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev8+g974b11202 documentation - Home"/>
   
   
 </a></div>
@@ -539,13 +539,14 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">prepare_exposures_per_collection(exposures_per_collection)</span></code> - If your detector should produce multiple exposures per individual frame written to disk, implement this method to configure the detector to produce the requested number of exposures per collection. For AD detectors, this is typically done with an optional process plugin that will perform a filter over a predefined number of exposures (i.e. an average or sum).</p></li>
 </ul>
 <p>Only implement the prepare methods for trigger modes your detector actually supports. The detector will automatically report which trigger types are available based on which methods are implemented.</p>
-<p>If the detector has configuration values that should be captured in the scan then implement:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">config_sigs()</span></code> - Return the set of signals that should appear in read_configuration()</p></li>
-</ul>
+<p>Configuration values that should be captured in the scan are declared on the IO class,
+with <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardReadableFormat.CONFIG_SIGNAL" title="ophyd_async.core.StandardReadableFormat.CONFIG_SIGNAL"><code class="xref myst py py-attr docutils literal notranslate"><span class="pre">StandardReadableFormat.CONFIG_SIGNAL</span></code></a>, exactly as on any other
+<a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardReadable" title="ophyd_async.core.StandardReadable"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardReadable</span></code></a>. The trigger logic does not nominate them.</p>
 <p>If you support external triggering you should also implement:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">get_deadtime(config_values)</span></code> - Calculate the minimum time between exposures based on configuration values</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_deadtime(config_values)</span></code> - Calculate the minimum time between exposures. It is
+given the value of <em>every</em> signal the detector reports as configuration, so a signal
+it needs must be declared with <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardReadableFormat.CONFIG_SIGNAL" title="ophyd_async.core.StandardReadableFormat.CONFIG_SIGNAL"><code class="xref myst py py-attr docutils literal notranslate"><span class="pre">StandardReadableFormat.CONFIG_SIGNAL</span></code></a>.</p></li>
 </ul>
 <p>To preserve hardware state in plans like <a class="reference external" href="https://blueskyproject.io/bluesky/main/generated/bluesky.plans.count.html#bluesky.plans.count" title="bluesky 1.16.1.dev41+gc72afe9d1"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">bp.count</span></code></span></a> and
 <a class="reference external" href="https://blueskyproject.io/bluesky/main/generated/bluesky.plan_stubs.trigger_and_read.html#bluesky.plan_stubs.trigger_and_read" title="bluesky 1.16.1.dev41+gc72afe9d1"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">bps.trigger_and_read</span></code></span></a> that call <code class="docutils literal notranslate"><span class="pre">trigger()</span></code>
@@ -573,9 +574,6 @@ for rationale.</p>
     <span class="n">process_plugin</span><span class="p">:</span> <span class="n">NDProcessIO</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">override_deadtime</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">trigger_source</span><span class="p">:</span> <span class="n">AravisTriggerSource</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">config_sigs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="p">{</span><span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">model</span><span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_deadtime</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config_values</span><span class="p">:</span> <span class="n">SignalDict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">get_camera_deadtime</span><span class="p">(</span>
@@ -716,11 +714,14 @@ for rationale.</p>
 <p>The composition-based architecture makes it possible to add multiple data outputs to a detector. After creating the detector, you can call <code class="docutils literal notranslate"><span class="pre">add_detector_logics()</span></code> to add additional data sources:</p>
 <section id="reading-stats-plugins-alongside-file-writing">
 <h3>Reading stats plugins alongside file writing<a class="headerlink" href="#reading-stats-plugins-alongside-file-writing" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.epics.adcore</span><span class="w"> </span><span class="kn">import</span> <span class="n">PluginSignalDataLogic</span>
+<p>A plugin scalar needs no data logic: a detector is a <a class="reference internal" href="../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.StandardReadable" title="ophyd_async.core.StandardReadable"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">StandardReadable</span></code></a>, so register
+the signal and it appears in <code class="docutils literal notranslate"><span class="pre">read()</span></code> alongside whatever the file writer produces.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardReadableFormat</span> <span class="k">as</span> <span class="n">Format</span>
 
-<span class="n">det</span> <span class="o">=</span> <span class="n">adaravis</span><span class="o">.</span><span class="n">AravisDetector</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">path_provider</span><span class="p">)</span>
-<span class="c1"># Add stats total as a readable signal in events</span>
-<span class="n">det</span><span class="o">.</span><span class="n">add_detector_logics</span><span class="p">(</span><span class="n">adcore</span><span class="o">.</span><span class="n">PluginSignalDataLogic</span><span class="p">(</span><span class="n">det</span><span class="o">.</span><span class="n">driver</span><span class="p">,</span> <span class="n">det</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">total</span><span class="p">))</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">adcore</span><span class="o">.</span><span class="n">NDStatsIO</span><span class="p">(</span><span class="s2">"PREFIX:STATS:"</span><span class="p">)</span>
+<span class="n">det</span> <span class="o">=</span> <span class="n">adaravis</span><span class="o">.</span><span class="n">AravisDetector</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">path_provider</span><span class="p">,</span> <span class="n">plugins</span><span class="o">=</span><span class="p">{</span><span class="s2">"stats"</span><span class="p">:</span> <span class="n">stats</span><span class="p">})</span>
+<span class="c1"># Add stats total as a hinted signal in events</span>
+<span class="n">det</span><span class="o">.</span><span class="n">set_readable_format</span><span class="p">(</span><span class="n">det</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">total</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">HINTED_UNCACHED_SIGNAL</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -916,7 +917,7 @@ instead of the driver’s.</p>
 <li><p>Step scanning with <code class="docutils literal notranslate"><span class="pre">trigger()</span></code></p></li>
 <li><p>Fly scanning with <code class="docutils literal notranslate"><span class="pre">kickoff()</span></code> and <code class="docutils literal notranslate"><span class="pre">complete()</span></code></p></li>
 <li><p>Automatic handling of file writing and StreamAsset document emission</p></li>
-<li><p>Configuration signal reporting based on your trigger logic</p></li>
+<li><p>Configuration signal reporting from the signals declared with <code class="docutils literal notranslate"><span class="pre">StandardReadableFormat.CONFIG_SIGNAL</span></code> on the IO classes</p></li>
 </ul>
 </section>
 </section>

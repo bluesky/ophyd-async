@@ -45,7 +45,7 @@ Bases: {py:obj}`ophyd_async.epics.adcore.AreaDetector`\[{py:obj}`ophyd_async.epi
 
 ````
 
-`````{py:class} AravisDriverIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+`````{py:class} AravisDriverIO(*args, **kwargs)
 :canonical: ophyd_async.epics.adaravis.AravisDriverIO
 
 Bases: {py:obj}`ophyd_async.epics.adcore.ADBaseIO`
@@ -125,14 +125,6 @@ Bases: {py:obj}`ophyd_async.core.DetectorTriggerLogic`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adaravis.AravisTriggerLogic.trigger_source
-```
-
-````
-
-````{py:method} config_sigs() -> set[~ophyd_async.core.SignalR]
-:canonical: ophyd_async.epics.adaravis.AravisTriggerLogic.config_sigs
-
-```{autodoc2-docstring} ophyd_async.epics.adaravis.AravisTriggerLogic.config_sigs
 ```
 
 ````

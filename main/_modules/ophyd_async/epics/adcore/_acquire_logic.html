@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.adcore._acquire_logic &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
+    <title>ophyd_async.epics.adcore._acquire_logic &#8212; ophyd-async 0.23.1.dev8+g974b11202 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=43bf9217"></script>
+    <script src="../../../../_static/documentation_options.js?v=adea9d92"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev8+g974b11202 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev8+g974b11202 documentation - Home"/>
   
   
 </a></div>
@@ -850,10 +850,31 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="ADAcquireLogic">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.ADAcquireLogic">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ADAcquireLogic</span><span class="p">(</span><span class="n">DetectorAcquireLogic</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Arm and disarm an areaDetector driver.</span>
+
+<span class="sd">    :param driver: The areaDetector driver to arm.</span>
+<span class="sd">    :param driver_armed_signal:</span>
+<span class="sd">        The signal to watch for the driver having armed, if it is not `acquire`.</span>
+<span class="sd">    :param wait_for_plugins:</span>
+<span class="sd">        Whether the detector should wait for its plugins to drain before it</span>
+<span class="sd">        reports acquisition as complete. `WaitForPlugins` makes the driver's</span>
+<span class="sd">        `AcquireBusy` wait for the number of queued arrays to reach zero, and</span>
+<span class="sd">        `wait_for_idle` blocks on the `acquire` put callback, so turning it on</span>
+<span class="sd">        is what makes a step scan read plugin scalars for the frame it just</span>
+<span class="sd">        took rather than the one before. Defaults to on, since racing is</span>
+<span class="sd">        silent and the wait costs nothing when a file writer is the slowest</span>
+<span class="sd">        thing in the chain anyway. Turn it off for a detector whose plugin</span>
+<span class="sd">        chain must not gate acquisition.</span>
+<span class="sd">    :param timeout: How long to wait for the driver to arm and to return to idle.</span>
+
+<span class="sd">    `ensure_ready` also resets the driver's `ArrayCounter` to 0.</span>
+<span class="sd">    """</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">driver</span><span class="p">:</span> <span class="n">ADBaseIO</span><span class="p">,</span>
         <span class="n">driver_armed_signal</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">wait_for_plugins</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_TIMEOUT</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">driver</span> <span class="o">=</span> <span class="n">driver</span>
@@ -861,8 +882,24 @@ window.runMermaid = runMermaid;</script>
             <span class="bp">self</span><span class="o">.</span><span class="n">driver_armed_signal</span> <span class="o">=</span> <span class="n">driver_armed_signal</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">driver_armed_signal</span> <span class="o">=</span> <span class="n">driver</span><span class="o">.</span><span class="n">acquire</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">wait_for_plugins</span> <span class="o">=</span> <span class="n">wait_for_plugins</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">timeout</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">acquire_status</span><span class="p">:</span> <span class="n">AsyncStatus</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="ADAcquireLogic.ensure_ready">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.ADAcquireLogic.ensure_ready">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ensure_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Stop first: WaitForPlugins is latched and has no _RBV, so set it once</span>
+        <span class="c1"># per scan while the driver is known to be idle rather than on the</span>
+        <span class="c1"># latency path before every arm. Always written, never left at whatever</span>
+        <span class="c1"># the IOC happened to boot with, so a scan does not depend on who</span>
+        <span class="c1"># touched the PV last.</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ensure_stopped</span><span class="p">()</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">wait_for_plugins</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">wait_for_plugins</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">array_counter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+        <span class="p">)</span></div>
+
 
 <div class="viewcode-block" id="ADAcquireLogic.start_acquiring">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.ADAcquireLogic.start_acquiring">[docs]</a>
@@ -903,7 +940,14 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""Gate continuous acquisition using the circular buffer (CB) plugin.</span>
 
 <span class="sd">    The CB plugin must read directly from the driver, so `stage()` raises if its</span>
-<span class="sd">    `NDArrayPort` is not the driver's port.</span>
+<span class="sd">    `NDArrayPort` is not the driver's port. `stage()` also resets the</span>
+<span class="sd">    `ArrayCounter` of the driver and the CB plugin to 0.</span>
+
+<span class="sd">    Deliberately has no `wait_for_plugins` equivalent to [](#ADAcquireLogic).</span>
+<span class="sd">    That setting gates the driver's `AcquireBusy` going to 0 at the end of an</span>
+<span class="sd">    acquisition, and here the driver is always acquiring, so there is no such</span>
+<span class="sd">    transition to wait on. `wait_for_idle` waits on the circular buffer's</span>
+<span class="sd">    capture instead.</span>
 
 <span class="sd">    :param driver: The continuously acquiring detector driver</span>
 <span class="sd">    :param cb_plugin: The circular buffer plugin gating downstream plugins</span>
@@ -948,6 +992,8 @@ window.runMermaid = runMermaid;</script>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">ensure_stopped</span><span class="p">()</span>
 
         <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">driver</span><span class="o">.</span><span class="n">array_counter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cb_plugin</span><span class="o">.</span><span class="n">array_counter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">cb_plugin</span><span class="o">.</span><span class="n">enable_callbacks</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">EnableDisable</span><span class="o">.</span><span class="n">ENABLE</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">cb_plugin</span><span class="o">.</span><span class="n">pre_count</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
             <span class="c1"># Set preset trigger count to 0 to allow triggering to continue indefinitely</span>
