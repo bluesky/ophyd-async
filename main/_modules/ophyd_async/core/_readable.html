@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.core._readable &#8212; ophyd-async 0.23.1.dev5+g2e204a6d7 documentation</title>
+    <title>ophyd_async.core._readable &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=34a87fb6"></script>
+    <script src="../../../_static/documentation_options.js?v=64d00583"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev5+g2e204a6d7 documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev5+g2e204a6d7 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
   
   
 </a></div>
@@ -835,8 +835,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Awaitable</span><span class="p">,</span>
     <span class="n">Callable</span><span class="p">,</span>
+    <span class="n">Collection</span><span class="p">,</span>
     <span class="n">Generator</span><span class="p">,</span>
-    <span class="n">Iterable</span><span class="p">,</span>
     <span class="n">Iterator</span><span class="p">,</span>
     <span class="n">Sequence</span><span class="p">,</span>
 <span class="p">)</span>
@@ -851,7 +851,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._device</span><span class="w"> </span><span class="kn">import</span> <span class="n">Device</span><span class="p">,</span> <span class="n">DeviceMap</span><span class="p">,</span> <span class="n">DeviceVector</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._device_filler</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_device_dict_child_datatype</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._protocol</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncConfigurable</span><span class="p">,</span> <span class="n">AsyncReadable</span><span class="p">,</span> <span class="n">AsyncStageable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalR</span><span class="p">,</span> <span class="n">SignalRW</span><span class="p">,</span> <span class="n">walk_devices</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._signal</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalR</span><span class="p">,</span> <span class="n">walk_devices</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._standard_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">_StandardBase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_gather_or_cancel_all</span><span class="p">,</span> <span class="n">get_origin_class</span><span class="p">,</span> <span class="n">merge_gathered_dicts</span>
 
@@ -903,12 +903,15 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># Short alias for the case statements below</span>
 <span class="n">Format</span> <span class="o">=</span> <span class="n">StandardReadableFormat</span>
 
-<span class="n">SignalFormat</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
-    <span class="n">Format</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">,</span>
+<span class="c1">#: The formats that put a signal in `read()`, rather than in configuration</span>
+<span class="n">ReadFormat</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
     <span class="n">Format</span><span class="o">.</span><span class="n">HINTED_SIGNAL</span><span class="p">,</span>
     <span class="n">Format</span><span class="o">.</span><span class="n">UNCACHED_SIGNAL</span><span class="p">,</span>
     <span class="n">Format</span><span class="o">.</span><span class="n">HINTED_UNCACHED_SIGNAL</span><span class="p">,</span>
 <span class="p">]</span>
+
+<span class="c1">#: The formats that register a signal, rather than a `CHILD` Device</span>
+<span class="n">SignalFormat</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="n">Format</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">,</span> <span class="n">ReadFormat</span><span class="p">]</span>
 
 <span class="n">SignalChild</span> <span class="o">=</span> <span class="n">SignalR</span> <span class="o">|</span> <span class="n">DeviceVector</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">[</span><span class="n">SignalR</span><span class="p">]</span>
 
@@ -916,32 +919,45 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: `DeviceMap` of them, has a signal format.</span>
 <span class="n">ReadableEntry</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">]]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SignalChild</span><span class="p">,</span> <span class="n">SignalFormat</span><span class="p">]</span>
 
-<span class="n">Contribution</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">]]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SignalR</span><span class="p">,</span> <span class="n">SignalFormat</span><span class="p">]</span>
+<span class="c1">#: A child and its format as the verbs read them. Only a `SignalR` has a signal</span>
+<span class="c1">#: format.</span>
+<span class="n">_ReadableContribution</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="nb">tuple</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">]]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">SignalR</span><span class="p">,</span> <span class="n">SignalFormat</span><span class="p">]</span>
+<span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_expand_containers</span><span class="p">(</span><span class="n">entries</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">ReadableEntry</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Contribution</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Yield each registered child, with a container replaced by its entries.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_readable_contributions</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">_ReadableContribution</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Yield each child that contributes to the verbs of a Device, and its format.</span>
 
-<span class="sd">    A container registered as `CHILD` that is itself readable or configurable is</span>
-<span class="sd">    yielded as it is, so its own verbs run.</span>
+<span class="sd">    For a `StandardReadable` this is each registered child, with a `DeviceVector` or</span>
+<span class="sd">    `DeviceMap` replaced by its entries, each with the container's format, unless it</span>
+<span class="sd">    is registered as `CHILD` and is readable or configurable itself. If the Device</span>
+<span class="sd">    is also a `DeviceVector` or `DeviceMap`, its own entries follow as `CHILD`. Any</span>
+<span class="sd">    other Device yields nothing.</span>
 <span class="sd">    """</span>
+    <span class="n">entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ReadableEntry</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">):</span>
+        <span class="n">entries</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">get_readable_formats</span><span class="p">())</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">):</span>
+            <span class="c1"># Looked up now, so entries a connector adds at connect count</span>
+            <span class="n">entries</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">entry</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">device</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
     <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
         <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
-            <span class="c1"># pyright needs these two branches spelled out to infer Contribution</span>
-            <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
-                    <span class="n">device</span><span class="p">,</span> <span class="n">AsyncReadable</span> <span class="o">|</span> <span class="n">AsyncConfigurable</span>
+            <span class="c1"># pyright needs these two branches spelled out to infer the yielded type</span>
+            <span class="k">case</span> <span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
+                    <span class="n">child</span><span class="p">,</span> <span class="n">AsyncReadable</span> <span class="o">|</span> <span class="n">AsyncConfigurable</span>
                 <span class="p">):</span>
-                    <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">device</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                        <span class="k">yield</span> <span class="n">child</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span>
+                    <span class="k">for</span> <span class="n">grandchild</span> <span class="ow">in</span> <span class="n">child</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                        <span class="k">yield</span> <span class="n">grandchild</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="k">yield</span> <span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span>
-            <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="nb">format</span><span class="p">):</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">):</span>
-                    <span class="k">for</span> <span class="n">signal</span> <span class="ow">in</span> <span class="n">device</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                    <span class="k">yield</span> <span class="n">child</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span>
+            <span class="k">case</span> <span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="nb">format</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">signal</span> <span class="ow">in</span> <span class="n">child</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
                         <span class="k">yield</span> <span class="n">signal</span><span class="p">,</span> <span class="nb">format</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="k">yield</span> <span class="n">device</span><span class="p">,</span> <span class="nb">format</span>
+                    <span class="k">yield</span> <span class="n">child</span><span class="p">,</span> <span class="nb">format</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_contributor_types</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">type</span><span class="p">]:</span>
@@ -1051,20 +1067,11 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_describe_configuration_funcs</span> <span class="o">+=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__on_describe_configuration</span><span class="p">,)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_hints_funcs</span> <span class="o">+=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__on_hints</span><span class="p">,)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">__contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Contribution</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Yield each registered child, then each entry if this is a container."""</span>
-        <span class="k">yield from</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_readables</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
-        <span class="c1"># Looked up when a verb runs, so entries a connector adds at connect count</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">DeviceVector</span> <span class="o">|</span> <span class="n">DeviceMap</span><span class="p">):</span>
-            <span class="k">yield from</span> <span class="n">_expand_containers</span><span class="p">(</span>
-                <span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
-            <span class="p">)</span>
-
     <span class="k">def</span><span class="w"> </span><span class="nf">_stageables</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">AsyncStageable</span><span class="p">]:</span>
         <span class="c1"># HINTED_SIGNAL stages so that caching is set up and read() is fast; a</span>
         <span class="c1"># CHILD stages because it may have staging of its own. The uncached and</span>
         <span class="c1"># config formats deliberately do not.</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncStageable</span><span class="p">):</span>
@@ -1088,7 +1095,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_describe_configuration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DataKey</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `describe_configuration()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncConfigurable</span><span class="p">):</span>
@@ -1107,7 +1114,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_read_configuration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Reading</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `read_configuration()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncConfigurable</span><span class="p">):</span>
@@ -1126,7 +1133,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_describe</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DataKey</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `describe()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncReadable</span><span class="p">):</span>
@@ -1145,7 +1152,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__on_read</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Reading</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `read()`."""</span>
         <span class="n">coros</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">AsyncReadable</span><span class="p">):</span>
@@ -1163,7 +1170,7 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__on_hints</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Hints</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""What the registered children contribute to `hints`."""</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__contributions</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
             <span class="k">match</span> <span class="n">entry</span><span class="p">:</span>
                 <span class="k">case</span> <span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">Format</span><span class="o">.</span><span class="n">CHILD</span><span class="p">):</span>
                     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">HasHints</span><span class="p">):</span>
@@ -1487,30 +1494,55 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="walk_config_signals">
-<a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.walk_config_signals">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">walk_config_signals</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SignalRW</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Find the SignalRWs that a `StandardReadable` in a Device tree marks as config.</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">walk_readable_formats</span><span class="p">(</span>  <span class="c1"># pyright: ignore[reportOverlappingOverload]</span>
+    <span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">,</span>
+    <span class="n">match</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">SignalFormat</span><span class="p">],</span>
+    <span class="n">recurse_on_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">SignalR</span><span class="p">,</span> <span class="n">StandardReadableFormat</span><span class="p">]:</span> <span class="o">...</span>
+<span class="nd">@overload</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">walk_readable_formats</span><span class="p">(</span>
+    <span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">,</span>
+    <span class="n">match</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">StandardReadableFormat</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+    <span class="n">recurse_on_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="n">StandardReadableFormat</span><span class="p">]:</span> <span class="o">...</span>
+<div class="viewcode-block" id="walk_readable_formats">
+<a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.walk_readable_formats">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">walk_readable_formats</span><span class="p">(</span>
+    <span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">,</span>
+    <span class="n">match</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="n">StandardReadableFormat</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">StandardReadableFormat</span><span class="p">),</span>
+    <span class="n">recurse_on_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="n">StandardReadableFormat</span><span class="p">]</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">[</span><span class="n">SignalR</span><span class="p">,</span> <span class="n">StandardReadableFormat</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Retrieve the readable children below a device whose format is in `match`.</span>
 
-<span class="sd">    Every `StandardReadable` in the tree, including `device`, is searched, whether</span>
-<span class="sd">    or not it is registered as a readable of its parent. A signal outside the tree</span>
-<span class="sd">    is left out, so the result is a subset of what `walk_devices(device,</span>
-<span class="sd">    match=SignalRW)` finds.</span>
+<span class="sd">    Walks the readable tree of what the verbs of each `StandardReadable` read,</span>
+<span class="sd">    following `CHILD` entries, rather than the Device tree. It reads the registry</span>
+<span class="sd">    rather than calling the verbs, so it does no I/O.</span>
 
-<span class="sd">    :param device: The Device to search.</span>
-<span class="sd">    :return: The SignalRWs by their dotted attribute path from the Device.</span>
+<span class="sd">    If `device` is not a `StandardReadable`, the nearest `StandardReadable`s below</span>
+<span class="sd">    it in the Device tree are walked instead, and likewise for a `CHILD` entry that</span>
+<span class="sd">    is not one. Below a `StandardReadable` only registered children are walked.</span>
+
+<span class="sd">    :param device: Root device to start from, which is not included.</span>
+<span class="sd">    :param match: Only children with one of these formats are returned.</span>
+<span class="sd">    :param recurse_on_match:</span>
+<span class="sd">        If False, do not look below a `CHILD` entry whose format is in `match`, so</span>
+<span class="sd">        only the nearest matches are returned.</span>
+<span class="sd">    :return: A dictionary mapping each matching Device to its format, in walk order.</span>
 <span class="sd">    """</span>
-    <span class="n">readables</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">StandardReadable</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">):</span>
-        <span class="n">readables</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
-    <span class="n">config_signals</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="n">child</span>
-        <span class="k">for</span> <span class="n">readable</span> <span class="ow">in</span> <span class="n">readables</span>
-        <span class="k">for</span> <span class="n">child</span><span class="p">,</span> <span class="nb">format</span> <span class="ow">in</span> <span class="n">_expand_containers</span><span class="p">(</span><span class="n">readable</span><span class="o">.</span><span class="n">get_readable_formats</span><span class="p">())</span>
-        <span class="k">if</span> <span class="nb">format</span> <span class="ow">is</span> <span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span>
-    <span class="p">}</span>
-    <span class="n">signals</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">SignalRW</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{</span><span class="n">path</span><span class="p">:</span> <span class="n">sig</span> <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">sig</span> <span class="ow">in</span> <span class="n">signals</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">sig</span> <span class="ow">in</span> <span class="n">config_signals</span><span class="p">}</span></div>
+    <span class="n">readables</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span>
+        <span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">StandardReadable</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">include_root</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+    <span class="n">formats</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="n">StandardReadableFormat</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">readable</span> <span class="ow">in</span> <span class="n">readables</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">child</span><span class="p">,</span> <span class="nb">format</span> <span class="ow">in</span> <span class="n">_get_readable_contributions</span><span class="p">(</span><span class="n">readable</span><span class="p">):</span>
+            <span class="n">matches</span> <span class="o">=</span> <span class="nb">format</span> <span class="ow">in</span> <span class="n">match</span>
+            <span class="k">if</span> <span class="n">matches</span><span class="p">:</span>
+                <span class="n">formats</span><span class="p">[</span><span class="n">child</span><span class="p">]</span> <span class="o">=</span> <span class="nb">format</span>
+            <span class="n">is_child</span> <span class="o">=</span> <span class="nb">format</span> <span class="ow">is</span> <span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CHILD</span>
+            <span class="k">if</span> <span class="n">is_child</span> <span class="ow">and</span> <span class="p">(</span><span class="n">recurse_on_match</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">matches</span><span class="p">):</span>
+                <span class="n">formats</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">walk_readable_formats</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">formats</span></div>
 
 
 

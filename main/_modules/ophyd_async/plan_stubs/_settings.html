@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.plan_stubs._settings &#8212; ophyd-async 0.23.1.dev5+g2e204a6d7 documentation</title>
+    <title>ophyd_async.plan_stubs._settings &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=34a87fb6"></script>
+    <script src="../../../_static/documentation_options.js?v=64d00583"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev5+g2e204a6d7 documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev5+g2e204a6d7 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
   
   
 </a></div>
@@ -851,8 +851,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">StandardReadable</span><span class="p">,</span>
     <span class="n">StandardReadableFormat</span><span class="p">,</span>
     <span class="n">Table</span><span class="p">,</span>
-    <span class="n">walk_config_signals</span><span class="p">,</span>
     <span class="n">walk_devices</span><span class="p">,</span>
+    <span class="n">walk_readable_formats</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">T</span>
@@ -882,8 +882,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    A default child that has been removed is stored as `None`. A child that is not</span>
 <span class="sd">    within its owner has no path to store it against, so it is skipped.</span>
 <span class="sd">    """</span>
-    <span class="n">paths</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">device</span><span class="p">:</span> <span class="s2">""</span><span class="p">}</span>
-    <span class="n">paths</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">dev</span><span class="p">:</span> <span class="n">path</span> <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">dev</span> <span class="ow">in</span> <span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">include_root</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">paths</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Device</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">dev</span><span class="p">:</span> <span class="n">path</span> <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">dev</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
     <span class="n">readables</span> <span class="o">=</span> <span class="p">[</span><span class="n">dev</span> <span class="k">for</span> <span class="n">dev</span> <span class="ow">in</span> <span class="n">paths</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">)]</span>
     <span class="n">stored</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">owner</span> <span class="ow">in</span> <span class="n">readables</span><span class="p">:</span>
@@ -910,9 +910,18 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">named_values</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_config_signal_paths</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SignalRW</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The SignalRWs registered as config signals in the readable tree of a Device."""</span>
+    <span class="n">config_signals</span> <span class="o">=</span> <span class="n">walk_readable_formats</span><span class="p">(</span>
+        <span class="n">device</span><span class="p">,</span> <span class="p">[</span><span class="n">StandardReadableFormat</span><span class="o">.</span><span class="n">CONFIG_SIGNAL</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">signals</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">SignalRW</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">path</span><span class="p">:</span> <span class="n">sig</span> <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">sig</span> <span class="ow">in</span> <span class="n">signals</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">sig</span> <span class="ow">in</span> <span class="n">config_signals</span><span class="p">}</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_config_settings</span><span class="p">(</span><span class="n">settings</span><span class="p">:</span> <span class="n">Settings</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Settings</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The settings whose signals are configuration signals of their Device."""</span>
-    <span class="n">config_signals</span> <span class="o">=</span> <span class="n">walk_config_signals</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">config_signals</span> <span class="o">=</span> <span class="n">_config_signal_paths</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
     <span class="n">config</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="k">lambda</span> <span class="n">sig</span><span class="p">:</span> <span class="n">sig</span> <span class="ow">in</span> <span class="n">config_signals</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
     <span class="k">return</span> <span class="n">config</span>
 
@@ -925,11 +934,11 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MsgGenerator</span><span class="p">[</span><span class="n">Settings</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Get current settings on `Device`.</span>
 
-<span class="sd">    If `only_config` is True, get only the SignalRWs that a `StandardReadable` in the</span>
-<span class="sd">    tree marks as `StandardReadableFormat.CONFIG_SIGNAL`.</span>
+<span class="sd">    If `only_config` is True, get only the SignalRWs registered as</span>
+<span class="sd">    `StandardReadableFormat.CONFIG_SIGNAL` in the readable tree of `device`.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">only_config</span><span class="p">:</span>
-        <span class="n">signals</span> <span class="o">=</span> <span class="n">walk_config_signals</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">signals</span> <span class="o">=</span> <span class="n">_config_signal_paths</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">signals</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">SignalRW</span><span class="p">)</span>
     <span class="n">named_values</span> <span class="o">=</span> <span class="k">yield from</span> <span class="n">_get_values_of_signals</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span>
@@ -959,7 +968,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        are always stored.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">only_config</span><span class="p">:</span>
-        <span class="n">signals</span> <span class="o">=</span> <span class="n">walk_config_signals</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">signals</span> <span class="o">=</span> <span class="n">_config_signal_paths</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">signals</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">SignalRW</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="k">yield from</span> <span class="n">_get_values_of_signals</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span>
@@ -1037,14 +1046,11 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># at its construction default, then set what they do mention</span>
         <span class="c1"># Each reset covers the StandardReadables below it, so only the nearest</span>
         <span class="c1"># ones need calling</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">StandardReadable</span><span class="p">):</span>
-            <span class="n">device</span><span class="o">.</span><span class="n">reset_readable_formats</span><span class="p">()</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">nearest</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span>
-                <span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">StandardReadable</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="o">=</span><span class="kc">False</span>
-            <span class="p">)</span>
-            <span class="k">for</span> <span class="n">readable</span> <span class="ow">in</span> <span class="n">nearest</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                <span class="n">readable</span><span class="o">.</span><span class="n">reset_readable_formats</span><span class="p">()</span>
+        <span class="n">nearest</span> <span class="o">=</span> <span class="n">walk_devices</span><span class="p">(</span>
+            <span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="o">=</span><span class="n">StandardReadable</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">include_root</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">readable</span> <span class="ow">in</span> <span class="n">nearest</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="n">readable</span><span class="o">.</span><span class="n">reset_readable_formats</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">owner</span><span class="p">,</span> <span class="n">owner_formats</span> <span class="ow">in</span> <span class="n">formats</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">for</span> <span class="n">child</span><span class="p">,</span> <span class="nb">format</span> <span class="ow">in</span> <span class="n">owner_formats</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
                 <span class="n">owner</span><span class="o">.</span><span class="n">set_readable_format</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="nb">format</span><span class="p">)</span>

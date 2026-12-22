@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.core._signal &#8212; ophyd-async 0.23.1.dev5+g2e204a6d7 documentation</title>
+    <title>ophyd_async.core._signal &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=34a87fb6"></script>
+    <script src="../../../_static/documentation_options.js?v=64d00583"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev5+g2e204a6d7 documentation - Home"/>
-    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev5+g2e204a6d7 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
   
   
 </a></div>
@@ -1712,18 +1712,31 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="walk_devices">
 <a class="viewcode-back" href="../../../_api/ophyd_async/ophyd_async.core.html#ophyd_async.core.walk_devices">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">walk_devices</span><span class="p">(</span>
-    <span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">,</span> <span class="n">match</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">DeviceT</span><span class="p">]</span> <span class="o">=</span> <span class="n">Device</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">device</span><span class="p">:</span> <span class="n">Device</span><span class="p">,</span>
+    <span class="n">match</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">DeviceT</span><span class="p">]</span> <span class="o">=</span> <span class="n">Device</span><span class="p">,</span>
+    <span class="n">recurse_on_match</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">include_root</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DeviceT</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Recursively retrieve the Devices below a device that are instances of `match`.</span>
 
-<span class="sd">    :param device: Root device to start from, which is not included.</span>
+<span class="sd">    :param device: Root device to start from, which is not included unless</span>
+<span class="sd">        `include_root` is True.</span>
 <span class="sd">    :param match: Only Devices that are instances of this class are returned.</span>
 <span class="sd">    :param recurse_on_match:</span>
 <span class="sd">        If False, do not look below a Device that is an instance of `match`, so only</span>
 <span class="sd">        the nearest matches are returned.</span>
+<span class="sd">    :param include_root:</span>
+<span class="sd">        If True, `device` itself is returned under the path `""` when it is an</span>
+<span class="sd">        instance of `match`, and with `recurse_on_match=False` nothing below it is.</span>
 <span class="sd">    :return: A dictionary mapping dotted attribute paths to Device instances.</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">_walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span></div>
+    <span class="n">devices</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DeviceT</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">if</span> <span class="n">include_root</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="p">):</span>
+        <span class="n">devices</span><span class="p">[</span><span class="s2">""</span><span class="p">]</span> <span class="o">=</span> <span class="n">device</span>
+    <span class="n">root_included</span> <span class="o">=</span> <span class="s2">""</span> <span class="ow">in</span> <span class="n">devices</span>
+    <span class="k">if</span> <span class="n">recurse_on_match</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">root_included</span><span class="p">:</span>
+        <span class="n">devices</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_walk_devices</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">match</span><span class="p">,</span> <span class="n">recurse_on_match</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">devices</span></div>
 
 
 

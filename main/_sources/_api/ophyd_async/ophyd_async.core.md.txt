@@ -455,16 +455,16 @@
   - ```{autodoc2-docstring} ophyd_async.core._signal.walk_rw_signals
     :summary:
     ```
-* - {py:obj}`walk_config_signals <ophyd_async.core._readable.walk_config_signals>`
-  - ```{autodoc2-docstring} ophyd_async.core._readable.walk_config_signals
-    :summary:
-    ```
 * - {py:obj}`walk_devices <ophyd_async.core._signal.walk_devices>`
   - ```{autodoc2-docstring} ophyd_async.core._signal.walk_devices
     :summary:
     ```
 * - {py:obj}`walk_signal_sources <ophyd_async.core._signal.walk_signal_sources>`
   - ```{autodoc2-docstring} ophyd_async.core._signal.walk_signal_sources
+    :summary:
+    ```
+* - {py:obj}`walk_readable_formats <ophyd_async.core._readable.walk_readable_formats>`
+  - ```{autodoc2-docstring} ophyd_async.core._readable.walk_readable_formats
     :summary:
     ```
 * - {py:obj}`config_ophyd_async_logging <ophyd_async.core._log.config_ophyd_async_logging>`
@@ -589,6 +589,14 @@
     ```
 * - {py:obj}`ReadableFormats <ophyd_async.core._readable.ReadableFormats>`
   - ```{autodoc2-docstring} ophyd_async.core._readable.ReadableFormats
+    :summary:
+    ```
+* - {py:obj}`ReadFormat <ophyd_async.core._readable.ReadFormat>`
+  - ```{autodoc2-docstring} ophyd_async.core._readable.ReadFormat
+    :summary:
+    ```
+* - {py:obj}`SignalFormat <ophyd_async.core._readable.SignalFormat>`
+  - ```{autodoc2-docstring} ophyd_async.core._readable.SignalFormat
     :summary:
     ```
 * - {py:obj}`KICKED_OFF <ophyd_async.core._flyable.KICKED_OFF>`
@@ -2298,14 +2306,7 @@ Bases: {py:obj}`ophyd_async.core._signal_backend.SignalBackend`\[{py:obj}`ophyd_
 ```
 ````
 
-````{py:function} walk_config_signals(device: ~ophyd_async.core._device.Device) -> dict[str, ~ophyd_async.core._signal.SignalRW]
-:canonical: ophyd_async.core._readable.walk_config_signals
-
-```{autodoc2-docstring} ophyd_async.core._readable.walk_config_signals
-```
-````
-
-````{py:function} walk_devices(device: ~ophyd_async.core._device.Device, match: type[~ophyd_async.core._device.DeviceT] = Device, recurse_on_match: bool = True) -> dict[str, ~ophyd_async.core._device.DeviceT]
+````{py:function} walk_devices(device: ~ophyd_async.core._device.Device, match: type[~ophyd_async.core._device.DeviceT] = Device, recurse_on_match: bool = True, include_root: bool = False) -> dict[str, ~ophyd_async.core._device.DeviceT]
 :canonical: ophyd_async.core._signal.walk_devices
 
 ```{autodoc2-docstring} ophyd_async.core._signal.walk_devices
@@ -2502,6 +2503,33 @@ Bases: {py:obj}`enum.Enum`
 ```{autodoc2-docstring} ophyd_async.core._readable.ReadableFormats
 ```
 
+````
+
+````{py:data} ReadFormat
+:canonical: ophyd_async.core._readable.ReadFormat
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.core._readable.ReadFormat
+```
+
+````
+
+````{py:data} SignalFormat
+:canonical: ophyd_async.core._readable.SignalFormat
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.core._readable.SignalFormat
+```
+
+````
+
+````{py:function} walk_readable_formats(device: ~ophyd_async.core._device.Device, match: ~collections.abc.Collection[~ophyd_async.core._readable.StandardReadableFormat] = tuple(StandardReadableFormat), recurse_on_match: bool = True) -> dict[~ophyd_async.core._device.Device, ~ophyd_async.core._readable.StandardReadableFormat] | dict[~ophyd_async.core._signal.SignalR, ~ophyd_async.core._readable.StandardReadableFormat]
+:canonical: ophyd_async.core._readable.walk_readable_formats
+
+```{autodoc2-docstring} ophyd_async.core._readable.walk_readable_formats
+```
 ````
 
 `````{py:class} DetectorTrigger(*args, **kwds)
