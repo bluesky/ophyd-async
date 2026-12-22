@@ -5,7 +5,6 @@ from typing import Any, Generic, TypeVar
 
 from tango import DevFailed as TangoDevFailed
 from tango import DeviceProxy
-from tango.asyncio import DeviceProxy as AsyncDeviceProxy
 
 from ophyd_async.core import (
     Command,
@@ -20,7 +19,7 @@ from ophyd_async.core import (
 
 from ._signal import TangoSignalBackend, infer_python_type, infer_signal_type
 from ._tango_command_backend import TangoCommandBackend
-from ._utils import get_full_attr_trl, sig_from_types
+from ._utils import connect_device_proxy, get_full_attr_trl, sig_from_types
 
 T = TypeVar("T")
 
@@ -144,7 +143,7 @@ class TangoDeviceConnector(DeviceConnector):
         if not self.trl:
             raise RuntimeError(f"Could not created Device Proxy for TRL {self.trl}")
         try:
-            proxy = await AsyncDeviceProxy(self.trl)  # type: ignore
+            proxy = await connect_device_proxy(self.trl)
         except TangoDevFailed as ex:
             raise NotConnectedError(f"tango://{self.trl}") from ex
         self.proxy = proxy

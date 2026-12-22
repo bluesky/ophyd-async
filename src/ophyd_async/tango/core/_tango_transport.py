@@ -30,7 +30,6 @@ from tango import (
     EventType,
     GreenMode,
 )
-from tango.asyncio import DeviceProxy as AsyncDeviceProxy
 from tango.asyncio_executor import (
     AsyncioExecutor,
     get_global_executor,
@@ -64,10 +63,12 @@ from ._converters import (
 )
 from ._utils import (
     AttributeConfig,
+    AwaitableDeviceProxy,
     CommandConfig,
     DevStateEnum,
     TangoDoubleStringTable,
     TangoLongStringTable,
+    connect_device_proxy,
     get_device_trl_and_attr,
     try_to_cast_as_float,
 )
@@ -227,12 +228,12 @@ def _create_enum_type(
 
 class TangoProxy(ABC):
     support_events: bool = True
-    _proxy: DeviceProxy
+    _proxy: AwaitableDeviceProxy
     _name: str
     _converter: TangoConverter = TangoConverter()
 
     def __init__(self, device_proxy: DeviceProxy, name: str):
-        self._proxy = device_proxy
+        self._proxy = cast(AwaitableDeviceProxy, device_proxy)
         self._name = name
 
     @abstractmethod
@@ -309,11 +310,7 @@ class AttributeProxy(TangoProxy):
     async def connect(self) -> None:
         eid = None
         try:
-            # I have to typehint proxy as tango.DeviceProxy because
-            # tango.asyncio.DeviceProxy cannot be used as a typehint.
-            # This means pyright will not be able to see that
-            # subscribe_event is awaitable.
-            eid = await self._proxy.subscribe_event(  # type: ignore
+            eid = await self._proxy.subscribe_event(
                 self._name, EventType.CHANGE_EVENT, self._event_processor
             )
         except Exception:
@@ -333,12 +330,12 @@ class AttributeProxy(TangoProxy):
 
     @ensure_proper_executor
     async def get(self) -> object:
-        attr = await self._proxy.read_attribute(self._name)  # type: ignore
+        attr = await self._proxy.read_attribute(self._name)
         return self._converter.value(attr.value)
 
     @ensure_proper_executor
     async def get_w_value(self) -> object:
-        attr = await self._proxy.read_attribute(self._name)  # type: ignore
+        attr = await self._proxy.read_attribute(self._name)
         return self._converter.value(attr.w_value)
 
     @ensure_proper_executor
@@ -350,7 +347,7 @@ class AttributeProxy(TangoProxy):
         try:
 
             async def _write():
-                return await self._proxy.write_attribute(self._name, value)  # type: ignore
+                return await self._proxy.write_attribute(self._name, value)
 
             task = asyncio.create_task(_write())
             await asyncio.wait_for(task, timeout)
@@ -363,11 +360,11 @@ class AttributeProxy(TangoProxy):
 
     @ensure_proper_executor
     async def get_config(self) -> AttributeConfig:
-        return await self._proxy.get_attribute_config(self._name)  # type: ignore
+        return await self._proxy.get_attribute_config(self._name)
 
     @ensure_proper_executor
     async def get_reading(self) -> Reading:
-        attr = await self._proxy.read_attribute(self._name)  # type: ignore
+        attr = await self._proxy.read_attribute(self._name)
         reading = Reading(
             value=self._converter.value(attr.value),
             timestamp=attr.time.totime(),
@@ -381,7 +378,7 @@ class AttributeProxy(TangoProxy):
 
     def _unsubscribe_event(self, eid: int) -> None:
         try:
-            self._proxy.unsubscribe_event(eid, green_mode=False)  # type: ignore
+            self._proxy.unsubscribe_event(eid, green_mode=False)
         except Exception as exc:
             logger.warning(f"Could not unsubscribe from event: {exc}")
 
@@ -394,7 +391,7 @@ class AttributeProxy(TangoProxy):
                     EventType.CHANGE_EVENT,
                     self._event_processor,
                     green_mode=GreenMode.Asyncio,
-                )  # type: ignore
+                )
                 if self._callback is None:
                     # unsubscribe_callback() ran while we were still
                     # subscribing, so it found no event id to remove. Undo
@@ -590,7 +587,7 @@ class CommandProxy(TangoProxy):
         return self._last_w_value
 
     async def connect(self) -> None:
-        self._config = await self.device_proxy.get_command_config(self.name)  # type: ignore
+        self._config = await self._proxy.get_command_config(self._name)
 
     @ensure_proper_executor
     async def put(self, value: object | None, timeout: float | None = None) -> Any:
@@ -611,7 +608,7 @@ class CommandProxy(TangoProxy):
 
     @ensure_proper_executor
     async def get_config(self) -> CommandConfig:
-        return await self._proxy.get_command_config(self._name)  # type: ignore
+        return await self._proxy.get_command_config(self._name)
 
     def set_polling(
         self,
@@ -725,7 +722,7 @@ async def get_tango_trl(
     device_trl, trl_name = get_device_trl_and_attr(full_trl)
     trl_name = trl_name.lower()
     if device_proxy is None:
-        device_proxy = await AsyncDeviceProxy(device_trl, timeout=timeout)  # type: ignore
+        device_proxy = await connect_device_proxy(device_trl, timeout)
     # all attributes can be always accessible with low register
     if isinstance(device_proxy, DeviceProxy):
         all_attrs = [
@@ -927,14 +924,14 @@ class TangoSignalBackend(SignalBackend[SignalDatatypeT]):
         else:
             raise TypeError(
                 f"Unrecognized resource configuration: {config} "
+                f"for source {tango_resource}"
+            )
+
     def _connected_proxy(self, trl: str) -> TangoProxy:
         proxy = self.proxies.get(trl)
         if proxy is None:
             raise NotConnectedError(f"Not connected to {trl}")
         return proxy
-
-                f"for source {tango_resource}"
-            )
 
     async def _connect_and_store_config(self, trl: str, timeout: float) -> None:
         if not trl:
