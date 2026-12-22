@@ -302,6 +302,10 @@ def test_device_log_follows_device_tree():
         assert device.child1.log.isEnabledFor(logging.WARNING)
     finally:
         vector_log.logger.setLevel(logging.NOTSET)
+    # A DeviceMap child's string key is its logger name part
+    device_map = DeviceMap({"a_str": DummyBaseDevice()})
+    device_map.set_name("map")
+    assert device_map["a_str"].log.logger.name == "ophyd_async.devices.map.a_str"
 
 
 class MotorBundle(Device):

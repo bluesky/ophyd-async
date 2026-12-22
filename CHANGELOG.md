@@ -5,6 +5,7 @@
 ### Breaking changes
 
 - ophyd-async no longer helps configure logging: `config_ophyd_async_logging` and `logger` are removed from `ophyd_async.core`, along with the `colorlog` dependency. Configure its loggers with the standard `logging` module instead, as described in the new "How to configure logging" guide.
+- The `ophyd_async` logger has a `logging.NullHandler`, so if an application configures no logging, ophyd-async's warnings and errors are no longer printed to stderr. Add a handler as described in the "How to configure logging" guide to see them.
 - `Device.log` logs to `ophyd_async.devices.<device path>` (e.g. `ophyd_async.devices.det.drv.acquire_time`) instead of `ophyd_async.devices`, so a level set on a Device's logger also applies to its children.
 - Module loggers are named after their public package (e.g. `ophyd_async.epics.core`) instead of `ophyd_async`.
 
