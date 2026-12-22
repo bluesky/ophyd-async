@@ -203,14 +203,11 @@ def apply_readable_formats(
         # at its construction default, then set what they do mention
         # Each reset covers the StandardReadables below it, so only the nearest
         # ones need calling
-        if isinstance(device, StandardReadable):
-            device.reset_readable_formats()
-        else:
-            nearest = walk_devices(
-                device, match=StandardReadable, recurse_on_match=False
-            )
-            for readable in nearest.values():
-                readable.reset_readable_formats()
+        nearest = walk_devices(
+            device, match=StandardReadable, recurse_on_match=False, include_root=True
+        )
+        for readable in nearest.values():
+            readable.reset_readable_formats()
         for owner, owner_formats in formats.items():
             for child, format in owner_formats.items():
                 owner.set_readable_format(child, format)
