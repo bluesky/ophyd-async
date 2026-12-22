@@ -61,6 +61,7 @@ These names are removed with no deprecation period:
 
 ### Fixed
 
+- areaDetector drivers and plugins connect to enum PVs that have extra labels: `ADState`, `NDCBFlushOnSoftTrgMode`, `NDProcessFilterCallbacks`, `NDProcessFilterType`, `ADBloscCompressor`, `ADBloscShuffle`, `ADCompressMode`, `NDCodecStatus`, `ADFileWriteMode` and `NDFileHDF5Compression` are now `SubsetEnum`, so their signals can return a plain `str` for such a label.
 - A `DeviceVector` or `DeviceMap` subclass can add children before calling `super().__init__()`.
 - A connector finds the entry type of a `DeviceVector` or `DeviceMap` subclass whose base is a generic subclass, such as `class Lasers(MyVector[Laser])`.
 

@@ -15,7 +15,6 @@ from ophyd_async.core import (
     SignalR,
     SignalRW,
     StandardReadable,
-    StrictEnum,
     SubsetEnum,
     SupersetEnum,
     TriggerableCommand,
@@ -73,20 +72,6 @@ class ADBaseColorMode(SupersetEnum):
     YUV421 = "YUV421"
 
 
-class ADBaseBayerPattern(StrictEnum):
-    RGGB = "RGGB"
-    GBRG = "GBRG"
-    GRBG = "GRBG"
-    BGGR = "BGGR"
-
-
-class NDAttributesStatus(StrictEnum):
-    OK = "Attributes file OK"
-    FILE_NOT_FOUND = "File not found"
-    XML_SYNTAX_ERROR = "XML syntax error"
-    MACRO_SUBSTITUTION_ERROR = "Macro substitution error"
-
-
 class NDArrayBaseIO(EpicsDevice):
     """Class responsible for passing detector data from drivers to plugins.
 
@@ -122,7 +107,7 @@ class NDArrayBaseIO(EpicsDevice):
     n_dimensions: A[SignalRW[int], PvSuffix.rbv("NDimensions")]
     dimensions: A[SignalRW[Array1D[np.int32]], PvSuffix.rbv("Dimensions")]
     array_size: A[SignalR[int], PvSuffix("ArraySize_RBV")]
-    bayer_pattern: A[SignalR[ADBaseBayerPattern], PvSuffix("BayerPattern_RBV")]
+    bayer_pattern: A[SignalR[str], PvSuffix("BayerPattern_RBV")]
 
     # Array timestamps
     time_stamp: A[SignalR[float], PvSuffix("TimeStamp_RBV")]
@@ -133,7 +118,7 @@ class NDArrayBaseIO(EpicsDevice):
 
     # NDAttributes
     nd_attributes_macros: A[SignalRW[str], PvSuffix("NDAttributesMacros")]
-    nd_attributes_status: A[SignalR[NDAttributesStatus], PvSuffix("NDAttributesStatus")]
+    nd_attributes_status: A[SignalR[str], PvSuffix("NDAttributesStatus")]
 
     # NDArray pool
     pool_max_mem: A[SignalR[float], PvSuffix("PoolMaxMem")]
@@ -165,7 +150,7 @@ class ADImageMode(SubsetEnum):
     CONTINUOUS = "Continuous"
 
 
-class ADState(StrictEnum):
+class ADState(SubsetEnum):
     """Default set of states of an AreaDetector driver.
 
     See definition in ADApp/ADSrc/ADDriver.h in https://github.com/areaDetector/ADCore.
@@ -230,11 +215,6 @@ class ADBaseIO(StandardReadable, NDArrayBaseIO):
 NDPluginBaseIOT = TypeVar("NDPluginBaseIOT", bound="NDPluginBaseIO")
 
 
-class NDPluginSortMode(StrictEnum):
-    UNSORTED = "Unsorted"
-    SORTED = "Sorted"
-
-
 class NDPluginBaseIO(NDArrayBaseIO):
     """Base class from which plugins are derived.
 
@@ -258,7 +238,7 @@ class NDPluginBaseIO(NDArrayBaseIO):
     max_threads: A[SignalR[int], PvSuffix("MaxThreads_RBV")]
 
     # Sorting of output arrays when using multiple threads
-    sort_mode: A[SignalRW[NDPluginSortMode], PvSuffix.rbv("SortMode")]
+    sort_mode: A[SignalRW[str], PvSuffix.rbv("SortMode")]
     sort_time: A[SignalRW[float], PvSuffix.rbv("SortTime")]
     sort_size: A[SignalRW[int], PvSuffix.rbv("SortSize")]
     sort_free: A[SignalR[int], PvSuffix("SortFree")]
@@ -443,9 +423,8 @@ class NDROIStatIO(NDPluginBaseIO):
         super().__init__(prefix, with_pvi, name)
 
 
-class NDTimeSeriesAcquireMode(StrictEnum):
+class NDTimeSeriesAcquireMode(SubsetEnum):
     FIXED_LENGTH = "Fixed length"
-    CIRCULAR_BUFFER = "Circ. buffer"
 
 
 class NDTimeSeriesNIO(EpicsDevice):
@@ -498,7 +477,7 @@ class NDTimeSeriesIO(NDPluginBaseIO):
         super().__init__(prefix, with_pvi, name)
 
 
-class NDCBFlushOnSoftTrgMode(StrictEnum):
+class NDCBFlushOnSoftTrgMode(SubsetEnum):
     ON_NEW_IMAGE = "OnNewImage"
     IMMEDIATELY = "Immediately"
 
@@ -534,12 +513,12 @@ class NDCircularBuffIO(NDPluginBaseIO):
     ]
 
 
-class NDProcessFilterCallbacks(StrictEnum):
+class NDProcessFilterCallbacks(SubsetEnum):
     EVERY_ARRAY = "Every array"
     ARRAY_N_ONLY = "Array N only"
 
 
-class NDProcessFilterType(StrictEnum):
+class NDProcessFilterType(SubsetEnum):
     RECURSIVE_AVG = "RecursiveAve"
     AVERAGE = "Average"
     SUM = "Sum"
@@ -618,7 +597,7 @@ class NDProcessIO(NDPluginBaseIO):
 # Codec/compression classes
 
 
-class ADBloscCompressor(StrictEnum):
+class ADBloscCompressor(SubsetEnum):
     BLOSCLZ = "BloscLZ"
     LZ4 = "LZ4"
     LZ4HC = "LZ4HC"
@@ -627,13 +606,13 @@ class ADBloscCompressor(StrictEnum):
     ZSTD = "ZSTD"
 
 
-class ADBloscShuffle(StrictEnum):
+class ADBloscShuffle(SubsetEnum):
     NONE = "None"
     BYTE = "Byte"
     BIT = "Bit"
 
 
-class ADCompressMode(StrictEnum):
+class ADCompressMode(SubsetEnum):
     COMPRESS = "Compress"
     DECOMPRESS = "Decompress"
 
@@ -649,7 +628,7 @@ class ADCompressor(SupersetEnum):
     BSLZ4 = "BSLZ4"
 
 
-class NDCodecStatus(StrictEnum):
+class NDCodecStatus(SubsetEnum):
     SUCCESS = "Success"
     WARNING = "Warning"
     ERROR = "Error"
@@ -770,12 +749,6 @@ class NDAttrPlotIO(NDPluginBaseIO):
         super().__init__(prefix, with_pvi, name)
 
 
-class NDColorConvertFalseColor(StrictEnum):
-    NONE = "None"
-    RAINBOW = "Rainbow"
-    IRON = "Iron"
-
-
 class NDColorConvertIO(NDPluginBaseIO):
     """Plugin for converting between color modes.
 
@@ -784,12 +757,7 @@ class NDColorConvertIO(NDPluginBaseIO):
     """
 
     color_mode_out: A[SignalRW[ADBaseColorMode], PvSuffix.rbv("ColorModeOut")]
-    false_color: A[SignalRW[NDColorConvertFalseColor], PvSuffix.rbv("FalseColor")]
-
-
-class NDFFTDirection(StrictEnum):
-    TIME_TO_FREQ = "Time to freq."
-    FREQ_TO_TIME = "Freq. to time"
+    false_color: A[SignalRW[str], PvSuffix.rbv("FalseColor")]
 
 
 class NDFFTIO(NDPluginBaseIO):
@@ -801,7 +769,7 @@ class NDFFTIO(NDPluginBaseIO):
 
     name_: A[SignalRW[str], PvSuffix("Name")]
     fft_time_per_point: A[SignalRW[float], PvSuffix.rbv("FFTTimePerPoint")]
-    fft_direction: A[SignalRW[NDFFTDirection], PvSuffix.rbv("FFTDirection")]
+    fft_direction: A[SignalRW[str], PvSuffix.rbv("FFTDirection")]
     fft_suppress_dc: A[SignalRW[bool], PvSuffix.rbv("FFTSuppressDC")]
     fft_num_average: A[SignalRW[int], PvSuffix.rbv("FFTNumAverage")]
     fft_num_averaged: A[SignalR[int], PvSuffix("FFTNumAveraged")]
@@ -834,25 +802,6 @@ class NDGatherIO(NDPluginBaseIO):
         super().__init__(prefix, with_pvi, name)
 
 
-class NDOverlayShape(StrictEnum):
-    CROSS = "Cross"
-    RECTANGLE = "Rectangle"
-    ELLIPSE = "Ellipse"
-    TEXT = "Text"
-
-
-class NDOverlayDrawMode(StrictEnum):
-    SET = "Set"
-    XOR = "XOR"
-
-
-class NDOverlayFont(StrictEnum):
-    FONT_6X13 = "6x13"
-    FONT_6X13_BOLD = "6x13 Bold"
-    FONT_9X15 = "9x15"
-    FONT_9X15_BOLD = "9x15 Bold"
-
-
 class NDOverlayNIO(EpicsDevice):
     """A single overlay drawn by the overlay plugin.
 
@@ -869,14 +818,14 @@ class NDOverlayNIO(EpicsDevice):
     size_y: A[SignalRW[int], PvSuffix.rbv("SizeY")]
     width_x: A[SignalRW[int], PvSuffix.rbv("WidthX")]
     width_y: A[SignalRW[int], PvSuffix.rbv("WidthY")]
-    shape: A[SignalRW[NDOverlayShape], PvSuffix.rbv("Shape")]
-    draw_mode: A[SignalRW[NDOverlayDrawMode], PvSuffix.rbv("DrawMode")]
+    shape: A[SignalRW[str], PvSuffix.rbv("Shape")]
+    draw_mode: A[SignalRW[str], PvSuffix.rbv("DrawMode")]
     red: A[SignalRW[int], PvSuffix.rbv("Red")]
     green: A[SignalRW[int], PvSuffix.rbv("Green")]
     blue: A[SignalRW[int], PvSuffix.rbv("Blue")]
     display_text: A[SignalRW[str], PvSuffix.rbv("DisplayText")]
     time_stamp_format: A[SignalRW[str], PvSuffix.rbv("TimeStampFormat")]
-    font: A[SignalRW[NDOverlayFont], PvSuffix.rbv("Font")]
+    font: A[SignalRW[str], PvSuffix.rbv("Font")]
 
 
 class NDOverlayIO(NDPluginBaseIO):
@@ -899,11 +848,6 @@ class NDOverlayIO(NDPluginBaseIO):
         super().__init__(prefix, with_pvi, name)
 
 
-class NDPosPluginMode(StrictEnum):
-    DISCARD = "Discard"
-    KEEP = "Keep"
-
-
 class NDPosPluginIO(NDPluginBaseIO):
     """Plugin for attaching positional information to NDArrays.
 
@@ -918,7 +862,7 @@ class NDPosPluginIO(NDPluginBaseIO):
     running: A[SignalRW[bool], PvSuffix.rbv("Running"), EpicsOptions(wait=False)]
     reset: A[SignalRW[bool], PvSuffix("Reset")]
     delete: A[SignalRW[bool], PvSuffix("Delete")]
-    mode: A[SignalRW[NDPosPluginMode], PvSuffix.rbv("Mode")]
+    mode: A[SignalRW[str], PvSuffix.rbv("Mode")]
     qty: A[SignalR[int], PvSuffix("Qty_RBV")]
     index: A[SignalR[int], PvSuffix("Index_RBV")]
     position: A[SignalR[str], PvSuffix("Position_RBV")]
@@ -963,10 +907,6 @@ class NDPvaIO(NDPluginBaseIO):
         super().__init__(prefix, name=name)
 
 
-class NDScatterMethod(SubsetEnum):
-    ROUND_ROBIN = "Round robin"
-
-
 class NDScatterIO(NDPluginBaseIO):
     """Plugin for distributing NDArrays across multiple downstream plugins.
 
@@ -974,7 +914,7 @@ class NDScatterIO(NDPluginBaseIO):
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginScatter.html
     """
 
-    scatter_method: A[SignalRW[NDScatterMethod], PvSuffix.rbv("ScatterMethod")]
+    scatter_method: A[SignalRW[str], PvSuffix.rbv("ScatterMethod")]
 
 
 class NDStdArraysIO(NDPluginBaseIO):
@@ -1001,17 +941,6 @@ class NDStdArraysIO(NDPluginBaseIO):
         super().__init__(prefix, name=name)
 
 
-class NDTransformType(StrictEnum):
-    NONE = "None"
-    ROT90 = "Rot90"
-    ROT180 = "Rot180"
-    ROT270 = "Rot270"
-    MIRROR = "Mirror"
-    ROT90_MIRROR = "Rot90Mirror"
-    ROT180_MIRROR = "Rot180Mirror"
-    ROT270_MIRROR = "Rot270Mirror"
-
-
 class NDTransformIO(NDPluginBaseIO):
     """Plugin for rotating and mirroring NDArrays.
 
@@ -1019,7 +948,7 @@ class NDTransformIO(NDPluginBaseIO):
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginTransform.html
     """
 
-    type: A[SignalRW[NDTransformType], PvSuffix("Type")]
+    type: A[SignalRW[str], PvSuffix("Type")]
 
 
 class NDBadPixelIO(NDPluginBaseIO):
@@ -1038,7 +967,7 @@ class NDBadPixelIO(NDPluginBaseIO):
 # Classes for filewriters
 
 
-class ADFileWriteMode(StrictEnum):
+class ADFileWriteMode(SubsetEnum):
     SINGLE = "Single"
     CAPTURE = "Capture"
     STREAM = "Stream"
@@ -1092,7 +1021,7 @@ class NDPluginFileIO(NDPluginBaseIO, NDFileIO):
     ...
 
 
-class NDFileHDF5Compression(StrictEnum):
+class NDFileHDF5Compression(SubsetEnum):
     NONE = "None"
     NBIT = "N-bit"
     SZIP = "szip"
@@ -1247,25 +1176,6 @@ class NDProcessWithTIFFIO(NDProcessIO):
         super().__init__(prefix, name=name)
 
 
-# The 32 bit depth was added in ADCore R3-1
-class NDFileMagickBitDepth(SupersetEnum):
-    BITS_1 = "1"
-    BITS_8 = "8"
-    BITS_16 = "16"
-    BITS_32 = "32"
-
-
-class NDFileMagickCompressType(StrictEnum):
-    NONE = "None"
-    BZIP = "BZip"
-    FAX = "FAX"
-    GROUP_4 = "Group 4"
-    JPEG = "JPEG"
-    LZW = "LZW"
-    RLE = "RLE"
-    ZIP = "Zip"
-
-
 class NDFileMagickIO(NDPluginFileIO):
     """Plugin for storing data in any file format supported by GraphicsMagick.
 
@@ -1274,8 +1184,9 @@ class NDFileMagickIO(NDPluginFileIO):
     """
 
     quality: A[SignalRW[int], PvSuffix.rbv("Quality")]
-    bit_depth: A[SignalRW[NDFileMagickBitDepth], PvSuffix.rbv("BitDepth")]
-    compress_type: A[SignalRW[NDFileMagickCompressType], PvSuffix.rbv("CompressType")]
+    # The 32 bit depth was added in ADCore R3-1
+    bit_depth: A[SignalRW[str], PvSuffix.rbv("BitDepth")]
+    compress_type: A[SignalRW[str], PvSuffix.rbv("CompressType")]
 
 
 class NDFileNexusIO(NDPluginFileIO):
