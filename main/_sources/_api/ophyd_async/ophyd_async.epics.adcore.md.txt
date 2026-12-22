@@ -23,6 +23,14 @@
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseColorMode
     :summary:
     ```
+* - {py:obj}`ADBaseBayerPattern <ophyd_async.epics.adcore._io.ADBaseBayerPattern>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseBayerPattern
+    :summary:
+    ```
+* - {py:obj}`NDAttributesStatus <ophyd_async.epics.adcore._io.NDAttributesStatus>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributesStatus
+    :summary:
+    ```
 * - {py:obj}`NDArrayBaseIO <ophyd_async.epics.adcore._io.NDArrayBaseIO>`
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO
     :summary:
@@ -37,6 +45,10 @@
     ```
 * - {py:obj}`ADBaseIO <ophyd_async.epics.adcore._io.ADBaseIO>`
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseIO
+    :summary:
+    ```
+* - {py:obj}`NDPluginSortMode <ophyd_async.epics.adcore._io.NDPluginSortMode>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginSortMode
     :summary:
     ```
 * - {py:obj}`NDPluginBaseIO <ophyd_async.epics.adcore._io.NDPluginBaseIO>`
@@ -57,6 +69,18 @@
     ```
 * - {py:obj}`NDROIStatIO <ophyd_async.epics.adcore._io.NDROIStatIO>`
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatIO
+    :summary:
+    ```
+* - {py:obj}`NDTimeSeriesAcquireMode <ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode
+    :summary:
+    ```
+* - {py:obj}`NDTimeSeriesNIO <ophyd_async.epics.adcore._io.NDTimeSeriesNIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesNIO
+    :summary:
+    ```
+* - {py:obj}`NDTimeSeriesIO <ophyd_async.epics.adcore._io.NDTimeSeriesIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO
     :summary:
     ```
 * - {py:obj}`NDCBFlushOnSoftTrgMode <ophyd_async.epics.adcore._io.NDCBFlushOnSoftTrgMode>`
@@ -99,6 +123,10 @@
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessIO
     :summary:
     ```
+* - {py:obj}`NDProcessWithTIFFIO <ophyd_async.epics.adcore._io.NDProcessWithTIFFIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessWithTIFFIO
+    :summary:
+    ```
 * - {py:obj}`NDProcessFilterType <ophyd_async.epics.adcore._io.NDProcessFilterType>`
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessFilterType
     :summary:
@@ -121,6 +149,122 @@
     ```
 * - {py:obj}`ADBloscShuffle <ophyd_async.epics.adcore._io.ADBloscShuffle>`
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBloscShuffle
+    :summary:
+    ```
+* - {py:obj}`NDAttributeIO <ophyd_async.epics.adcore._io.NDAttributeIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeIO
+    :summary:
+    ```
+* - {py:obj}`NDAttributeNIO <ophyd_async.epics.adcore._io.NDAttributeNIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeNIO
+    :summary:
+    ```
+* - {py:obj}`NDAttrPlotDataIO <ophyd_async.epics.adcore._io.NDAttrPlotDataIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttrPlotDataIO
+    :summary:
+    ```
+* - {py:obj}`NDAttrPlotIO <ophyd_async.epics.adcore._io.NDAttrPlotIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttrPlotIO
+    :summary:
+    ```
+* - {py:obj}`NDBadPixelIO <ophyd_async.epics.adcore._io.NDBadPixelIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDBadPixelIO
+    :summary:
+    ```
+* - {py:obj}`NDColorConvertFalseColor <ophyd_async.epics.adcore._io.NDColorConvertFalseColor>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertFalseColor
+    :summary:
+    ```
+* - {py:obj}`NDColorConvertIO <ophyd_async.epics.adcore._io.NDColorConvertIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertIO
+    :summary:
+    ```
+* - {py:obj}`NDFFTDirection <ophyd_async.epics.adcore._io.NDFFTDirection>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTDirection
+    :summary:
+    ```
+* - {py:obj}`NDFFTIO <ophyd_async.epics.adcore._io.NDFFTIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO
+    :summary:
+    ```
+* - {py:obj}`NDFileJPEGIO <ophyd_async.epics.adcore._io.NDFileJPEGIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileJPEGIO
+    :summary:
+    ```
+* - {py:obj}`NDFileMagickBitDepth <ophyd_async.epics.adcore._io.NDFileMagickBitDepth>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickBitDepth
+    :summary:
+    ```
+* - {py:obj}`NDFileMagickCompressType <ophyd_async.epics.adcore._io.NDFileMagickCompressType>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType
+    :summary:
+    ```
+* - {py:obj}`NDFileMagickIO <ophyd_async.epics.adcore._io.NDFileMagickIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickIO
+    :summary:
+    ```
+* - {py:obj}`NDFileNexusIO <ophyd_async.epics.adcore._io.NDFileNexusIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileNexusIO
+    :summary:
+    ```
+* - {py:obj}`NDFileTIFFIO <ophyd_async.epics.adcore._io.NDFileTIFFIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileTIFFIO
+    :summary:
+    ```
+* - {py:obj}`NDGatherIO <ophyd_async.epics.adcore._io.NDGatherIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDGatherIO
+    :summary:
+    ```
+* - {py:obj}`NDOverlayDrawMode <ophyd_async.epics.adcore._io.NDOverlayDrawMode>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayDrawMode
+    :summary:
+    ```
+* - {py:obj}`NDOverlayFont <ophyd_async.epics.adcore._io.NDOverlayFont>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayFont
+    :summary:
+    ```
+* - {py:obj}`NDOverlayIO <ophyd_async.epics.adcore._io.NDOverlayIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayIO
+    :summary:
+    ```
+* - {py:obj}`NDOverlayNIO <ophyd_async.epics.adcore._io.NDOverlayNIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO
+    :summary:
+    ```
+* - {py:obj}`NDOverlayShape <ophyd_async.epics.adcore._io.NDOverlayShape>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayShape
+    :summary:
+    ```
+* - {py:obj}`NDPosPluginIO <ophyd_async.epics.adcore._io.NDPosPluginIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO
+    :summary:
+    ```
+* - {py:obj}`NDPosPluginMode <ophyd_async.epics.adcore._io.NDPosPluginMode>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginMode
+    :summary:
+    ```
+* - {py:obj}`NDPvaIO <ophyd_async.epics.adcore._io.NDPvaIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPvaIO
+    :summary:
+    ```
+* - {py:obj}`NDScatterIO <ophyd_async.epics.adcore._io.NDScatterIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDScatterIO
+    :summary:
+    ```
+* - {py:obj}`NDScatterMethod <ophyd_async.epics.adcore._io.NDScatterMethod>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDScatterMethod
+    :summary:
+    ```
+* - {py:obj}`NDStdArraysIO <ophyd_async.epics.adcore._io.NDStdArraysIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStdArraysIO
+    :summary:
+    ```
+* - {py:obj}`NDTransformIO <ophyd_async.epics.adcore._io.NDTransformIO>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformIO
+    :summary:
+    ```
+* - {py:obj}`NDTransformType <ophyd_async.epics.adcore._io.NDTransformType>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType
     :summary:
     ```
 * - {py:obj}`ADContAcqTriggerLogic <ophyd_async.epics.adcore._trigger_logic.ADContAcqTriggerLogic>`
@@ -199,8 +343,8 @@
   - ```{autodoc2-docstring} ophyd_async.epics.adcore._trigger_logic.trigger_info_from_driver
     :summary:
     ```
-* - {py:obj}`plugins_with_proc <ophyd_async.epics.adcore._detector.plugins_with_proc>`
-  - ```{autodoc2-docstring} ophyd_async.epics.adcore._detector.plugins_with_proc
+* - {py:obj}`find_proc_plugin <ophyd_async.epics.adcore._detector.find_proc_plugin>`
+  - ```{autodoc2-docstring} ophyd_async.epics.adcore._detector.find_proc_plugin
     :summary:
     ```
 * - {py:obj}`ndattributes_to_xml <ophyd_async.epics.adcore._ndattribute.ndattributes_to_xml>`
@@ -438,6 +582,106 @@ Bases: {py:obj}`ophyd_async.core.SupersetEnum`
 
 `````
 
+`````{py:class} ADBaseBayerPattern()
+:canonical: ophyd_async.epics.adcore._io.ADBaseBayerPattern
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseBayerPattern
+```
+
+````{py:attribute} RGGB
+:canonical: ophyd_async.epics.adcore._io.ADBaseBayerPattern.RGGB
+:value: >
+   'RGGB'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseBayerPattern.RGGB
+```
+
+````
+
+````{py:attribute} GBRG
+:canonical: ophyd_async.epics.adcore._io.ADBaseBayerPattern.GBRG
+:value: >
+   'GBRG'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseBayerPattern.GBRG
+```
+
+````
+
+````{py:attribute} GRBG
+:canonical: ophyd_async.epics.adcore._io.ADBaseBayerPattern.GRBG
+:value: >
+   'GRBG'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseBayerPattern.GRBG
+```
+
+````
+
+````{py:attribute} BGGR
+:canonical: ophyd_async.epics.adcore._io.ADBaseBayerPattern.BGGR
+:value: >
+   'BGGR'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBaseBayerPattern.BGGR
+```
+
+````
+
+`````
+
+`````{py:class} NDAttributesStatus()
+:canonical: ophyd_async.epics.adcore._io.NDAttributesStatus
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributesStatus
+```
+
+````{py:attribute} OK
+:canonical: ophyd_async.epics.adcore._io.NDAttributesStatus.OK
+:value: >
+   'Attributes file OK'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributesStatus.OK
+```
+
+````
+
+````{py:attribute} FILE_NOT_FOUND
+:canonical: ophyd_async.epics.adcore._io.NDAttributesStatus.FILE_NOT_FOUND
+:value: >
+   'File not found'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributesStatus.FILE_NOT_FOUND
+```
+
+````
+
+````{py:attribute} XML_SYNTAX_ERROR
+:canonical: ophyd_async.epics.adcore._io.NDAttributesStatus.XML_SYNTAX_ERROR
+:value: >
+   'XML syntax error'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributesStatus.XML_SYNTAX_ERROR
+```
+
+````
+
+````{py:attribute} MACRO_SUBSTITUTION_ERROR
+:canonical: ophyd_async.epics.adcore._io.NDAttributesStatus.MACRO_SUBSTITUTION_ERROR
+:value: >
+   'Macro substitution error'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributesStatus.MACRO_SUBSTITUTION_ERROR
+```
+
+````
+
+`````
+
 `````{py:class} NDArrayBaseIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
 :canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO
 
@@ -596,6 +840,160 @@ Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.driver_version
+```
+
+````
+
+````{py:attribute} n_dimensions
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.n_dimensions
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NDimensions')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.n_dimensions
+```
+
+````
+
+````{py:attribute} dimensions
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.dimensions
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.core.Array1D[~numpy.int32]], ophyd_async.epics.core.PvSuffix.rbv('Dimensions')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.dimensions
+```
+
+````
+
+````{py:attribute} array_size
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.array_size
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('ArraySize_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.array_size
+```
+
+````
+
+````{py:attribute} bayer_pattern
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.bayer_pattern
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.epics.adcore._io.ADBaseBayerPattern], PvSuffix('BayerPattern_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.bayer_pattern
+```
+
+````
+
+````{py:attribute} time_stamp
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.time_stamp
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('TimeStamp_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.time_stamp
+```
+
+````
+
+````{py:attribute} epics_ts_sec
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.epics_ts_sec
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('EpicsTSSec_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.epics_ts_sec
+```
+
+````
+
+````{py:attribute} epics_ts_nsec
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.epics_ts_nsec
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('EpicsTSNsec_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.epics_ts_nsec
+```
+
+````
+
+````{py:attribute} array_callbacks
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.array_callbacks
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ArrayCallbacks')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.array_callbacks
+```
+
+````
+
+````{py:attribute} nd_attributes_macros
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.nd_attributes_macros
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], PvSuffix('NDAttributesMacros')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.nd_attributes_macros
+```
+
+````
+
+````{py:attribute} nd_attributes_status
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.nd_attributes_status
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.epics.adcore._io.NDAttributesStatus], PvSuffix('NDAttributesStatus')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.nd_attributes_status
+```
+
+````
+
+````{py:attribute} pool_max_mem
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_max_mem
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('PoolMaxMem')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_max_mem
+```
+
+````
+
+````{py:attribute} pool_used_mem
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_used_mem
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('PoolUsedMem')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_used_mem
+```
+
+````
+
+````{py:attribute} pool_alloc_buffers
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_alloc_buffers
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('PoolAllocBuffers')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_alloc_buffers
+```
+
+````
+
+````{py:attribute} pool_free_buffers
+:canonical: ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_free_buffers
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('PoolFreeBuffers')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDArrayBaseIO.pool_free_buffers
 ```
 
 ````
@@ -904,6 +1302,36 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDArrayBaseIO`
 
 `````
 
+`````{py:class} NDPluginSortMode()
+:canonical: ophyd_async.epics.adcore._io.NDPluginSortMode
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginSortMode
+```
+
+````{py:attribute} UNSORTED
+:canonical: ophyd_async.epics.adcore._io.NDPluginSortMode.UNSORTED
+:value: >
+   'Unsorted'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginSortMode.UNSORTED
+```
+
+````
+
+````{py:attribute} SORTED
+:canonical: ophyd_async.epics.adcore._io.NDPluginSortMode.SORTED
+:value: >
+   'Sorted'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginSortMode.SORTED
+```
+
+````
+
+`````
+
 `````{py:class} NDPluginBaseIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
 :canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO
 
@@ -952,6 +1380,171 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDArrayBaseIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.queue_size
+```
+
+````
+
+````{py:attribute} plugin_type
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.plugin_type
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[str], PvSuffix('PluginType_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.plugin_type
+```
+
+````
+
+````{py:attribute} min_callback_time
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.min_callback_time
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('MinCallbackTime')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.min_callback_time
+```
+
+````
+
+````{py:attribute} execution_time
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.execution_time
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('ExecutionTime_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.execution_time
+```
+
+````
+
+````{py:attribute} process_plugin
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.process_plugin
+:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~ProcessPlugin.PROC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.process_plugin
+```
+
+````
+
+````{py:attribute} blocking_callbacks
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.blocking_callbacks
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('BlockingCallbacks')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.blocking_callbacks
+```
+
+````
+
+````{py:attribute} dropped_arrays
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.dropped_arrays
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('DroppedArrays')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.dropped_arrays
+```
+
+````
+
+````{py:attribute} queue_free
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.queue_free
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('QueueFree')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.queue_free
+```
+
+````
+
+````{py:attribute} num_threads
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.num_threads
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NumThreads')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.num_threads
+```
+
+````
+
+````{py:attribute} max_threads
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.max_threads
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxThreads_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.max_threads
+```
+
+````
+
+````{py:attribute} sort_mode
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_mode
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDPluginSortMode], ophyd_async.epics.core.PvSuffix.rbv('SortMode')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_mode
+```
+
+````
+
+````{py:attribute} sort_time
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_time
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('SortTime')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_time
+```
+
+````
+
+````{py:attribute} sort_size
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_size
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('SortSize')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_size
+```
+
+````
+
+````{py:attribute} sort_free
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_free
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('SortFree')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.sort_free
+```
+
+````
+
+````{py:attribute} dropped_output_arrays
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.dropped_output_arrays
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('DroppedOutputArrays')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.dropped_output_arrays
+```
+
+````
+
+````{py:attribute} disordered_arrays
+:canonical: ophyd_async.epics.adcore._io.NDPluginBaseIO.disordered_arrays
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('DisorderedArrays')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPluginBaseIO.disordered_arrays
 ```
 
 ````
@@ -1032,6 +1625,226 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 ````
 
+````{py:attribute} name_
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.name_
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('Name')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.name_
+```
+
+````
+
+````{py:attribute} min_x
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.min_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('MinX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.min_x
+```
+
+````
+
+````{py:attribute} min_y
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.min_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('MinY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.min_y
+```
+
+````
+
+````{py:attribute} min_z
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.min_z
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('MinZ')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.min_z
+```
+
+````
+
+````{py:attribute} auto_size_x
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.auto_size_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('AutoSizeX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.auto_size_x
+```
+
+````
+
+````{py:attribute} auto_size_y
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.auto_size_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('AutoSizeY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.auto_size_y
+```
+
+````
+
+````{py:attribute} auto_size_z
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.auto_size_z
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('AutoSizeZ')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.auto_size_z
+```
+
+````
+
+````{py:attribute} max_size_x
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.max_size_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.max_size_x
+```
+
+````
+
+````{py:attribute} max_size_y
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.max_size_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.max_size_y
+```
+
+````
+
+````{py:attribute} max_size_z
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.max_size_z
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeZ_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.max_size_z
+```
+
+````
+
+````{py:attribute} reverse_x
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.reverse_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ReverseX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.reverse_x
+```
+
+````
+
+````{py:attribute} reverse_y
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.reverse_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ReverseY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.reverse_y
+```
+
+````
+
+````{py:attribute} reverse_z
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.reverse_z
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ReverseZ')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.reverse_z
+```
+
+````
+
+````{py:attribute} enable_x
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.enable_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('EnableX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.enable_x
+```
+
+````
+
+````{py:attribute} enable_y
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.enable_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('EnableY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.enable_y
+```
+
+````
+
+````{py:attribute} enable_z
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.enable_z
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('EnableZ')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.enable_z
+```
+
+````
+
+````{py:attribute} enable_scale
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.enable_scale
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('EnableScale')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.enable_scale
+```
+
+````
+
+````{py:attribute} scale
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.scale
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('Scale')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.scale
+```
+
+````
+
+````{py:attribute} data_type_out
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.data_type_out
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.ADBaseDataType], ophyd_async.epics.core.PvSuffix.rbv('DataTypeOut')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.data_type_out
+```
+
+````
+
+````{py:attribute} collapse_dims
+:canonical: ophyd_async.epics.adcore._io.NDROIIO.collapse_dims
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('CollapseDims')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIIO.collapse_dims
+```
+
+````
+
 `````
 
 `````{py:class} NDStatsIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
@@ -1086,6 +1899,94 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 ````
 
+````{py:attribute} min_value
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.min_value
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('MinValue_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.min_value
+```
+
+````
+
+````{py:attribute} max_value
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.max_value
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('MaxValue_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.max_value
+```
+
+````
+
+````{py:attribute} sigma
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.sigma
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('Sigma_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.sigma
+```
+
+````
+
+````{py:attribute} net
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.net
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('Net_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.net
+```
+
+````
+
+````{py:attribute} min_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.min_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('MinX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.min_x
+```
+
+````
+
+````{py:attribute} min_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.min_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('MinY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.min_y
+```
+
+````
+
+````{py:attribute} max_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.max_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('MaxX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.max_x
+```
+
+````
+
+````{py:attribute} max_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.max_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('MaxY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.max_y
+```
+
+````
+
 ````{py:attribute} compute_centroid
 :canonical: ophyd_async.epics.adcore._io.NDStatsIO.compute_centroid
 :type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ComputeCentroid')]
@@ -1104,6 +2005,138 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.centroid_threshold
+```
+
+````
+
+````{py:attribute} centroid_total
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.centroid_total
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('CentroidTotal_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.centroid_total
+```
+
+````
+
+````{py:attribute} centroid_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.centroid_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('CentroidX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.centroid_x
+```
+
+````
+
+````{py:attribute} centroid_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.centroid_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('CentroidY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.centroid_y
+```
+
+````
+
+````{py:attribute} sigma_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.sigma_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('SigmaX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.sigma_x
+```
+
+````
+
+````{py:attribute} sigma_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.sigma_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('SigmaY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.sigma_y
+```
+
+````
+
+````{py:attribute} sigma_xy
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.sigma_xy
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('SigmaXY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.sigma_xy
+```
+
+````
+
+````{py:attribute} skew_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.skew_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('SkewX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.skew_x
+```
+
+````
+
+````{py:attribute} skew_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.skew_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('SkewY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.skew_y
+```
+
+````
+
+````{py:attribute} kurtosis_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.kurtosis_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('KurtosisX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.kurtosis_x
+```
+
+````
+
+````{py:attribute} kurtosis_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.kurtosis_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('KurtosisY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.kurtosis_y
+```
+
+````
+
+````{py:attribute} eccentricity
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.eccentricity
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('Eccentricity_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.eccentricity
+```
+
+````
+
+````{py:attribute} orientation
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.orientation
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('Orientation_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.orientation
 ```
 
 ````
@@ -1163,6 +2196,94 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 ````
 
+````{py:attribute} profile_average_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_average_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileAverageX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_average_x
+```
+
+````
+
+````{py:attribute} profile_average_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_average_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileAverageY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_average_y
+```
+
+````
+
+````{py:attribute} profile_threshold_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_threshold_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileThresholdX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_threshold_x
+```
+
+````
+
+````{py:attribute} profile_threshold_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_threshold_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileThresholdY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_threshold_y
+```
+
+````
+
+````{py:attribute} profile_centroid_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_centroid_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileCentroidX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_centroid_x
+```
+
+````
+
+````{py:attribute} profile_centroid_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_centroid_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileCentroidY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_centroid_y
+```
+
+````
+
+````{py:attribute} profile_cursor_x
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_cursor_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileCursorX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_cursor_x
+```
+
+````
+
+````{py:attribute} profile_cursor_y
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.profile_cursor_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('ProfileCursorY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.profile_cursor_y
+```
+
+````
+
 ````{py:attribute} compute_histogram
 :canonical: ophyd_async.epics.adcore._io.NDStatsIO.compute_histogram
 :type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ComputeHistogram')]
@@ -1203,6 +2324,50 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.hist_max
+```
+
+````
+
+````{py:attribute} hist_below
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.hist_below
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('HistBelow_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.hist_below
+```
+
+````
+
+````{py:attribute} hist_above
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.hist_above
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('HistAbove_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.hist_above
+```
+
+````
+
+````{py:attribute} hist_entropy
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.hist_entropy
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('HistEntropy_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.hist_entropy
+```
+
+````
+
+````{py:attribute} histogram
+:canonical: ophyd_async.epics.adcore._io.NDStatsIO.histogram
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('Histogram_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStatsIO.histogram
 ```
 
 ````
@@ -1327,9 +2492,64 @@ Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`
 
 ````
 
+````{py:attribute} net
+:canonical: ophyd_async.epics.adcore._io.NDROIStatNIO.net
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('Net_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatNIO.net
+```
+
+````
+
+````{py:attribute} bgd_width
+:canonical: ophyd_async.epics.adcore._io.NDROIStatNIO.bgd_width
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('BgdWidth')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatNIO.bgd_width
+```
+
+````
+
+````{py:attribute} max_size_x
+:canonical: ophyd_async.epics.adcore._io.NDROIStatNIO.max_size_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatNIO.max_size_x
+```
+
+````
+
+````{py:attribute} max_size_y
+:canonical: ophyd_async.epics.adcore._io.NDROIStatNIO.max_size_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatNIO.max_size_y
+```
+
+````
+
+````{py:attribute} reset
+:canonical: ophyd_async.epics.adcore._io.NDROIStatNIO.reset
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('Reset')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatNIO.reset
+```
+
+````
+
 `````
 
-````{py:class} NDROIStatIO(prefix, num_channels=8, with_pvi=False, name='')
+`````{py:class} NDROIStatIO(prefix, num_channels=8, with_pvi=False, name='')
 :canonical: ophyd_async.epics.adcore._io.NDROIStatIO
 
 Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
@@ -1337,7 +2557,222 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatIO
 ```
 
+````{py:attribute} reset_all
+:canonical: ophyd_async.epics.adcore._io.NDROIStatIO.reset_all
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('ResetAll')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDROIStatIO.reset_all
+```
+
 ````
+
+`````
+
+`````{py:class} NDTimeSeriesAcquireMode()
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode
+```
+
+````{py:attribute} FIXED_LENGTH
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode.FIXED_LENGTH
+:value: >
+   'Fixed length'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode.FIXED_LENGTH
+```
+
+````
+
+````{py:attribute} CIRCULAR_BUFFER
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode.CIRCULAR_BUFFER
+:value: >
+   'Circ. buffer'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode.CIRCULAR_BUFFER
+```
+
+````
+
+`````
+
+`````{py:class} NDTimeSeriesNIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesNIO
+
+Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesNIO
+```
+
+````{py:attribute} name_
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesNIO.name_
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], PvSuffix('Name')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesNIO.name_
+```
+
+````
+
+````{py:attribute} time_series
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesNIO.time_series
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('TimeSeries')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesNIO.time_series
+```
+
+````
+
+`````
+
+`````{py:class} NDTimeSeriesIO(prefix: str, num_channels: int = 0, with_pvi: bool = False, name: str = '')
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO
+```
+
+````{py:attribute} ts_acquire
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_acquire
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('TSAcquire'), EpicsOptions(wait=False)]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_acquire
+```
+
+````
+
+````{py:attribute} ts_acquiring
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_acquiring
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('TSAcquiring')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_acquiring
+```
+
+````
+
+````{py:attribute} ts_read
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_read
+:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~TSRead.PROC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_read
+```
+
+````
+
+````{py:attribute} ts_num_points
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_num_points
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], PvSuffix('TSNumPoints')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_num_points
+```
+
+````
+
+````{py:attribute} ts_current_point
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_current_point
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('TSCurrentPoint')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_current_point
+```
+
+````
+
+````{py:attribute} ts_time_per_point
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_time_per_point
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('TSTimePerPoint')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_time_per_point
+```
+
+````
+
+````{py:attribute} ts_averaging_time
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_averaging_time
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('TSAveragingTime')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_averaging_time
+```
+
+````
+
+````{py:attribute} ts_num_average
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_num_average
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('TSNumAverage')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_num_average
+```
+
+````
+
+````{py:attribute} ts_elapsed_time
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_elapsed_time
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('TSElapsedTime')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_elapsed_time
+```
+
+````
+
+````{py:attribute} ts_acquire_mode
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_acquire_mode
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDTimeSeriesAcquireMode], ophyd_async.epics.core.PvSuffix.rbv('TSAcquireMode')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_acquire_mode
+```
+
+````
+
+````{py:attribute} ts_timestamp
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_timestamp
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('TSTimestamp')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_timestamp
+```
+
+````
+
+````{py:attribute} ts_time_axis
+:canonical: ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_time_axis
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('TSTimeAxis')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTimeSeriesIO.ts_time_axis
+```
+
+````
+
+`````
 
 `````{py:class} NDCBFlushOnSoftTrgMode()
 :canonical: ophyd_async.epics.adcore._io.NDCBFlushOnSoftTrgMode
@@ -1428,6 +2863,116 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.capture
+```
+
+````
+
+````{py:attribute} status_message
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.status_message
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[str], PvSuffix('StatusMessage')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.status_message
+```
+
+````
+
+````{py:attribute} trigger_a
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_a
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TriggerA')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_a
+```
+
+````
+
+````{py:attribute} trigger_b
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_b
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TriggerB')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_b
+```
+
+````
+
+````{py:attribute} trigger_a_val
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_a_val
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('TriggerAVal')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_a_val
+```
+
+````
+
+````{py:attribute} trigger_b_val
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_b_val
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('TriggerBVal')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_b_val
+```
+
+````
+
+````{py:attribute} trigger_calc
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_calc
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TriggerCalc')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_calc
+```
+
+````
+
+````{py:attribute} trigger_calc_val
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_calc_val
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('TriggerCalcVal')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.trigger_calc_val
+```
+
+````
+
+````{py:attribute} current_qty
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.current_qty
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('CurrentQty_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.current_qty
+```
+
+````
+
+````{py:attribute} post_trigger_qty
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.post_trigger_qty
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('PostTriggerQty_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.post_trigger_qty
+```
+
+````
+
+````{py:attribute} actual_trigger_count
+:canonical: ophyd_async.epics.adcore._io.NDCircularBuffIO.actual_trigger_count
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('ActualTriggerCount_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCircularBuffIO.actual_trigger_count
 ```
 
 ````
@@ -1658,6 +3203,94 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDArrayBaseIO`
 
 ````
 
+````{py:attribute} auto_save
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.auto_save
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('AutoSave')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.auto_save
+```
+
+````
+
+````{py:attribute} write_file
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.write_file
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('WriteFile')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.write_file
+```
+
+````
+
+````{py:attribute} read_file
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.read_file
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ReadFile')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.read_file
+```
+
+````
+
+````{py:attribute} file_format
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.file_format
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], PvSuffix('FileFormat')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.file_format
+```
+
+````
+
+````{py:attribute} delete_driver_file
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.delete_driver_file
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('DeleteDriverFile')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.delete_driver_file
+```
+
+````
+
+````{py:attribute} write_status
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.write_status
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('WriteStatus')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.write_status
+```
+
+````
+
+````{py:attribute} write_message
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.write_message
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[str], PvSuffix('WriteMessage')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.write_message
+```
+
+````
+
+````{py:attribute} temp_suffix
+:canonical: ophyd_async.epics.adcore._io.NDFileIO.temp_suffix
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TempSuffix')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileIO.temp_suffix
+```
+
+````
+
 `````
 
 ````{py:class} NDPluginFileIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
@@ -1760,7 +3393,7 @@ Bases: {py:obj}`ophyd_async.core.StrictEnum`
 
 `````
 
-`````{py:class} NDFileHDF5IO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+`````{py:class} NDFileHDF5IO(prefix: str = '', with_pvi: bool = False, name: str = '')
 :canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO
 
 Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
@@ -1812,17 +3445,6 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
 
 ````
 
-````{py:attribute} flush_now
-:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.flush_now
-:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('FlushNow')]
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.flush_now
-```
-
-````
-
 ````{py:attribute} num_frames_flush
 :canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.num_frames_flush
 :type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NumFramesFlush')]
@@ -1856,13 +3478,178 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
 
 ````
 
-````{py:attribute} chunk_size_auto
-:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.chunk_size_auto
-:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ChunkSizeAuto')]
+````{py:attribute} num_row_chunks
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.num_row_chunks
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NumRowChunks')]
 :value: >
    None
 
-```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.chunk_size_auto
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.num_row_chunks
+```
+
+````
+
+````{py:attribute} num_col_chunks
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.num_col_chunks
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NumColChunks')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.num_col_chunks
+```
+
+````
+
+````{py:attribute} nd_attribute_chunk
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.nd_attribute_chunk
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NDAttributeChunk')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.nd_attribute_chunk
+```
+
+````
+
+````{py:attribute} boundary_align
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.boundary_align
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('BoundaryAlign')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.boundary_align
+```
+
+````
+
+````{py:attribute} boundary_threshold
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.boundary_threshold
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('BoundaryThreshold')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.boundary_threshold
+```
+
+````
+
+````{py:attribute} fill_value
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.fill_value
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('FillValue')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.fill_value
+```
+
+````
+
+````{py:attribute} store_attr
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.store_attr
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('StoreAttr')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.store_attr
+```
+
+````
+
+````{py:attribute} store_perform
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.store_perform
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('StorePerform')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.store_perform
+```
+
+````
+
+````{py:attribute} dim_att_datasets
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.dim_att_datasets
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('DimAttDatasets')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.dim_att_datasets
+```
+
+````
+
+````{py:attribute} run_time
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.run_time
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('RunTime')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.run_time
+```
+
+````
+
+````{py:attribute} io_speed
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.io_speed
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('IOSpeed')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.io_speed
+```
+
+````
+
+````{py:attribute} xml_valid
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.xml_valid
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('XMLValid_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.xml_valid
+```
+
+````
+
+````{py:attribute} xml_error_msg
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.xml_error_msg
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[str], PvSuffix('XMLErrorMsg_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.xml_error_msg
+```
+
+````
+
+````{py:attribute} swmr_supported
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.swmr_supported
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('SWMRSupported_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.swmr_supported
+```
+
+````
+
+````{py:attribute} swmr_active
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.swmr_active
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('SWMRActive_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.swmr_active
+```
+
+````
+
+````{py:attribute} swmr_cb_counter
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.swmr_cb_counter
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('SWMRCbCounter_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.swmr_cb_counter
 ```
 
 ````
@@ -1885,6 +3672,28 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.z_level
+```
+
+````
+
+````{py:attribute} num_data_bits
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.num_data_bits
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('NumDataBits')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.num_data_bits
+```
+
+````
+
+````{py:attribute} data_bits_offset
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.data_bits_offset
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('DataBitsOffset')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.data_bits_offset
 ```
 
 ````
@@ -1918,6 +3727,28 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.blosc_level
+```
+
+````
+
+````{py:attribute} flush_now
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.flush_now
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('FlushNow')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.flush_now
+```
+
+````
+
+````{py:attribute} chunk_size_auto
+:canonical: ophyd_async.epics.adcore._io.NDFileHDF5IO.chunk_size_auto
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('ChunkSizeAuto')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileHDF5IO.chunk_size_auto
 ```
 
 ````
@@ -1987,17 +3818,6 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 ````
 
-````{py:attribute} zlib_c_level
-:canonical: ophyd_async.epics.adcore._io.NDCodecIO.zlib_c_level
-:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('ZlibCLevel')]
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCodecIO.zlib_c_level
-```
-
-````
-
 ````{py:attribute} blosc_compressor
 :canonical: ophyd_async.epics.adcore._io.NDCodecIO.blosc_compressor
 :type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.ADBloscCompressor], ophyd_async.epics.core.PvSuffix.rbv('BloscCompressor')]
@@ -2020,6 +3840,17 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 ````
 
+````{py:attribute} blosc_shuffle
+:canonical: ophyd_async.epics.adcore._io.NDCodecIO.blosc_shuffle
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.ADBloscShuffle], ophyd_async.epics.core.PvSuffix.rbv('BloscShuffle')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCodecIO.blosc_shuffle
+```
+
+````
+
 ````{py:attribute} blosc_num_threads
 :canonical: ophyd_async.epics.adcore._io.NDCodecIO.blosc_num_threads
 :type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('BloscNumThreads')]
@@ -2027,17 +3858,6 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCodecIO.blosc_num_threads
-```
-
-````
-
-````{py:attribute} lz4_hdf5_block_size
-:canonical: ophyd_async.epics.adcore._io.NDCodecIO.lz4_hdf5_block_size
-:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('LZ4HDF5BlockSize')]
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDCodecIO.lz4_hdf5_block_size
 ```
 
 ````
@@ -2158,17 +3978,6 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 ````
 
-````{py:attribute} read_background_tiff_seq
-:canonical: ophyd_async.epics.adcore._io.NDProcessIO.read_background_tiff_seq
-:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~ReadBackgroundTIFFSeq.PROC')]
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessIO.read_background_tiff_seq
-```
-
-````
-
 ````{py:attribute} save_flat_field
 :canonical: ophyd_async.epics.adcore._io.NDProcessIO.save_flat_field
 :type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('SaveFlatField')]
@@ -2209,17 +4018,6 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
    None
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessIO.scale_flat_field
-```
-
-````
-
-````{py:attribute} read_flat_field_tiff_seq
-:canonical: ophyd_async.epics.adcore._io.NDProcessIO.read_flat_field_tiff_seq
-:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~ReadFlatFieldTIFFSeq.PROC')]
-:value: >
-   None
-
-```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessIO.read_flat_field_tiff_seq
 ```
 
 ````
@@ -2435,6 +4233,49 @@ Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
 
 `````
 
+`````{py:class} NDProcessWithTIFFIO(prefix: str, name: str = '')
+:canonical: ophyd_async.epics.adcore._io.NDProcessWithTIFFIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDProcessIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessWithTIFFIO
+```
+
+````{py:attribute} tiff
+:canonical: ophyd_async.epics.adcore._io.NDProcessWithTIFFIO.tiff
+:type: ~typing.Annotated[~ophyd_async.epics.adcore._io.NDFileTIFFIO, PvSuffix('TIFF:')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessWithTIFFIO.tiff
+```
+
+````
+
+````{py:attribute} read_background_tiff_seq
+:canonical: ophyd_async.epics.adcore._io.NDProcessWithTIFFIO.read_background_tiff_seq
+:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~ReadBackgroundTIFFSeq.PROC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessWithTIFFIO.read_background_tiff_seq
+```
+
+````
+
+````{py:attribute} read_flat_field_tiff_seq
+:canonical: ophyd_async.epics.adcore._io.NDProcessWithTIFFIO.read_flat_field_tiff_seq
+:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~ReadFlatFieldTIFFSeq.PROC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDProcessWithTIFFIO.read_flat_field_tiff_seq
+```
+
+````
+
+`````
+
 `````{py:class} NDProcessFilterType()
 :canonical: ophyd_async.epics.adcore._io.NDProcessFilterType
 
@@ -2566,7 +4407,7 @@ Bases: {py:obj}`ophyd_async.core.SupersetEnum`
 ````{py:attribute} ZLIB
 :canonical: ophyd_async.epics.adcore._io.ADCompressor.ZLIB
 :value: >
-   'ZLIB'
+   'Zlib'
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADCompressor.ZLIB
 ```
@@ -2749,6 +4590,1413 @@ Bases: {py:obj}`ophyd_async.core.StrictEnum`
    'Bit'
 
 ```{autodoc2-docstring} ophyd_async.epics.adcore._io.ADBloscShuffle.BIT
+```
+
+````
+
+`````
+
+`````{py:class} NDAttributeIO(prefix, num_channels=8, with_pvi=False, name='')
+:canonical: ophyd_async.epics.adcore._io.NDAttributeIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeIO
+```
+
+````{py:attribute} reset
+:canonical: ophyd_async.epics.adcore._io.NDAttributeIO.reset
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('Reset')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeIO.reset
+```
+
+````
+
+`````
+
+`````{py:class} NDAttributeNIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDAttributeNIO
+
+Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeNIO
+```
+
+````{py:attribute} attr_name
+:canonical: ophyd_async.epics.adcore._io.NDAttributeNIO.attr_name
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('AttrName')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeNIO.attr_name
+```
+
+````
+
+````{py:attribute} value
+:canonical: ophyd_async.epics.adcore._io.NDAttributeNIO.value
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('Value_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeNIO.value
+```
+
+````
+
+````{py:attribute} value_sum
+:canonical: ophyd_async.epics.adcore._io.NDAttributeNIO.value_sum
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[float], PvSuffix('ValueSum_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttributeNIO.value_sum
+```
+
+````
+
+`````
+
+````{py:class} NDAttrPlotDataIO(prefix: str, axis: str, index: int, name: str = '')
+:canonical: ophyd_async.epics.adcore._io.NDAttrPlotDataIO
+
+Bases: {py:obj}`ophyd_async.core.Device`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttrPlotDataIO
+```
+
+````
+
+`````{py:class} NDAttrPlotIO(prefix: str, num_attributes: int = 0, data_blocks: ~collections.abc.Sequence[tuple[str, int]] = (), with_pvi: bool = False, name: str = '')
+:canonical: ophyd_async.epics.adcore._io.NDAttrPlotIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttrPlotIO
+```
+
+````{py:attribute} n_pts
+:canonical: ophyd_async.epics.adcore._io.NDAttrPlotIO.n_pts
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('NPts')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttrPlotIO.n_pts
+```
+
+````
+
+````{py:attribute} reset
+:canonical: ophyd_async.epics.adcore._io.NDAttrPlotIO.reset
+:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~Reset.PROC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDAttrPlotIO.reset
+```
+
+````
+
+`````
+
+`````{py:class} NDBadPixelIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDBadPixelIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDBadPixelIO
+```
+
+````{py:attribute} file_name
+:canonical: ophyd_async.epics.adcore._io.NDBadPixelIO.file_name
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], PvSuffix('FileName')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDBadPixelIO.file_name
+```
+
+````
+
+`````
+
+`````{py:class} NDColorConvertFalseColor()
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertFalseColor
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertFalseColor
+```
+
+````{py:attribute} NONE
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertFalseColor.NONE
+:value: >
+   'None'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertFalseColor.NONE
+```
+
+````
+
+````{py:attribute} RAINBOW
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertFalseColor.RAINBOW
+:value: >
+   'Rainbow'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertFalseColor.RAINBOW
+```
+
+````
+
+````{py:attribute} IRON
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertFalseColor.IRON
+:value: >
+   'Iron'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertFalseColor.IRON
+```
+
+````
+
+`````
+
+`````{py:class} NDColorConvertIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertIO
+```
+
+````{py:attribute} color_mode_out
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertIO.color_mode_out
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.ADBaseColorMode], ophyd_async.epics.core.PvSuffix.rbv('ColorModeOut')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertIO.color_mode_out
+```
+
+````
+
+````{py:attribute} false_color
+:canonical: ophyd_async.epics.adcore._io.NDColorConvertIO.false_color
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDColorConvertFalseColor], ophyd_async.epics.core.PvSuffix.rbv('FalseColor')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDColorConvertIO.false_color
+```
+
+````
+
+`````
+
+`````{py:class} NDFFTDirection()
+:canonical: ophyd_async.epics.adcore._io.NDFFTDirection
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTDirection
+```
+
+````{py:attribute} TIME_TO_FREQ
+:canonical: ophyd_async.epics.adcore._io.NDFFTDirection.TIME_TO_FREQ
+:value: >
+   'Time to freq.'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTDirection.TIME_TO_FREQ
+```
+
+````
+
+````{py:attribute} FREQ_TO_TIME
+:canonical: ophyd_async.epics.adcore._io.NDFFTDirection.FREQ_TO_TIME
+:value: >
+   'Freq. to time'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTDirection.FREQ_TO_TIME
+```
+
+````
+
+`````
+
+`````{py:class} NDFFTIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO
+```
+
+````{py:attribute} name_
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.name_
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], PvSuffix('Name')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.name_
+```
+
+````
+
+````{py:attribute} fft_time_per_point
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_time_per_point
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[float], ophyd_async.epics.core.PvSuffix.rbv('FFTTimePerPoint')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_time_per_point
+```
+
+````
+
+````{py:attribute} fft_direction
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_direction
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDFFTDirection], ophyd_async.epics.core.PvSuffix.rbv('FFTDirection')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_direction
+```
+
+````
+
+````{py:attribute} fft_suppress_dc
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_suppress_dc
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('FFTSuppressDC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_suppress_dc
+```
+
+````
+
+````{py:attribute} fft_num_average
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_num_average
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('FFTNumAverage')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_num_average
+```
+
+````
+
+````{py:attribute} fft_num_averaged
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_num_averaged
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('FFTNumAveraged')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_num_averaged
+```
+
+````
+
+````{py:attribute} fft_reset_average
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_reset_average
+:type: ~typing.Annotated[~ophyd_async.core.TriggerableCommand, PvSuffix('~FFTResetAverage.PROC')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_reset_average
+```
+
+````
+
+````{py:attribute} fft_time_axis
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_time_axis
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('FFTTimeAxis')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_time_axis
+```
+
+````
+
+````{py:attribute} fft_freq_axis
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_freq_axis
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('FFTFreqAxis')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_freq_axis
+```
+
+````
+
+````{py:attribute} fft_time_series
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_time_series
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('FFTTimeSeries')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_time_series
+```
+
+````
+
+````{py:attribute} fft_real
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_real
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('FFTReal')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_real
+```
+
+````
+
+````{py:attribute} fft_imaginary
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_imaginary
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('FFTImaginary')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_imaginary
+```
+
+````
+
+````{py:attribute} fft_abs_value
+:canonical: ophyd_async.epics.adcore._io.NDFFTIO.fft_abs_value
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[~ophyd_async.core.Array1D[~numpy.float64]], PvSuffix('FFTAbsValue')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFFTIO.fft_abs_value
+```
+
+````
+
+`````
+
+`````{py:class} NDFileJPEGIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDFileJPEGIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileJPEGIO
+```
+
+````{py:attribute} jpeg_quality
+:canonical: ophyd_async.epics.adcore._io.NDFileJPEGIO.jpeg_quality
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('JPEGQuality')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileJPEGIO.jpeg_quality
+```
+
+````
+
+`````
+
+`````{py:class} NDFileMagickBitDepth()
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickBitDepth
+
+Bases: {py:obj}`ophyd_async.core.SupersetEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickBitDepth
+```
+
+````{py:attribute} BITS_1
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_1
+:value: >
+   '1'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_1
+```
+
+````
+
+````{py:attribute} BITS_8
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_8
+:value: >
+   '8'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_8
+```
+
+````
+
+````{py:attribute} BITS_16
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_16
+:value: >
+   '16'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_16
+```
+
+````
+
+````{py:attribute} BITS_32
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_32
+:value: >
+   '32'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickBitDepth.BITS_32
+```
+
+````
+
+`````
+
+`````{py:class} NDFileMagickCompressType()
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType
+```
+
+````{py:attribute} NONE
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.NONE
+:value: >
+   'None'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.NONE
+```
+
+````
+
+````{py:attribute} BZIP
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.BZIP
+:value: >
+   'BZip'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.BZIP
+```
+
+````
+
+````{py:attribute} FAX
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.FAX
+:value: >
+   'FAX'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.FAX
+```
+
+````
+
+````{py:attribute} GROUP_4
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.GROUP_4
+:value: >
+   'Group 4'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.GROUP_4
+```
+
+````
+
+````{py:attribute} JPEG
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.JPEG
+:value: >
+   'JPEG'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.JPEG
+```
+
+````
+
+````{py:attribute} LZW
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.LZW
+:value: >
+   'LZW'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.LZW
+```
+
+````
+
+````{py:attribute} RLE
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.RLE
+:value: >
+   'RLE'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.RLE
+```
+
+````
+
+````{py:attribute} ZIP
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickCompressType.ZIP
+:value: >
+   'Zip'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickCompressType.ZIP
+```
+
+````
+
+`````
+
+`````{py:class} NDFileMagickIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickIO
+```
+
+````{py:attribute} quality
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickIO.quality
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('Quality')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickIO.quality
+```
+
+````
+
+````{py:attribute} bit_depth
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickIO.bit_depth
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDFileMagickBitDepth], ophyd_async.epics.core.PvSuffix.rbv('BitDepth')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickIO.bit_depth
+```
+
+````
+
+````{py:attribute} compress_type
+:canonical: ophyd_async.epics.adcore._io.NDFileMagickIO.compress_type
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDFileMagickCompressType], ophyd_async.epics.core.PvSuffix.rbv('CompressType')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileMagickIO.compress_type
+```
+
+````
+
+`````
+
+`````{py:class} NDFileNexusIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDFileNexusIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileNexusIO
+```
+
+````{py:attribute} template_file_path
+:canonical: ophyd_async.epics.adcore._io.NDFileNexusIO.template_file_path
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TemplateFilePath')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileNexusIO.template_file_path
+```
+
+````
+
+````{py:attribute} template_file_name
+:canonical: ophyd_async.epics.adcore._io.NDFileNexusIO.template_file_name
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TemplateFileName')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileNexusIO.template_file_name
+```
+
+````
+
+````{py:attribute} file_template_valid
+:canonical: ophyd_async.epics.adcore._io.NDFileNexusIO.file_template_valid
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('FileTemplateValid')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileNexusIO.file_template_valid
+```
+
+````
+
+`````
+
+````{py:class} NDFileTIFFIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDFileTIFFIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginFileIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDFileTIFFIO
+```
+
+````
+
+````{py:class} NDGatherIO(prefix, num_inputs=8, with_pvi=False, name='')
+:canonical: ophyd_async.epics.adcore._io.NDGatherIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDGatherIO
+```
+
+````
+
+`````{py:class} NDOverlayDrawMode()
+:canonical: ophyd_async.epics.adcore._io.NDOverlayDrawMode
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayDrawMode
+```
+
+````{py:attribute} SET
+:canonical: ophyd_async.epics.adcore._io.NDOverlayDrawMode.SET
+:value: >
+   'Set'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayDrawMode.SET
+```
+
+````
+
+````{py:attribute} XOR
+:canonical: ophyd_async.epics.adcore._io.NDOverlayDrawMode.XOR
+:value: >
+   'XOR'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayDrawMode.XOR
+```
+
+````
+
+`````
+
+`````{py:class} NDOverlayFont()
+:canonical: ophyd_async.epics.adcore._io.NDOverlayFont
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayFont
+```
+
+````{py:attribute} FONT_6X13
+:canonical: ophyd_async.epics.adcore._io.NDOverlayFont.FONT_6X13
+:value: >
+   '6x13'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayFont.FONT_6X13
+```
+
+````
+
+````{py:attribute} FONT_6X13_BOLD
+:canonical: ophyd_async.epics.adcore._io.NDOverlayFont.FONT_6X13_BOLD
+:value: >
+   '6x13 Bold'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayFont.FONT_6X13_BOLD
+```
+
+````
+
+````{py:attribute} FONT_9X15
+:canonical: ophyd_async.epics.adcore._io.NDOverlayFont.FONT_9X15
+:value: >
+   '9x15'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayFont.FONT_9X15
+```
+
+````
+
+````{py:attribute} FONT_9X15_BOLD
+:canonical: ophyd_async.epics.adcore._io.NDOverlayFont.FONT_9X15_BOLD
+:value: >
+   '9x15 Bold'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayFont.FONT_9X15_BOLD
+```
+
+````
+
+`````
+
+`````{py:class} NDOverlayIO(prefix, num_channels=8, with_pvi=False, name='')
+:canonical: ophyd_async.epics.adcore._io.NDOverlayIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayIO
+```
+
+````{py:attribute} max_size_x
+:canonical: ophyd_async.epics.adcore._io.NDOverlayIO.max_size_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeX_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayIO.max_size_x
+```
+
+````
+
+````{py:attribute} max_size_y
+:canonical: ophyd_async.epics.adcore._io.NDOverlayIO.max_size_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('MaxSizeY_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayIO.max_size_y
+```
+
+````
+
+`````
+
+`````{py:class} NDOverlayNIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO
+
+Bases: {py:obj}`ophyd_async.epics.core.EpicsDevice`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO
+```
+
+````{py:attribute} name_
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.name_
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('Name')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.name_
+```
+
+````
+
+````{py:attribute} use
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.use
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('Use')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.use
+```
+
+````
+
+````{py:attribute} position_x
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.position_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('PositionX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.position_x
+```
+
+````
+
+````{py:attribute} position_y
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.position_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('PositionY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.position_y
+```
+
+````
+
+````{py:attribute} center_x
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.center_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('CenterX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.center_x
+```
+
+````
+
+````{py:attribute} center_y
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.center_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('CenterY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.center_y
+```
+
+````
+
+````{py:attribute} size_x
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.size_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('SizeX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.size_x
+```
+
+````
+
+````{py:attribute} size_y
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.size_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('SizeY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.size_y
+```
+
+````
+
+````{py:attribute} width_x
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.width_x
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('WidthX')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.width_x
+```
+
+````
+
+````{py:attribute} width_y
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.width_y
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('WidthY')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.width_y
+```
+
+````
+
+````{py:attribute} shape
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.shape
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDOverlayShape], ophyd_async.epics.core.PvSuffix.rbv('Shape')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.shape
+```
+
+````
+
+````{py:attribute} draw_mode
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.draw_mode
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDOverlayDrawMode], ophyd_async.epics.core.PvSuffix.rbv('DrawMode')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.draw_mode
+```
+
+````
+
+````{py:attribute} red
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.red
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('Red')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.red
+```
+
+````
+
+````{py:attribute} green
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.green
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('Green')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.green
+```
+
+````
+
+````{py:attribute} blue
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.blue
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('Blue')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.blue
+```
+
+````
+
+````{py:attribute} display_text
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.display_text
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('DisplayText')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.display_text
+```
+
+````
+
+````{py:attribute} time_stamp_format
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.time_stamp_format
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('TimeStampFormat')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.time_stamp_format
+```
+
+````
+
+````{py:attribute} font
+:canonical: ophyd_async.epics.adcore._io.NDOverlayNIO.font
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDOverlayFont], ophyd_async.epics.core.PvSuffix.rbv('Font')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayNIO.font
+```
+
+````
+
+`````
+
+`````{py:class} NDOverlayShape()
+:canonical: ophyd_async.epics.adcore._io.NDOverlayShape
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayShape
+```
+
+````{py:attribute} CROSS
+:canonical: ophyd_async.epics.adcore._io.NDOverlayShape.CROSS
+:value: >
+   'Cross'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayShape.CROSS
+```
+
+````
+
+````{py:attribute} RECTANGLE
+:canonical: ophyd_async.epics.adcore._io.NDOverlayShape.RECTANGLE
+:value: >
+   'Rectangle'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayShape.RECTANGLE
+```
+
+````
+
+````{py:attribute} ELLIPSE
+:canonical: ophyd_async.epics.adcore._io.NDOverlayShape.ELLIPSE
+:value: >
+   'Ellipse'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayShape.ELLIPSE
+```
+
+````
+
+````{py:attribute} TEXT
+:canonical: ophyd_async.epics.adcore._io.NDOverlayShape.TEXT
+:value: >
+   'Text'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDOverlayShape.TEXT
+```
+
+````
+
+`````
+
+`````{py:class} NDPosPluginIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO
+```
+
+````{py:attribute} filename
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.filename
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('Filename')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.filename
+```
+
+````
+
+````{py:attribute} file_valid
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.file_valid
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[bool], PvSuffix('FileValid_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.file_valid
+```
+
+````
+
+````{py:attribute} running
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.running
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], ophyd_async.epics.core.PvSuffix.rbv('Running'), EpicsOptions(wait=False)]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.running
+```
+
+````
+
+````{py:attribute} reset
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.reset
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('Reset')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.reset
+```
+
+````
+
+````{py:attribute} delete
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.delete
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[bool], PvSuffix('Delete')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.delete
+```
+
+````
+
+````{py:attribute} mode
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.mode
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDPosPluginMode], ophyd_async.epics.core.PvSuffix.rbv('Mode')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.mode
+```
+
+````
+
+````{py:attribute} qty
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.qty
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('Qty_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.qty
+```
+
+````
+
+````{py:attribute} index
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.index
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('Index_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.index
+```
+
+````
+
+````{py:attribute} position
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.position
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[str], PvSuffix('Position_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.position
+```
+
+````
+
+````{py:attribute} missing
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.missing
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('Missing')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.missing
+```
+
+````
+
+````{py:attribute} duplicate
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.duplicate
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('Duplicate')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.duplicate
+```
+
+````
+
+````{py:attribute} expected_id
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.expected_id
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[int], PvSuffix('ExpectedID_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.expected_id
+```
+
+````
+
+````{py:attribute} id_name
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.id_name
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[str], ophyd_async.epics.core.PvSuffix.rbv('IDName')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.id_name
+```
+
+````
+
+````{py:attribute} id_start
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.id_start
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('IDStart')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.id_start
+```
+
+````
+
+````{py:attribute} id_difference
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginIO.id_difference
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[int], ophyd_async.epics.core.PvSuffix.rbv('IDDifference')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginIO.id_difference
+```
+
+````
+
+`````
+
+`````{py:class} NDPosPluginMode()
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginMode
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginMode
+```
+
+````{py:attribute} DISCARD
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginMode.DISCARD
+:value: >
+   'Discard'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginMode.DISCARD
+```
+
+````
+
+````{py:attribute} KEEP
+:canonical: ophyd_async.epics.adcore._io.NDPosPluginMode.KEEP
+:value: >
+   'Keep'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPosPluginMode.KEEP
+```
+
+````
+
+`````
+
+`````{py:class} NDPvaIO(prefix: str, image_pv: str | None = None, name: str = '')
+:canonical: ophyd_async.epics.adcore._io.NDPvaIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPvaIO
+```
+
+````{py:attribute} pv_name
+:canonical: ophyd_async.epics.adcore._io.NDPvaIO.pv_name
+:type: ~typing.Annotated[~ophyd_async.core.SignalR[str], PvSuffix('PvName_RBV')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDPvaIO.pv_name
+```
+
+````
+
+`````
+
+`````{py:class} NDScatterIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDScatterIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDScatterIO
+```
+
+````{py:attribute} scatter_method
+:canonical: ophyd_async.epics.adcore._io.NDScatterIO.scatter_method
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDScatterMethod], ophyd_async.epics.core.PvSuffix.rbv('ScatterMethod')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDScatterIO.scatter_method
+```
+
+````
+
+`````
+
+`````{py:class} NDScatterMethod()
+:canonical: ophyd_async.epics.adcore._io.NDScatterMethod
+
+Bases: {py:obj}`ophyd_async.core.SubsetEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDScatterMethod
+```
+
+````{py:attribute} ROUND_ROBIN
+:canonical: ophyd_async.epics.adcore._io.NDScatterMethod.ROUND_ROBIN
+:value: >
+   'Round robin'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDScatterMethod.ROUND_ROBIN
+```
+
+````
+
+`````
+
+````{py:class} NDStdArraysIO(prefix: str, dtype: type[~numpy.number] = np.uint8, name: str = '')
+:canonical: ophyd_async.epics.adcore._io.NDStdArraysIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDStdArraysIO
+```
+
+````
+
+`````{py:class} NDTransformIO(prefix: str = '', with_pvi: bool = False, name: str = '', connector: ~ophyd_async.core.DeviceConnector | None = None)
+:canonical: ophyd_async.epics.adcore._io.NDTransformIO
+
+Bases: {py:obj}`ophyd_async.epics.adcore._io.NDPluginBaseIO`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformIO
+```
+
+````{py:attribute} type
+:canonical: ophyd_async.epics.adcore._io.NDTransformIO.type
+:type: ~typing.Annotated[~ophyd_async.core.SignalRW[~ophyd_async.epics.adcore._io.NDTransformType], PvSuffix('Type')]
+:value: >
+   None
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformIO.type
+```
+
+````
+
+`````
+
+`````{py:class} NDTransformType()
+:canonical: ophyd_async.epics.adcore._io.NDTransformType
+
+Bases: {py:obj}`ophyd_async.core.StrictEnum`
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType
+```
+
+````{py:attribute} NONE
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.NONE
+:value: >
+   'None'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.NONE
+```
+
+````
+
+````{py:attribute} ROT90
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.ROT90
+:value: >
+   'Rot90'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.ROT90
+```
+
+````
+
+````{py:attribute} ROT180
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.ROT180
+:value: >
+   'Rot180'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.ROT180
+```
+
+````
+
+````{py:attribute} ROT270
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.ROT270
+:value: >
+   'Rot270'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.ROT270
+```
+
+````
+
+````{py:attribute} MIRROR
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.MIRROR
+:value: >
+   'Mirror'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.MIRROR
+```
+
+````
+
+````{py:attribute} ROT90_MIRROR
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.ROT90_MIRROR
+:value: >
+   'Rot90Mirror'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.ROT90_MIRROR
+```
+
+````
+
+````{py:attribute} ROT180_MIRROR
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.ROT180_MIRROR
+:value: >
+   'Rot180Mirror'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.ROT180_MIRROR
+```
+
+````
+
+````{py:attribute} ROT270_MIRROR
+:canonical: ophyd_async.epics.adcore._io.NDTransformType.ROT270_MIRROR
+:value: >
+   'Rot270Mirror'
+
+```{autodoc2-docstring} ophyd_async.epics.adcore._io.NDTransformType.ROT270_MIRROR
 ```
 
 ````
@@ -3340,7 +6588,7 @@ Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.epics.adcore._io.NDPluginF
 
 ````
 
-````{py:method} jpeg(path_provider: ~ophyd_async.core.PathProvider, writer_suffix: str = 'JPEG1:', writer_name: str = 'jpeg', datakey_suffix: str = '', array_description: ~ophyd_async.epics.adcore._data_logic.NDArrayDescription | ~collections.abc.Callable[[~ophyd_async.epics.adcore._io.ADBaseIO], ~ophyd_async.epics.adcore._data_logic.NDArrayDescription] | None = None, hinted: bool = True) -> ADWriterFactory[NDPluginFileIO]
+````{py:method} jpeg(path_provider: ~ophyd_async.core.PathProvider, writer_suffix: str = 'JPEG1:', writer_name: str = 'jpeg', datakey_suffix: str = '', array_description: ~ophyd_async.epics.adcore._data_logic.NDArrayDescription | ~collections.abc.Callable[[~ophyd_async.epics.adcore._io.ADBaseIO], ~ophyd_async.epics.adcore._data_logic.NDArrayDescription] | None = None, hinted: bool = True) -> ADWriterFactory[NDFileJPEGIO]
 :canonical: ophyd_async.epics.adcore._data_logic.ADWriterFactory.jpeg
 :staticmethod:
 
@@ -3349,7 +6597,7 @@ Bases: {py:obj}`typing.Generic`\[{py:obj}`ophyd_async.epics.adcore._io.NDPluginF
 
 ````
 
-````{py:method} tiff(path_provider: ~ophyd_async.core.PathProvider, writer_suffix: str = 'TIFF1:', writer_name: str = 'tiff', datakey_suffix: str = '', array_description: ~ophyd_async.epics.adcore._data_logic.NDArrayDescription | ~collections.abc.Callable[[~ophyd_async.epics.adcore._io.ADBaseIO], ~ophyd_async.epics.adcore._data_logic.NDArrayDescription] | None = None, hinted: bool = True) -> ADWriterFactory[NDPluginFileIO]
+````{py:method} tiff(path_provider: ~ophyd_async.core.PathProvider, writer_suffix: str = 'TIFF1:', writer_name: str = 'tiff', datakey_suffix: str = '', array_description: ~ophyd_async.epics.adcore._data_logic.NDArrayDescription | ~collections.abc.Callable[[~ophyd_async.epics.adcore._io.ADBaseIO], ~ophyd_async.epics.adcore._data_logic.NDArrayDescription] | None = None, hinted: bool = True) -> ADWriterFactory[NDFileTIFFIO]
 :canonical: ophyd_async.epics.adcore._data_logic.ADWriterFactory.tiff
 :staticmethod:
 
@@ -3378,7 +6626,7 @@ Bases: {py:obj}`ophyd_async.core.StandardDetector`, {py:obj}`typing.Generic`\[{p
 
 `````
 
-````{py:class} ContAcqDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore._data_logic.ADWriterFactory, driver_cls: type[~ophyd_async.epics.adcore._io.ADBaseIOT] = ADBaseIO, driver_suffix: str = 'cam1:', cb_suffix: str = 'CB1:', proc_suffix: str | None = None, num_frames_to_skip: int = 0, plugins: dict[str, ~ophyd_async.epics.adcore._io.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
+````{py:class} ContAcqDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore._data_logic.ADWriterFactory, driver_cls: type[~ophyd_async.epics.adcore._io.ADBaseIOT] = ADBaseIO, driver_suffix: str = 'cam1:', cb_suffix: str = 'CB1:', num_frames_to_skip: int = 0, plugins: dict[str, ~ophyd_async.epics.adcore._io.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
 :canonical: ophyd_async.epics.adcore._detector.ContAcqDetector
 
 Bases: {py:obj}`ophyd_async.epics.adcore._detector.AreaDetector`\[{py:obj}`ophyd_async.epics.adcore._io.ADBaseIOT`\]
@@ -3388,10 +6636,10 @@ Bases: {py:obj}`ophyd_async.epics.adcore._detector.AreaDetector`\[{py:obj}`ophyd
 
 ````
 
-````{py:function} plugins_with_proc(plugins: ~collections.abc.Mapping[str, ~ophyd_async.epics.adcore._io.NDPluginBaseIO] | None, prefix: str, proc_suffix: str | None) -> tuple[dict[str, ~ophyd_async.epics.adcore._io.NDPluginBaseIO], ~ophyd_async.epics.adcore._io.NDProcessIO | None]
-:canonical: ophyd_async.epics.adcore._detector.plugins_with_proc
+````{py:function} find_proc_plugin(plugins: ~collections.abc.Mapping[str, ~ophyd_async.epics.adcore._io.NDPluginBaseIO] | None) -> ~ophyd_async.epics.adcore._io.NDProcessIO | None
+:canonical: ophyd_async.epics.adcore._detector.find_proc_plugin
 
-```{autodoc2-docstring} ophyd_async.epics.adcore._detector.plugins_with_proc
+```{autodoc2-docstring} ophyd_async.epics.adcore._detector.find_proc_plugin
 ```
 ````
 

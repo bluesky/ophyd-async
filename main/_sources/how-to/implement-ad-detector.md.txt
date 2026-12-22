@@ -77,8 +77,7 @@ The constructor parameters should include:
 - `prefix`: The PV prefix for the driver and plugins
 - `*writer_factories`: Zero or more [](#adcore.ADWriterFactory) instances (e.g. `ADWriterFactory.hdf(path_provider)`); omit entirely to skip file writing
 - `driver_suffix`: A PV suffix for the driver, defaulting to `"cam1:"`
-- `proc_suffix`: An optional PV suffix for a process plugin, which the detector creates with [](#adcore.plugins_with_proc) and gives to its trigger logic
-- `plugins`: An optional mapping of {`name`: [](#adcore.NDPluginBaseIO)} for additional plugins
+- `plugins`: An optional mapping of {`name`: [](#adcore.NDPluginBaseIO)} for additional plugins. Use [](#adcore.find_proc_plugin) to get the process plugin among them to give to your trigger logic: the [](#adcore.NDProcessIO) called `"proc"`, or failing that the first one, with a warning
 - `config_sigs`: Additional signals to report in configuration (beyond the standard acquire_time and acquire_period)
 - `name`: An optional name for the device
 - Any detector-specific override parameters for your trigger logic

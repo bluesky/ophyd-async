@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.adcore._io &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
+    <title>ophyd_async.epics.adcore._io &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=64d00583"></script>
+    <script src="../../../../_static/documentation_options.js?v=43bf9217"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
   
   
 </a></div>
@@ -830,12 +830,20 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for ophyd_async.epics.adcore._io</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span> <span class="k">as</span> <span class="n">A</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span> <span class="k">as</span> <span class="n">A</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypeVar</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">ophyd_async.core</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Array1D</span><span class="p">,</span>
+    <span class="n">Device</span><span class="p">,</span>
+    <span class="n">DeviceConnector</span><span class="p">,</span>
     <span class="n">DeviceVector</span><span class="p">,</span>
     <span class="n">EnableDisable</span><span class="p">,</span>
+    <span class="n">SignalDatatypeT</span><span class="p">,</span>
     <span class="n">SignalR</span><span class="p">,</span>
     <span class="n">SignalRW</span><span class="p">,</span>
     <span class="n">StrictEnum</span><span class="p">,</span>
@@ -848,9 +856,20 @@ window.runMermaid = runMermaid;</script>
     <span class="n">EpicsDevice</span><span class="p">,</span>
     <span class="n">EpicsOptions</span><span class="p">,</span>
     <span class="n">PvSuffix</span><span class="p">,</span>
+    <span class="n">epics_signal_r</span><span class="p">,</span>
+    <span class="n">epics_signal_rw_rbv</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="c1"># Common classes for drivers and plugins</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_rw_rbv_vector</span><span class="p">(</span>
+    <span class="n">datatype</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">SignalDatatypeT</span><span class="p">],</span> <span class="n">pv_format</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">keys</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DeviceVector</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">SignalDatatypeT</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Make a DeviceVector of `pv_format.format(key)` (with _RBV readback)."""</span>
+    <span class="k">return</span> <span class="n">DeviceVector</span><span class="p">(</span>
+        <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">epics_signal_rw_rbv</span><span class="p">(</span><span class="n">datatype</span><span class="p">,</span> <span class="n">pv_format</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">key</span><span class="p">))</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">}</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="ADBaseDataType">
@@ -890,6 +909,26 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="ADBaseBayerPattern">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.ADBaseBayerPattern">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ADBaseBayerPattern</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">RGGB</span> <span class="o">=</span> <span class="s2">"RGGB"</span>
+    <span class="n">GBRG</span> <span class="o">=</span> <span class="s2">"GBRG"</span>
+    <span class="n">GRBG</span> <span class="o">=</span> <span class="s2">"GRBG"</span>
+    <span class="n">BGGR</span> <span class="o">=</span> <span class="s2">"BGGR"</span></div>
+
+
+
+<div class="viewcode-block" id="NDAttributesStatus">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDAttributesStatus">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDAttributesStatus</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">OK</span> <span class="o">=</span> <span class="s2">"Attributes file OK"</span>
+    <span class="n">FILE_NOT_FOUND</span> <span class="o">=</span> <span class="s2">"File not found"</span>
+    <span class="n">XML_SYNTAX_ERROR</span> <span class="o">=</span> <span class="s2">"XML syntax error"</span>
+    <span class="n">MACRO_SUBSTITUTION_ERROR</span> <span class="o">=</span> <span class="s2">"Macro substitution error"</span></div>
+
+
+
 <div class="viewcode-block" id="NDArrayBaseIO">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDArrayBaseIO">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">NDArrayBaseIO</span><span class="p">(</span><span class="n">EpicsDevice</span><span class="p">):</span>
@@ -921,7 +960,44 @@ window.runMermaid = runMermaid;</script>
 
     <span class="c1"># Version information may be useful to include in metadata</span>
     <span class="n">ad_core_version</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ADCoreVersion_RBV"</span><span class="p">)]</span>
-    <span class="n">driver_version</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"DriverVersion_RBV"</span><span class="p">)]</span></div>
+    <span class="n">driver_version</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"DriverVersion_RBV"</span><span class="p">)]</span>
+
+    <span class="c1"># Array dimensions</span>
+    <span class="n">n_dimensions</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NDimensions"</span><span class="p">)]</span>
+    <span class="n">dimensions</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Dimensions"</span><span class="p">)]</span>
+    <span class="n">array_size</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ArraySize_RBV"</span><span class="p">)]</span>
+    <span class="n">bayer_pattern</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">ADBaseBayerPattern</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"BayerPattern_RBV"</span><span class="p">)]</span>
+
+    <span class="c1"># Array timestamps</span>
+    <span class="n">time_stamp</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TimeStamp_RBV"</span><span class="p">)]</span>
+    <span class="n">epics_ts_sec</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"EpicsTSSec_RBV"</span><span class="p">)]</span>
+    <span class="n">epics_ts_nsec</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"EpicsTSNsec_RBV"</span><span class="p">)]</span>
+
+    <span class="n">array_callbacks</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ArrayCallbacks"</span><span class="p">)]</span>
+
+    <span class="c1"># NDAttributes</span>
+    <span class="n">nd_attributes_macros</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"NDAttributesMacros"</span><span class="p">)]</span>
+    <span class="n">nd_attributes_status</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">NDAttributesStatus</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"NDAttributesStatus"</span><span class="p">)]</span>
+
+    <span class="c1"># NDArray pool</span>
+    <span class="n">pool_max_mem</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PoolMaxMem"</span><span class="p">)]</span>
+    <span class="n">pool_used_mem</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PoolUsedMem"</span><span class="p">)]</span>
+    <span class="n">pool_alloc_buffers</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PoolAllocBuffers"</span><span class="p">)]</span>
+    <span class="n">pool_free_buffers</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PoolFreeBuffers"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">with_pvi</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">connector</span><span class="p">:</span> <span class="n">DeviceConnector</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="c1"># The size of each of the (up to 10) dimensions of the array. The first</span>
+        <span class="c1"># three are also available as array_size0/1/2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">array_sizes</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">ArraySize</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">_RBV"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)}</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">connector</span><span class="p">)</span></div>
 
 
 
@@ -1002,6 +1078,14 @@ window.runMermaid = runMermaid;</script>
 <span class="n">NDPluginBaseIOT</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"NDPluginBaseIOT"</span><span class="p">,</span> <span class="n">bound</span><span class="o">=</span><span class="s2">"NDPluginBaseIO"</span><span class="p">)</span>
 
 
+<div class="viewcode-block" id="NDPluginSortMode">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPluginSortMode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDPluginSortMode</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">UNSORTED</span> <span class="o">=</span> <span class="s2">"Unsorted"</span>
+    <span class="n">SORTED</span> <span class="o">=</span> <span class="s2">"Sorted"</span></div>
+
+
+
 <div class="viewcode-block" id="NDPluginBaseIO">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPluginBaseIO">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">NDPluginBaseIO</span><span class="p">(</span><span class="n">NDArrayBaseIO</span><span class="p">):</span>
@@ -1014,7 +1098,25 @@ window.runMermaid = runMermaid;</script>
     <span class="n">nd_array_port</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NDArrayPort"</span><span class="p">)]</span>
     <span class="n">enable_callbacks</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">EnableDisable</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableCallbacks"</span><span class="p">)]</span>
     <span class="n">nd_array_address</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NDArrayAddress"</span><span class="p">)]</span>
-    <span class="n">queue_size</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"QueueSize"</span><span class="p">)]</span></div>
+    <span class="n">queue_size</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"QueueSize"</span><span class="p">)]</span>
+
+    <span class="n">plugin_type</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PluginType_RBV"</span><span class="p">)]</span>
+    <span class="n">min_callback_time</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"MinCallbackTime"</span><span class="p">)]</span>
+    <span class="n">execution_time</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ExecutionTime_RBV"</span><span class="p">)]</span>
+    <span class="n">process_plugin</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProcessPlugin.PROC"</span><span class="p">)]</span>
+    <span class="n">blocking_callbacks</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BlockingCallbacks"</span><span class="p">)]</span>
+    <span class="n">dropped_arrays</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DroppedArrays"</span><span class="p">)]</span>
+    <span class="n">queue_free</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"QueueFree"</span><span class="p">)]</span>
+    <span class="n">num_threads</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumThreads"</span><span class="p">)]</span>
+    <span class="n">max_threads</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxThreads_RBV"</span><span class="p">)]</span>
+
+    <span class="c1"># Sorting of output arrays when using multiple threads</span>
+    <span class="n">sort_mode</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDPluginSortMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SortMode"</span><span class="p">)]</span>
+    <span class="n">sort_time</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SortTime"</span><span class="p">)]</span>
+    <span class="n">sort_size</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SortSize"</span><span class="p">)]</span>
+    <span class="n">sort_free</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SortFree"</span><span class="p">)]</span>
+    <span class="n">dropped_output_arrays</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DroppedOutputArrays"</span><span class="p">)]</span>
+    <span class="n">disordered_arrays</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DisorderedArrays"</span><span class="p">)]</span></div>
 
 
 
@@ -1033,7 +1135,34 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">bin_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BinX"</span><span class="p">)]</span>
     <span class="n">bin_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BinY"</span><span class="p">)]</span>
-    <span class="n">bin_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BinZ"</span><span class="p">)]</span></div>
+    <span class="n">bin_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BinZ"</span><span class="p">)]</span>
+
+    <span class="n">name_</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">)]</span>
+
+    <span class="n">min_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"MinX"</span><span class="p">)]</span>
+    <span class="n">min_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"MinY"</span><span class="p">)]</span>
+    <span class="n">min_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"MinZ"</span><span class="p">)]</span>
+
+    <span class="n">auto_size_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"AutoSizeX"</span><span class="p">)]</span>
+    <span class="n">auto_size_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"AutoSizeY"</span><span class="p">)]</span>
+    <span class="n">auto_size_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"AutoSizeZ"</span><span class="p">)]</span>
+
+    <span class="n">max_size_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeX_RBV"</span><span class="p">)]</span>
+    <span class="n">max_size_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeY_RBV"</span><span class="p">)]</span>
+    <span class="n">max_size_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeZ_RBV"</span><span class="p">)]</span>
+
+    <span class="n">reverse_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ReverseX"</span><span class="p">)]</span>
+    <span class="n">reverse_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ReverseY"</span><span class="p">)]</span>
+    <span class="n">reverse_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ReverseZ"</span><span class="p">)]</span>
+
+    <span class="n">enable_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableX"</span><span class="p">)]</span>
+    <span class="n">enable_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableY"</span><span class="p">)]</span>
+    <span class="n">enable_z</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableZ"</span><span class="p">)]</span>
+
+    <span class="n">enable_scale</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableScale"</span><span class="p">)]</span>
+    <span class="n">scale</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Scale"</span><span class="p">)]</span>
+    <span class="n">data_type_out</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADBaseDataType</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DataTypeOut"</span><span class="p">)]</span>
+    <span class="n">collapse_dims</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CollapseDims"</span><span class="p">)]</span></div>
 
 
 
@@ -1051,20 +1180,60 @@ window.runMermaid = runMermaid;</script>
     <span class="n">bgd_width</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BgdWidth"</span><span class="p">)]</span>
     <span class="n">total</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Total_RBV"</span><span class="p">)]</span>
     <span class="n">mean_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MeanValue_RBV"</span><span class="p">)]</span>
+    <span class="n">min_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MinValue_RBV"</span><span class="p">)]</span>
+    <span class="n">max_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxValue_RBV"</span><span class="p">)]</span>
+    <span class="n">sigma</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Sigma_RBV"</span><span class="p">)]</span>
+    <span class="n">net</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Net_RBV"</span><span class="p">)]</span>
+    <span class="n">min_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MinX_RBV"</span><span class="p">)]</span>
+    <span class="n">min_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MinY_RBV"</span><span class="p">)]</span>
+    <span class="n">max_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxX_RBV"</span><span class="p">)]</span>
+    <span class="n">max_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxY_RBV"</span><span class="p">)]</span>
     <span class="c1"># Centroid statistics</span>
     <span class="n">compute_centroid</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ComputeCentroid"</span><span class="p">)]</span>
     <span class="n">centroid_threshold</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CentroidThreshold"</span><span class="p">)]</span>
+    <span class="n">centroid_total</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CentroidTotal_RBV"</span><span class="p">)]</span>
+    <span class="n">centroid_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CentroidX_RBV"</span><span class="p">)]</span>
+    <span class="n">centroid_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CentroidY_RBV"</span><span class="p">)]</span>
+    <span class="n">sigma_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SigmaX_RBV"</span><span class="p">)]</span>
+    <span class="n">sigma_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SigmaY_RBV"</span><span class="p">)]</span>
+    <span class="n">sigma_xy</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SigmaXY_RBV"</span><span class="p">)]</span>
+    <span class="n">skew_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SkewX_RBV"</span><span class="p">)]</span>
+    <span class="n">skew_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SkewY_RBV"</span><span class="p">)]</span>
+    <span class="n">kurtosis_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"KurtosisX_RBV"</span><span class="p">)]</span>
+    <span class="n">kurtosis_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"KurtosisY_RBV"</span><span class="p">)]</span>
+    <span class="n">eccentricity</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Eccentricity_RBV"</span><span class="p">)]</span>
+    <span class="n">orientation</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Orientation_RBV"</span><span class="p">)]</span>
     <span class="c1"># X and Y Profiles</span>
     <span class="n">compute_profiles</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ComputeProfiles"</span><span class="p">)]</span>
     <span class="n">profile_size_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileSizeX_RBV"</span><span class="p">)]</span>
     <span class="n">profile_size_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileSizeY_RBV"</span><span class="p">)]</span>
     <span class="n">cursor_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CursorX"</span><span class="p">)]</span>
     <span class="n">cursor_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CursorY"</span><span class="p">)]</span>
+    <span class="n">profile_average_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileAverageX_RBV"</span><span class="p">)]</span>
+    <span class="n">profile_average_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileAverageY_RBV"</span><span class="p">)]</span>
+    <span class="n">profile_threshold_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
+        <span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileThresholdX_RBV"</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">profile_threshold_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
+        <span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileThresholdY_RBV"</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">profile_centroid_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
+        <span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileCentroidX_RBV"</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">profile_centroid_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
+        <span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileCentroidY_RBV"</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">profile_cursor_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileCursorX_RBV"</span><span class="p">)]</span>
+    <span class="n">profile_cursor_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ProfileCursorY_RBV"</span><span class="p">)]</span>
     <span class="c1"># Array Histogram</span>
     <span class="n">compute_histogram</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ComputeHistogram"</span><span class="p">)]</span>
     <span class="n">hist_size</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"HistSize"</span><span class="p">)]</span>
     <span class="n">hist_min</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"HistMin"</span><span class="p">)]</span>
-    <span class="n">hist_max</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"HistMax"</span><span class="p">)]</span></div>
+    <span class="n">hist_max</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"HistMax"</span><span class="p">)]</span>
+    <span class="n">hist_below</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"HistBelow_RBV"</span><span class="p">)]</span>
+    <span class="n">hist_above</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"HistAbove_RBV"</span><span class="p">)]</span>
+    <span class="n">hist_entropy</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"HistEntropy_RBV"</span><span class="p">)]</span>
+    <span class="n">histogram</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Histogram_RBV"</span><span class="p">)]</span></div>
 
 
 
@@ -1090,6 +1259,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        max_value: Maximum count value in the ROI.</span>
 <span class="sd">        mean_value: Mean counts value in the ROI.</span>
 <span class="sd">        total: Total counts in the ROI.</span>
+<span class="sd">        net: Net (background subtracted) counts in the ROI.</span>
+<span class="sd">        bgd_width: Width of the border used for background subtraction.</span>
+<span class="sd">        max_size_x: Maximum size of the ROI in X, from the input array.</span>
+<span class="sd">        max_size_y: Maximum size of the ROI in Y, from the input array.</span>
+<span class="sd">        reset: Reset the statistics of this ROI.</span>
 <span class="sd">    """</span>
 
     <span class="n">name_</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">)]</span>
@@ -1102,7 +1276,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">min_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MinValue_RBV"</span><span class="p">)]</span>
     <span class="n">max_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxValue_RBV"</span><span class="p">)]</span>
     <span class="n">mean_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MeanValue_RBV"</span><span class="p">)]</span>
-    <span class="n">total</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Total_RBV"</span><span class="p">)]</span></div>
+    <span class="n">total</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Total_RBV"</span><span class="p">)]</span>
+    <span class="n">net</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Net_RBV"</span><span class="p">)]</span>
+    <span class="n">bgd_width</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BgdWidth"</span><span class="p">)]</span>
+    <span class="n">max_size_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeX_RBV"</span><span class="p">)]</span>
+    <span class="n">max_size_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeY_RBV"</span><span class="p">)]</span>
+    <span class="n">reset</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Reset"</span><span class="p">)]</span></div>
 
 
 
@@ -1118,9 +1297,75 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginROIStat.html</span>
 <span class="sd">    """</span>
 
+    <span class="n">reset_all</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ResetAll"</span><span class="p">)]</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">num_channels</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">with_pvi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">channels</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
             <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">NDROIStatNIO</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">i</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_channels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)}</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDTimeSeriesAcquireMode">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDTimeSeriesAcquireMode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDTimeSeriesAcquireMode</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">FIXED_LENGTH</span> <span class="o">=</span> <span class="s2">"Fixed length"</span>
+    <span class="n">CIRCULAR_BUFFER</span> <span class="o">=</span> <span class="s2">"Circ. buffer"</span></div>
+
+
+
+<div class="viewcode-block" id="NDTimeSeriesNIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDTimeSeriesNIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDTimeSeriesNIO</span><span class="p">(</span><span class="n">EpicsDevice</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Time series data for a single signal of the time series plugin.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDTimeSeriesN.template.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name_</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">)]</span>
+    <span class="n">time_series</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TimeSeries"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDTimeSeriesIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDTimeSeriesIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDTimeSeriesIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for creating time series arrays from callback data.</span>
+
+<span class="sd">    Each signal is implemented as an instance of NDTimeSeriesNIO at</span>
+<span class="sd">    `{prefix}{i}:`, and the collection of signals is held as a DeviceVector.</span>
+<span class="sd">    `NDTimeSeriesN.template` is not loaded by default, so `num_channels` is 0</span>
+<span class="sd">    unless set.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDTimeSeries.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginTimeSeries.html</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># The busy record only completes when the acquisition finishes, which never</span>
+    <span class="c1"># happens in circular buffer mode, so don't wait for it</span>
+    <span class="n">ts_acquire</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSAcquire"</span><span class="p">),</span> <span class="n">EpicsOptions</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
+    <span class="n">ts_acquiring</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSAcquiring"</span><span class="p">)]</span>
+    <span class="n">ts_read</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSRead.PROC"</span><span class="p">)]</span>
+    <span class="n">ts_num_points</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSNumPoints"</span><span class="p">)]</span>
+    <span class="n">ts_current_point</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSCurrentPoint"</span><span class="p">)]</span>
+    <span class="n">ts_time_per_point</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TSTimePerPoint"</span><span class="p">)]</span>
+    <span class="n">ts_averaging_time</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TSAveragingTime"</span><span class="p">)]</span>
+    <span class="n">ts_num_average</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSNumAverage"</span><span class="p">)]</span>
+    <span class="n">ts_elapsed_time</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSElapsedTime"</span><span class="p">)]</span>
+    <span class="n">ts_acquire_mode</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDTimeSeriesAcquireMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TSAcquireMode"</span><span class="p">)]</span>
+    <span class="n">ts_timestamp</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSTimestamp"</span><span class="p">)]</span>
+    <span class="n">ts_time_axis</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TSTimeAxis"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">num_channels</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">with_pvi</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">channels</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">NDTimeSeriesNIO</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">i</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_channels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)}</span>
         <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
 
@@ -1150,6 +1395,18 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># upstream. See https://github.com/areaDetector/ADCore/issues/604</span>
     <span class="n">trigger_</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Trigger"</span><span class="p">),</span> <span class="n">EpicsOptions</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
     <span class="n">capture</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Capture"</span><span class="p">),</span> <span class="n">EpicsOptions</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="n">non_zero</span><span class="p">)]</span>
+    <span class="n">status_message</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"StatusMessage"</span><span class="p">)]</span>
+    <span class="n">trigger_a</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TriggerA"</span><span class="p">)]</span>
+    <span class="n">trigger_b</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TriggerB"</span><span class="p">)]</span>
+    <span class="n">trigger_a_val</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TriggerAVal"</span><span class="p">)]</span>
+    <span class="n">trigger_b_val</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TriggerBVal"</span><span class="p">)]</span>
+    <span class="n">trigger_calc</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TriggerCalc"</span><span class="p">)]</span>
+    <span class="n">trigger_calc_val</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TriggerCalcVal"</span><span class="p">)]</span>
+    <span class="n">current_qty</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CurrentQty_RBV"</span><span class="p">)]</span>
+    <span class="n">post_trigger_qty</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PostTriggerQty_RBV"</span><span class="p">)]</span>
+    <span class="n">actual_trigger_count</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ActualTriggerCount_RBV"</span><span class="p">)]</span>
+
+    <span class="c1"># Added in ADCore R3-4</span>
     <span class="n">flush_on_soft_trg</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
         <span class="n">SignalRW</span><span class="p">[</span><span class="n">NDCBFlushOnSoftTrgMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FlushOnSoftTrg"</span><span class="p">)</span>
     <span class="p">]</span></div>
@@ -1181,6 +1438,10 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">NDProcessIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Plugin for processing NDArray data.</span>
 
+<span class="sd">    :param tiff_suffix:</span>
+<span class="sd">        Deprecated, use `NDProcessWithTIFFIO` for an IOC that loads the TIFF</span>
+<span class="sd">        plugin used to read background and flat field files.</span>
+
 <span class="sd">    This mirrors the interface provided by ADCore/db/NDProcess.template.</span>
 <span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginProcess.html</span>
 <span class="sd">    """</span>
@@ -1189,17 +1450,11 @@ window.runMermaid = runMermaid;</script>
     <span class="n">save_background</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SaveBackground"</span><span class="p">)]</span>
     <span class="n">enable_background</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableBackground"</span><span class="p">)]</span>
     <span class="n">valid_background</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ValidBackground_RBV"</span><span class="p">)]</span>
-    <span class="n">read_background_tiff_seq</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
-        <span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ReadBackgroundTIFFSeq.PROC"</span><span class="p">)</span>
-    <span class="p">]</span>
 
     <span class="n">save_flat_field</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SaveFlatField"</span><span class="p">)]</span>
     <span class="n">enable_flat_field</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableFlatField"</span><span class="p">)]</span>
     <span class="n">valid_flat_field</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ValidFlatField_RBV"</span><span class="p">)]</span>
     <span class="n">scale_flat_field</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ScaleFlatField"</span><span class="p">)]</span>
-    <span class="n">read_flat_field_tiff_seq</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
-        <span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ReadFlatFieldTIFFSeq.PROC"</span><span class="p">)</span>
-    <span class="p">]</span>
 
     <span class="n">enable_offset_scale</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"EnableOffsetScale"</span><span class="p">)]</span>
     <span class="n">auto_offset_scale</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"AutoOffsetScale"</span><span class="p">)]</span>
@@ -1233,10 +1488,17 @@ window.runMermaid = runMermaid;</script>
     <span class="n">r_offset</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ROffset"</span><span class="p">)]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">tiff_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-        <span class="c1"># Process Plugin has a tiff plugin for loading background and FF files</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tiff</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">NDPluginFileIO</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">tiff_suffix</span><span class="p">)</span> <span class="k">if</span> <span class="n">tiff_suffix</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">tiff_suffix</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="s2">"tiff_suffix is deprecated, use NDProcessWithTIFFIO instead"</span><span class="p">,</span>
+                <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">tiff</span> <span class="o">=</span> <span class="n">NDFileTIFFIO</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">tiff_suffix</span><span class="p">)</span>
+        <span class="c1"># Recursive filter coefficients OC1-4, FC1-4 and RC1-2</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">oc</span> <span class="o">=</span> <span class="n">_rw_rbv_vector</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"OC</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fc</span> <span class="o">=</span> <span class="n">_rw_rbv_vector</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"FC</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rc</span> <span class="o">=</span> <span class="n">_rw_rbv_vector</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"RC</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
 
 
@@ -1273,13 +1535,13 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="c1"># Compressor is superset enum, because LZ4HDF5 and ZLIB were added only in ADCore R3-15</span>
+<span class="c1"># Compressor is superset enum, because LZ4HDF5 and Zlib were added only in ADCore R3-15</span>
 <div class="viewcode-block" id="ADCompressor">
 <a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.ADCompressor">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ADCompressor</span><span class="p">(</span><span class="n">SupersetEnum</span><span class="p">):</span>
     <span class="n">NONE</span> <span class="o">=</span> <span class="s2">"None"</span>
     <span class="n">JPEG</span> <span class="o">=</span> <span class="s2">"JPEG"</span>
-    <span class="n">ZLIB</span> <span class="o">=</span> <span class="s2">"ZLIB"</span>
+    <span class="n">ZLIB</span> <span class="o">=</span> <span class="s2">"Zlib"</span>
     <span class="n">BLOSC</span> <span class="o">=</span> <span class="s2">"Blosc"</span>
     <span class="n">LZ4</span> <span class="o">=</span> <span class="s2">"LZ4"</span>
     <span class="n">LZ4HDF5</span> <span class="o">=</span> <span class="s2">"LZ4HDF5"</span>
@@ -1301,21 +1563,450 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">NDCodecIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Plugin for compressing and decompressing NDArray data.</span>
 
+<span class="sd">    This plugin was added in ADCore R3-4.</span>
+
 <span class="sd">    This mirrors the interface provided by ADCore/db/NDCodec.template.</span>
 <span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginCodec.html</span>
 <span class="sd">    """</span>
 
+    <span class="c1"># Added in ADCore R3-4</span>
     <span class="n">compressor</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADCompressor</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Compressor"</span><span class="p">)]</span>
     <span class="n">mode</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADCompressMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Mode"</span><span class="p">)]</span>
     <span class="n">comp_factor</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CompFactor_RBV"</span><span class="p">)]</span>
     <span class="n">jpeg_quality</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"JPEGQuality"</span><span class="p">)]</span>
-    <span class="n">zlib_c_level</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ZlibCLevel"</span><span class="p">)]</span>
     <span class="n">blosc_compressor</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADBloscCompressor</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscCompressor"</span><span class="p">)]</span>
     <span class="n">blosc_c_level</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscCLevel"</span><span class="p">)]</span>
+    <span class="n">blosc_shuffle</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADBloscShuffle</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscShuffle"</span><span class="p">)]</span>
     <span class="n">blosc_num_threads</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscNumThreads"</span><span class="p">)]</span>
-    <span class="n">lz4_hdf5_block_size</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"LZ4HDF5BlockSize"</span><span class="p">)]</span>
     <span class="n">codec_status</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">NDCodecStatus</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CodecStatus"</span><span class="p">)]</span>
     <span class="n">codec_error</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CodecError"</span><span class="p">)]</span></div>
+
+
+    <span class="c1"># Added in ADCore R3-15</span>
+    <span class="c1"># zlib_c_level: A[SignalRW[int], PvSuffix.rbv("ZlibCLevel")]</span>
+    <span class="c1"># lz4_hdf5_block_size: A[SignalRW[int], PvSuffix.rbv("LZ4HDF5BlockSize")]</span>
+
+
+<div class="viewcode-block" id="NDAttributeNIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDAttributeNIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDAttributeNIO</span><span class="p">(</span><span class="n">EpicsDevice</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A single NDAttribute tracked by the attribute plugin.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDAttributeN.template.</span>
+<span class="sd">    """</span>
+
+    <span class="n">attr_name</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"AttrName"</span><span class="p">)]</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Value_RBV"</span><span class="p">)]</span>
+    <span class="n">value_sum</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ValueSum_RBV"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDAttributeIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDAttributeIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDAttributeIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for exposing NDAttribute values as EPICS PVs.</span>
+
+<span class="sd">    Each attribute is implemented as an instance of NDAttributeNIO at</span>
+<span class="sd">    `{prefix}{i}:`, and the collection of attributes is held as a DeviceVector.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDAttribute.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginAttribute.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">reset</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Reset"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">num_channels</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">with_pvi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">channels</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">NDAttributeNIO</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">i</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_channels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)}</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDAttrPlotDataIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDAttrPlotDataIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDAttrPlotDataIO</span><span class="p">(</span><span class="n">Device</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A single data block of the attribute plot plugin.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDAttrPlotData.template.</span>
+
+<span class="sd">    :param prefix: The PV prefix of the attribute plot plugin</span>
+<span class="sd">    :param axis: The `AXIS` macro the data block was loaded with</span>
+<span class="sd">    :param index: The `DATA_IND` macro the data block was loaded with</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
+        <span class="n">block</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">axis</span><span class="si">}</span><span class="s2">:"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">block</span><span class="si">}</span><span class="s2">Data</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_label</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">block</span><span class="si">}</span><span class="s2">DataLabel</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_select</span> <span class="o">=</span> <span class="n">epics_signal_rw_rbv</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">block</span><span class="si">}</span><span class="s2">DataSelect</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDAttrPlotIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDAttrPlotIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDAttrPlotIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for caching NDAttribute values for plotting.</span>
+
+<span class="sd">    The attribute names are held in the `attrs` DeviceVector, and the exposed</span>
+<span class="sd">    data blocks in the `data` DeviceVector, in the order given.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDAttrPlot.template,</span>
+<span class="sd">    NDAttrPlotAttr.template and NDAttrPlotData.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginAttrPlot.html</span>
+
+<span class="sd">    :param prefix: The PV prefix of the plugin</span>
+<span class="sd">    :param num_attributes:</span>
+<span class="sd">        The number of NDAttrPlotAttr.template instances, loaded with `ATTR_IND`</span>
+<span class="sd">        from 0 to `num_attributes - 1`</span>
+<span class="sd">    :param data_blocks:</span>
+<span class="sd">        The `(AXIS, DATA_IND)` macros of each NDAttrPlotData.template instance</span>
+<span class="sd">    """</span>
+
+    <span class="n">n_pts</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"NPts"</span><span class="p">)]</span>
+    <span class="n">reset</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Reset.PROC"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">num_attributes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">data_blocks</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(),</span>
+        <span class="n">with_pvi</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attrs</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">Attr</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_attributes</span><span class="p">)}</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">i</span><span class="p">:</span> <span class="n">NDAttrPlotDataIO</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">axis</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">data_blocks</span><span class="p">)</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDColorConvertFalseColor">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDColorConvertFalseColor">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDColorConvertFalseColor</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">NONE</span> <span class="o">=</span> <span class="s2">"None"</span>
+    <span class="n">RAINBOW</span> <span class="o">=</span> <span class="s2">"Rainbow"</span>
+    <span class="n">IRON</span> <span class="o">=</span> <span class="s2">"Iron"</span></div>
+
+
+
+<div class="viewcode-block" id="NDColorConvertIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDColorConvertIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDColorConvertIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for converting between color modes.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDColorConvert.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginColorConvert.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">color_mode_out</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADBaseColorMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ColorModeOut"</span><span class="p">)]</span>
+    <span class="n">false_color</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDColorConvertFalseColor</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FalseColor"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDFFTDirection">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFFTDirection">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFFTDirection</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">TIME_TO_FREQ</span> <span class="o">=</span> <span class="s2">"Time to freq."</span>
+    <span class="n">FREQ_TO_TIME</span> <span class="o">=</span> <span class="s2">"Freq. to time"</span></div>
+
+
+
+<div class="viewcode-block" id="NDFFTIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFFTIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFFTIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for computing Fast Fourier Transforms of 1-D or 2-D arrays.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDFFT.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginFFT.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">name_</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">)]</span>
+    <span class="n">fft_time_per_point</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FFTTimePerPoint"</span><span class="p">)]</span>
+    <span class="n">fft_direction</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDFFTDirection</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FFTDirection"</span><span class="p">)]</span>
+    <span class="n">fft_suppress_dc</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FFTSuppressDC"</span><span class="p">)]</span>
+    <span class="n">fft_num_average</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FFTNumAverage"</span><span class="p">)]</span>
+    <span class="n">fft_num_averaged</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTNumAveraged"</span><span class="p">)]</span>
+    <span class="n">fft_reset_average</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTResetAverage.PROC"</span><span class="p">)]</span>
+    <span class="n">fft_time_axis</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTTimeAxis"</span><span class="p">)]</span>
+    <span class="n">fft_freq_axis</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTFreqAxis"</span><span class="p">)]</span>
+    <span class="n">fft_time_series</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTTimeSeries"</span><span class="p">)]</span>
+    <span class="n">fft_real</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTReal"</span><span class="p">)]</span>
+    <span class="n">fft_imaginary</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTImaginary"</span><span class="p">)]</span>
+    <span class="n">fft_abs_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FFTAbsValue"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDGatherIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDGatherIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDGatherIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for gathering NDArrays from multiple ports into a single stream.</span>
+
+<span class="sd">    The input ports and addresses `NDArrayPort_N` and `NDArrayAddress_N` are held</span>
+<span class="sd">    in the `nd_array_ports` and `nd_array_addresses` DeviceVectors, keyed by N.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDGather.template and</span>
+<span class="sd">    NDGatherN.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginGather.html</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">num_inputs</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">with_pvi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_inputs</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nd_array_ports</span> <span class="o">=</span> <span class="n">_rw_rbv_vector</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"NDArrayPort_</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">inputs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nd_array_addresses</span> <span class="o">=</span> <span class="n">_rw_rbv_vector</span><span class="p">(</span>
+            <span class="nb">int</span><span class="p">,</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"NDArrayAddress_</span><span class="si">{}</span><span class="s2">"</span><span class="p">,</span> <span class="n">inputs</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDOverlayShape">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDOverlayShape">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDOverlayShape</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">CROSS</span> <span class="o">=</span> <span class="s2">"Cross"</span>
+    <span class="n">RECTANGLE</span> <span class="o">=</span> <span class="s2">"Rectangle"</span>
+    <span class="n">ELLIPSE</span> <span class="o">=</span> <span class="s2">"Ellipse"</span>
+    <span class="n">TEXT</span> <span class="o">=</span> <span class="s2">"Text"</span></div>
+
+
+
+<div class="viewcode-block" id="NDOverlayDrawMode">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDOverlayDrawMode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDOverlayDrawMode</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">SET</span> <span class="o">=</span> <span class="s2">"Set"</span>
+    <span class="n">XOR</span> <span class="o">=</span> <span class="s2">"XOR"</span></div>
+
+
+
+<div class="viewcode-block" id="NDOverlayFont">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDOverlayFont">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDOverlayFont</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">FONT_6X13</span> <span class="o">=</span> <span class="s2">"6x13"</span>
+    <span class="n">FONT_6X13_BOLD</span> <span class="o">=</span> <span class="s2">"6x13 Bold"</span>
+    <span class="n">FONT_9X15</span> <span class="o">=</span> <span class="s2">"9x15"</span>
+    <span class="n">FONT_9X15_BOLD</span> <span class="o">=</span> <span class="s2">"9x15 Bold"</span></div>
+
+
+
+<div class="viewcode-block" id="NDOverlayNIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDOverlayNIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDOverlayNIO</span><span class="p">(</span><span class="n">EpicsDevice</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A single overlay drawn by the overlay plugin.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDOverlayN.template.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name_</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Name"</span><span class="p">)]</span>
+    <span class="n">use</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Use"</span><span class="p">)]</span>
+    <span class="n">position_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"PositionX"</span><span class="p">)]</span>
+    <span class="n">position_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"PositionY"</span><span class="p">)]</span>
+    <span class="n">center_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CenterX"</span><span class="p">)]</span>
+    <span class="n">center_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CenterY"</span><span class="p">)]</span>
+    <span class="n">size_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SizeX"</span><span class="p">)]</span>
+    <span class="n">size_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SizeY"</span><span class="p">)]</span>
+    <span class="n">width_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"WidthX"</span><span class="p">)]</span>
+    <span class="n">width_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"WidthY"</span><span class="p">)]</span>
+    <span class="n">shape</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDOverlayShape</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Shape"</span><span class="p">)]</span>
+    <span class="n">draw_mode</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDOverlayDrawMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DrawMode"</span><span class="p">)]</span>
+    <span class="n">red</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Red"</span><span class="p">)]</span>
+    <span class="n">green</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Green"</span><span class="p">)]</span>
+    <span class="n">blue</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Blue"</span><span class="p">)]</span>
+    <span class="n">display_text</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DisplayText"</span><span class="p">)]</span>
+    <span class="n">time_stamp_format</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TimeStampFormat"</span><span class="p">)]</span>
+    <span class="n">font</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDOverlayFont</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Font"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDOverlayIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDOverlayIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDOverlayIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for adding graphics overlays to an NDArray.</span>
+
+<span class="sd">    Each overlay is implemented as an instance of NDOverlayNIO at</span>
+<span class="sd">    `{prefix}{i}:`, and the collection of overlays is held as a DeviceVector.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDOverlay.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginOverlay.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">max_size_x</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeX_RBV"</span><span class="p">)]</span>
+    <span class="n">max_size_y</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"MaxSizeY_RBV"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">num_channels</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">with_pvi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">channels</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="n">NDOverlayNIO</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">i</span><span class="si">}</span><span class="s2">:"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">num_channels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)}</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDPosPluginMode">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPosPluginMode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDPosPluginMode</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">DISCARD</span> <span class="o">=</span> <span class="s2">"Discard"</span>
+    <span class="n">KEEP</span> <span class="o">=</span> <span class="s2">"Keep"</span></div>
+
+
+
+<div class="viewcode-block" id="NDPosPluginIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPosPluginIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDPosPluginIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for attaching positional information to NDArrays.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDPosPlugin.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginPos.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">filename</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Filename"</span><span class="p">)]</span>
+    <span class="n">file_valid</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FileValid_RBV"</span><span class="p">)]</span>
+    <span class="c1"># The busy record only completes when all positions have been used, so</span>
+    <span class="c1"># don't wait for it</span>
+    <span class="n">running</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Running"</span><span class="p">),</span> <span class="n">EpicsOptions</span><span class="p">(</span><span class="n">wait</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
+    <span class="n">reset</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Reset"</span><span class="p">)]</span>
+    <span class="n">delete</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Delete"</span><span class="p">)]</span>
+    <span class="n">mode</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDPosPluginMode</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Mode"</span><span class="p">)]</span>
+    <span class="n">qty</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Qty_RBV"</span><span class="p">)]</span>
+    <span class="n">index</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Index_RBV"</span><span class="p">)]</span>
+    <span class="n">position</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Position_RBV"</span><span class="p">)]</span>
+    <span class="n">missing</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Missing"</span><span class="p">)]</span>
+    <span class="n">duplicate</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Duplicate"</span><span class="p">)]</span>
+    <span class="n">expected_id</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ExpectedID_RBV"</span><span class="p">)]</span>
+    <span class="n">id_name</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"IDName"</span><span class="p">)]</span>
+    <span class="n">id_start</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"IDStart"</span><span class="p">)]</span>
+    <span class="n">id_difference</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"IDDifference"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDPvaIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPvaIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDPvaIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for serving NDArrays as NTNDArrays over pvAccess.</span>
+
+<span class="sd">    Also use this for NDPluginPvxs (added in ADCore R3-15), which reimplements</span>
+<span class="sd">    NDPluginPva using the PVXS library and is loaded with the same template.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDPva.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginPva.html</span>
+<span class="sd">    and https://areadetector.github.io/areaDetector/ADCore/NDPluginPvxs.html</span>
+
+<span class="sd">    :param prefix: The PV prefix of the plugin</span>
+<span class="sd">    :param image_pv:</span>
+<span class="sd">        The NTNDArray PV served by the plugin, which is set by the `pvName`</span>
+<span class="sd">        argument of `NDPvaConfigure` or `NDPvxsConfigure` rather than in the</span>
+<span class="sd">        template. Defaults to `{prefix}Image`, as in the example IOC. It is</span>
+<span class="sd">        always accessed over pvAccess.</span>
+<span class="sd">    """</span>
+
+    <span class="n">pv_name</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"PvName_RBV"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">image_pv</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="k">if</span> <span class="n">image_pv</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">image_pv</span> <span class="o">=</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"Image"</span>
+        <span class="c1"># NTNDArrays are only available over pvAccess, so replace any protocol</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">image</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"pva://"</span> <span class="o">+</span> <span class="n">image_pv</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"://"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDScatterMethod">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDScatterMethod">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDScatterMethod</span><span class="p">(</span><span class="n">SubsetEnum</span><span class="p">):</span>
+    <span class="n">ROUND_ROBIN</span> <span class="o">=</span> <span class="s2">"Round robin"</span></div>
+
+
+
+<div class="viewcode-block" id="NDScatterIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDScatterIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDScatterIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for distributing NDArrays across multiple downstream plugins.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDScatter.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginScatter.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">scatter_method</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDScatterMethod</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ScatterMethod"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDStdArraysIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDStdArraysIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDStdArraysIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for exposing NDArray data as an EPICS waveform.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDStdArrays.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginStdArrays.html</span>
+
+<span class="sd">    :param prefix: The PV prefix of the plugin</span>
+<span class="sd">    :param dtype:</span>
+<span class="sd">        The numpy dtype of the `ArrayData` waveform, which must match the `FTVL`</span>
+<span class="sd">        macro the template was loaded with</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">dtype</span><span class="p">:</span> <span class="nb">type</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">array_data</span><span class="p">:</span> <span class="n">SignalR</span><span class="p">[</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">]]</span> <span class="o">=</span> <span class="n">epics_signal_r</span><span class="p">(</span>
+            <span class="n">Array1D</span><span class="p">[</span><span class="n">dtype</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">ArrayData"</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDTransformType">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDTransformType">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDTransformType</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">NONE</span> <span class="o">=</span> <span class="s2">"None"</span>
+    <span class="n">ROT90</span> <span class="o">=</span> <span class="s2">"Rot90"</span>
+    <span class="n">ROT180</span> <span class="o">=</span> <span class="s2">"Rot180"</span>
+    <span class="n">ROT270</span> <span class="o">=</span> <span class="s2">"Rot270"</span>
+    <span class="n">MIRROR</span> <span class="o">=</span> <span class="s2">"Mirror"</span>
+    <span class="n">ROT90_MIRROR</span> <span class="o">=</span> <span class="s2">"Rot90Mirror"</span>
+    <span class="n">ROT180_MIRROR</span> <span class="o">=</span> <span class="s2">"Rot180Mirror"</span>
+    <span class="n">ROT270_MIRROR</span> <span class="o">=</span> <span class="s2">"Rot270Mirror"</span></div>
+
+
+
+<div class="viewcode-block" id="NDTransformIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDTransformIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDTransformIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for rotating and mirroring NDArrays.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDTransform.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginTransform.html</span>
+<span class="sd">    """</span>
+
+    <span class="nb">type</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDTransformType</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"Type"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDBadPixelIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDBadPixelIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDBadPixelIO</span><span class="p">(</span><span class="n">NDPluginBaseIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for replacing bad pixels in NDArrays.</span>
+
+<span class="sd">    This plugin was added in ADCore R3-11.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDBadPixel.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginBadPixel.html</span>
+<span class="sd">    """</span>
+
+    <span class="c1"># Added in ADCore R3-11</span>
+    <span class="n">file_name</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FileName"</span><span class="p">)]</span></div>
 
 
 
@@ -1354,7 +2045,17 @@ window.runMermaid = runMermaid;</script>
     <span class="n">array_size0</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ArraySize0"</span><span class="p">)]</span>
     <span class="n">array_size1</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ArraySize1"</span><span class="p">)]</span>
     <span class="n">create_directory</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"CreateDirectory"</span><span class="p">)]</span>
-    <span class="n">lazy_open</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"LazyOpen"</span><span class="p">)]</span></div>
+    <span class="n">lazy_open</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"LazyOpen"</span><span class="p">)]</span>
+    <span class="n">auto_save</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"AutoSave"</span><span class="p">)]</span>
+    <span class="n">write_file</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"WriteFile"</span><span class="p">)]</span>
+    <span class="n">read_file</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ReadFile"</span><span class="p">)]</span>
+    <span class="c1"># Each file plugin defines its own choices, so use str rather than an enum.</span>
+    <span class="c1"># FileFormat and FileFormat_RBV have different choices, so only use FileFormat</span>
+    <span class="n">file_format</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FileFormat"</span><span class="p">)]</span>
+    <span class="n">delete_driver_file</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DeleteDriverFile"</span><span class="p">)]</span>
+    <span class="n">write_status</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"WriteStatus"</span><span class="p">)]</span>
+    <span class="n">write_message</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"WriteMessage"</span><span class="p">)]</span>
+    <span class="n">temp_suffix</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TempSuffix"</span><span class="p">)]</span></div>
 
 
 
@@ -1402,19 +2103,201 @@ window.runMermaid = runMermaid;</script>
     <span class="n">compression</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDFileHDF5Compression</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Compression"</span><span class="p">)]</span>
     <span class="n">num_extra_dims</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumExtraDims"</span><span class="p">)]</span>
     <span class="n">swmr_mode</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SWMRMode"</span><span class="p">)]</span>
-    <span class="n">flush_now</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FlushNow"</span><span class="p">)]</span>
     <span class="n">num_frames_flush</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumFramesFlush"</span><span class="p">)]</span>
     <span class="n">xml_file_name</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"XMLFileName"</span><span class="p">)]</span>
     <span class="n">num_frames_chunks</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumFramesChunks"</span><span class="p">)]</span>
-    <span class="n">chunk_size_auto</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ChunkSizeAuto"</span><span class="p">)]</span>
+
+    <span class="c1"># Chunking and alignment</span>
+    <span class="n">num_row_chunks</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumRowChunks"</span><span class="p">)]</span>
+    <span class="n">num_col_chunks</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumColChunks"</span><span class="p">)]</span>
+    <span class="n">nd_attribute_chunk</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NDAttributeChunk"</span><span class="p">)]</span>
+    <span class="n">boundary_align</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BoundaryAlign"</span><span class="p">)]</span>
+    <span class="n">boundary_threshold</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BoundaryThreshold"</span><span class="p">)]</span>
+    <span class="n">fill_value</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"FillValue"</span><span class="p">)]</span>
+
+    <span class="c1"># Attributes and performance</span>
+    <span class="n">store_attr</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"StoreAttr"</span><span class="p">)]</span>
+    <span class="n">store_perform</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"StorePerform"</span><span class="p">)]</span>
+    <span class="n">dim_att_datasets</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DimAttDatasets"</span><span class="p">)]</span>
+    <span class="n">run_time</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"RunTime"</span><span class="p">)]</span>
+    <span class="n">io_speed</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"IOSpeed"</span><span class="p">)]</span>
+
+    <span class="c1"># XML layout</span>
+    <span class="n">xml_valid</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"XMLValid_RBV"</span><span class="p">)]</span>
+    <span class="n">xml_error_msg</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"XMLErrorMsg_RBV"</span><span class="p">)]</span>
+
+    <span class="c1"># SWMR</span>
+    <span class="n">swmr_supported</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SWMRSupported_RBV"</span><span class="p">)]</span>
+    <span class="n">swmr_active</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SWMRActive_RBV"</span><span class="p">)]</span>
+    <span class="n">swmr_cb_counter</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"SWMRCbCounter_RBV"</span><span class="p">)]</span>
 
     <span class="c1"># Compression options</span>
     <span class="n">s_zip_num_pixels</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"SZipNumPixels"</span><span class="p">)]</span>
     <span class="n">z_level</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ZLevel"</span><span class="p">)]</span>
+    <span class="n">num_data_bits</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"NumDataBits"</span><span class="p">)]</span>
+    <span class="n">data_bits_offset</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"DataBitsOffset"</span><span class="p">)]</span>
+
+    <span class="c1"># Added in ADCore R3-2</span>
     <span class="n">blosc_shuffle</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADBloscShuffle</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscShuffle"</span><span class="p">)]</span>
     <span class="n">blosc_compressor</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">ADBloscCompressor</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscCompressor"</span><span class="p">)]</span>
     <span class="n">blosc_level</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BloscLevel"</span><span class="p">)]</span>
+
+    <span class="c1"># Added in ADCore R3-5</span>
+    <span class="n">flush_now</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FlushNow"</span><span class="p">)]</span>
+
+    <span class="c1"># Added in ADCore R3-6</span>
+    <span class="n">chunk_size_auto</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"ChunkSizeAuto"</span><span class="p">)]</span>
+    <span class="n">jpeg_quality</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"JPEGQuality"</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
+        <span class="c1"># Extra dimensions are keyed 0-9, which correspond to the N, X, Y, 3-9</span>
+        <span class="c1"># suffixes of their PVs</span>
+        <span class="n">suffixes</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">([</span><span class="s2">"N"</span><span class="p">,</span> <span class="s2">"X"</span><span class="p">,</span> <span class="s2">"Y"</span><span class="p">,</span> <span class="o">*</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">))]))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra_dim_size</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_rw_rbv</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">ExtraDimSize</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">suffixes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra_dim_name</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_r</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">ExtraDimName</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">_RBV"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">suffixes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="c1"># There is no chunking PV for the N dimension</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">extra_dim_chunk</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_rw_rbv</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">ExtraDimChunk</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">suffixes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="c1"># Position mode dimension names and indices</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pos_name_dim</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_rw_rbv</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">PosNameDim</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">suffixes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pos_index_dim</span> <span class="o">=</span> <span class="n">DeviceVector</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="n">i</span><span class="p">:</span> <span class="n">epics_signal_rw_rbv</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">PosIndexDim</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">suffixes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">with_pvi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="NDFileJPEGIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFileJPEGIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFileJPEGIO</span><span class="p">(</span><span class="n">NDPluginFileIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for storing data in JPEG file format.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDFileJPEG.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDFileJPEG.html</span>
+<span class="sd">    """</span>
+
     <span class="n">jpeg_quality</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"JPEGQuality"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDFileTIFFIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFileTIFFIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFileTIFFIO</span><span class="p">(</span><span class="n">NDPluginFileIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for storing data in TIFF file format.</span>
+
+<span class="sd">    Added even without extra signals, to allow differentiation from other file writers,</span>
+<span class="sd">    for example to assign a default mock class.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDFileTIFF.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDFileTIFF.html</span>
+<span class="sd">    """</span>
+
+    <span class="o">...</span></div>
+
+
+
+<div class="viewcode-block" id="NDProcessWithTIFFIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDProcessWithTIFFIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDProcessWithTIFFIO</span><span class="p">(</span><span class="n">NDProcessIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for processing NDArray data, with the TIFF plugin it reads from.</span>
+
+<span class="sd">    The IOC loads the TIFF plugin at `TIFF:` to read background and flat field</span>
+<span class="sd">    files.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDProcess.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginProcess.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">tiff</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">NDFileTIFFIO</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"TIFF:"</span><span class="p">)]</span>
+    <span class="c1"># These are present in NDProcess, but do nothing without a tiff plugin loaded</span>
+    <span class="c1"># Added in ADCore R3-3</span>
+    <span class="n">read_background_tiff_seq</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
+        <span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ReadBackgroundTIFFSeq.PROC"</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">read_flat_field_tiff_seq</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span>
+        <span class="n">TriggerableCommand</span><span class="p">,</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"ReadFlatFieldTIFFSeq.PROC"</span><span class="p">)</span>
+    <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># The 32 bit depth was added in ADCore R3-1</span>
+<div class="viewcode-block" id="NDFileMagickBitDepth">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFileMagickBitDepth">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFileMagickBitDepth</span><span class="p">(</span><span class="n">SupersetEnum</span><span class="p">):</span>
+    <span class="n">BITS_1</span> <span class="o">=</span> <span class="s2">"1"</span>
+    <span class="n">BITS_8</span> <span class="o">=</span> <span class="s2">"8"</span>
+    <span class="n">BITS_16</span> <span class="o">=</span> <span class="s2">"16"</span>
+    <span class="n">BITS_32</span> <span class="o">=</span> <span class="s2">"32"</span></div>
+
+
+
+<div class="viewcode-block" id="NDFileMagickCompressType">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFileMagickCompressType">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFileMagickCompressType</span><span class="p">(</span><span class="n">StrictEnum</span><span class="p">):</span>
+    <span class="n">NONE</span> <span class="o">=</span> <span class="s2">"None"</span>
+    <span class="n">BZIP</span> <span class="o">=</span> <span class="s2">"BZip"</span>
+    <span class="n">FAX</span> <span class="o">=</span> <span class="s2">"FAX"</span>
+    <span class="n">GROUP_4</span> <span class="o">=</span> <span class="s2">"Group 4"</span>
+    <span class="n">JPEG</span> <span class="o">=</span> <span class="s2">"JPEG"</span>
+    <span class="n">LZW</span> <span class="o">=</span> <span class="s2">"LZW"</span>
+    <span class="n">RLE</span> <span class="o">=</span> <span class="s2">"RLE"</span>
+    <span class="n">ZIP</span> <span class="o">=</span> <span class="s2">"Zip"</span></div>
+
+
+
+<div class="viewcode-block" id="NDFileMagickIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFileMagickIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFileMagickIO</span><span class="p">(</span><span class="n">NDPluginFileIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for storing data in any file format supported by GraphicsMagick.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDFileMagick.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDFileMagick.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">quality</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"Quality"</span><span class="p">)]</span>
+    <span class="n">bit_depth</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDFileMagickBitDepth</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"BitDepth"</span><span class="p">)]</span>
+    <span class="n">compress_type</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="n">NDFileMagickCompressType</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"CompressType"</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="NDFileNexusIO">
+<a class="viewcode-back" href="../../../../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDFileNexusIO">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NDFileNexusIO</span><span class="p">(</span><span class="n">NDPluginFileIO</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Plugin for storing data in NeXus file format.</span>
+
+<span class="sd">    This mirrors the interface provided by ADCore/db/NDFileNexus.template.</span>
+<span class="sd">    See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDFileNexus.html</span>
+<span class="sd">    """</span>
+
+    <span class="n">template_file_path</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TemplateFilePath"</span><span class="p">)]</span>
+    <span class="n">template_file_name</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalRW</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="o">.</span><span class="n">rbv</span><span class="p">(</span><span class="s2">"TemplateFileName"</span><span class="p">)]</span>
+    <span class="n">file_template_valid</span><span class="p">:</span> <span class="n">A</span><span class="p">[</span><span class="n">SignalR</span><span class="p">[</span><span class="nb">bool</span><span class="p">],</span> <span class="n">PvSuffix</span><span class="p">(</span><span class="s2">"FileTemplateValid"</span><span class="p">)]</span></div>
 
 </pre></div>
 

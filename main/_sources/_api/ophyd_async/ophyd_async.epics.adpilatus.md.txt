@@ -43,7 +43,7 @@
 
 ### API
 
-````{py:class} PilatusDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore.ADWriterFactory, readout_time: ~ophyd_async.epics.adpilatus.PilatusReadoutTime = PilatusReadoutTime.PILATUS3, edge_trigger_mode: ~ophyd_async.epics.adpilatus.PilatusTriggerMode = PilatusTriggerMode.EXT_TRIGGER, driver_suffix='cam1:', proc_suffix: str | None = None, plugins: dict[str, ~ophyd_async.epics.adcore.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
+````{py:class} PilatusDetector(prefix: str, *writer_factories: ~ophyd_async.epics.adcore.ADWriterFactory, readout_time: ~ophyd_async.epics.adpilatus.PilatusReadoutTime = PilatusReadoutTime.PILATUS3, edge_trigger_mode: ~ophyd_async.epics.adpilatus.PilatusTriggerMode = PilatusTriggerMode.EXT_TRIGGER, driver_suffix='cam1:', plugins: dict[str, ~ophyd_async.epics.adcore.NDPluginBaseIO] | None = None, config_sigs: ~collections.abc.Sequence[~ophyd_async.core.SignalR] = (), name: str = '')
 :canonical: ophyd_async.epics.adpilatus.PilatusDetector
 
 Bases: {py:obj}`ophyd_async.epics.adcore.AreaDetector`\[{py:obj}`ophyd_async.epics.adpilatus.PilatusDriverIO`\]

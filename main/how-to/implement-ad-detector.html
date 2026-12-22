@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>How to implement a Device for an EPICS areaDetector &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
+    <title>How to implement a Device for an EPICS areaDetector &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
   
   
   
@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=64d00583"></script>
+    <script src="../_static/documentation_options.js?v=43bf9217"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -136,8 +136,8 @@
       
     
     
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
-    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
   
   
 </a></div>
@@ -630,8 +630,7 @@ for rationale.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code>: The PV prefix for the driver and plugins</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">*writer_factories</span></code>: Zero or more <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.ADWriterFactory" title="ophyd_async.epics.adcore.ADWriterFactory"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">adcore.ADWriterFactory</span></code></a> instances (e.g. <code class="docutils literal notranslate"><span class="pre">ADWriterFactory.hdf(path_provider)</span></code>); omit entirely to skip file writing</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">driver_suffix</span></code>: A PV suffix for the driver, defaulting to <code class="docutils literal notranslate"><span class="pre">&quot;cam1:&quot;</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">proc_suffix</span></code>: An optional PV suffix for a process plugin, which the detector creates with <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.plugins_with_proc" title="ophyd_async.epics.adcore.plugins_with_proc"><code class="xref myst py py-func docutils literal notranslate"><span class="pre">adcore.plugins_with_proc</span></code></a> and gives to its trigger logic</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">plugins</span></code>: An optional mapping of {<code class="docutils literal notranslate"><span class="pre">name</span></code>: <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPluginBaseIO" title="ophyd_async.epics.adcore.NDPluginBaseIO"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">adcore.NDPluginBaseIO</span></code></a>} for additional plugins</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plugins</span></code>: An optional mapping of {<code class="docutils literal notranslate"><span class="pre">name</span></code>: <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDPluginBaseIO" title="ophyd_async.epics.adcore.NDPluginBaseIO"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">adcore.NDPluginBaseIO</span></code></a>} for additional plugins. Use <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.find_proc_plugin" title="ophyd_async.epics.adcore.find_proc_plugin"><code class="xref myst py py-func docutils literal notranslate"><span class="pre">adcore.find_proc_plugin</span></code></a> to get the process plugin among them to give to your trigger logic: the <a class="reference internal" href="../_api/ophyd_async/ophyd_async.epics.adcore.html#ophyd_async.epics.adcore.NDProcessIO" title="ophyd_async.epics.adcore.NDProcessIO"><code class="xref myst py py-class docutils literal notranslate"><span class="pre">adcore.NDProcessIO</span></code></a> called <code class="docutils literal notranslate"><span class="pre">&quot;proc&quot;</span></code>, or failing that the first one, with a warning</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">config_sigs</span></code>: Additional signals to report in configuration (beyond the standard acquire_time and acquire_period)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>: An optional name for the device</p></li>
 <li><p>Any detector-specific override parameters for your trigger logic</p></li>
@@ -643,7 +642,6 @@ for rationale.</p>
 <span class="sd">    :param prefix: EPICS PV prefix for the detector</span>
 <span class="sd">    :param writer_factories: Factories for file writer plugins and their data logics</span>
 <span class="sd">    :param driver_suffix: Suffix for the driver PV, defaults to "cam1:"</span>
-<span class="sd">    :param proc_suffix: Suffix for the NDProcessIO plugin PV, if any, defaults to None</span>
 <span class="sd">    :param override_deadtime:</span>
 <span class="sd">        If provided, this value is used for deadtime instead of looking up</span>
 <span class="sd">        based on camera model.</span>
@@ -651,8 +649,9 @@ for rationale.</p>
 <span class="sd">        Camera input line to use for external triggers, defaults to `Line1`.</span>
 <span class="sd">        Any trigger source the camera supports may be given as a string.</span>
 <span class="sd">    :param plugins:</span>
-<span class="sd">        Additional areaDetector plugins to include. "proc" is reserved: use</span>
-<span class="sd">        proc_suffix instead.</span>
+<span class="sd">        Additional areaDetector plugins to include. The `NDProcessIO` called</span>
+<span class="sd">        "proc", or failing that the first one, is used to filter exposures into</span>
+<span class="sd">        collections.</span>
 <span class="sd">    :param config_sigs: Additional signals to include in configuration</span>
 <span class="sd">    :param name: Name for the detector device</span>
 <span class="sd">    """</span>
@@ -662,7 +661,6 @@ for rationale.</p>
         <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="o">*</span><span class="n">writer_factories</span><span class="p">:</span> <span class="n">ADWriterFactory</span><span class="p">,</span>
         <span class="n">driver_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cam1:"</span><span class="p">,</span>
-        <span class="n">proc_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">override_deadtime</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">trigger_source</span><span class="p">:</span> <span class="n">AravisTriggerSource</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">AravisTriggerSource</span><span class="o">.</span><span class="n">LINE1</span><span class="p">,</span>
         <span class="n">plugins</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">NDPluginBaseIO</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -670,7 +668,7 @@ for rationale.</p>
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">driver</span> <span class="o">=</span> <span class="n">AravisDriverIO</span><span class="p">(</span><span class="n">prefix</span> <span class="o">+</span> <span class="n">driver_suffix</span><span class="p">)</span>
-        <span class="n">plugins</span><span class="p">,</span> <span class="n">proc</span> <span class="o">=</span> <span class="n">plugins_with_proc</span><span class="p">(</span><span class="n">plugins</span><span class="p">,</span> <span class="n">prefix</span><span class="p">,</span> <span class="n">proc_suffix</span><span class="p">)</span>
+        <span class="n">proc</span> <span class="o">=</span> <span class="n">find_proc_plugin</span><span class="p">(</span><span class="n">plugins</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">driver</span><span class="p">,</span>
             <span class="n">prefix</span><span class="p">,</span>

@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.adcore._trigger_logic &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
+    <title>ophyd_async.epics.adcore._trigger_logic &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=64d00583"></script>
+    <script src="../../../../_static/documentation_options.js?v=43bf9217"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
   
   
 </a></div>
@@ -891,32 +891,43 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Prepare the AD process plugin for a given number of images to filter.</span>
 
+<span class="sd">    Filtering is disabled when num_filter == 1, in order to use the proc plugin in</span>
+<span class="sd">    passthrough mode with a minimal performance overhead.</span>
+
 <span class="sd">    :param process_plugin: The NDProcessIO plugin instance (optional)</span>
 <span class="sd">    :param num_filter: Number of images to filter (default: 1)</span>
 <span class="sd">    :param filter_type: Type of filter to apply (optional)</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">process_plugin</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="c1"># prepare() always calls this, so a single exposure needs no plugin</span>
         <span class="k">if</span> <span class="n">num_filter</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Process plugin must be provided to setup filtering!"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">num_filter</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="c1"># prepare() always calls this, so a single exposure needs to disable</span>
+            <span class="c1"># filtering to use the plugin in passthrough mode. Filtering even with a</span>
+            <span class="c1"># single image carries a heavy performance penalty.</span>
+            <span class="k">await</span> <span class="n">process_plugin</span><span class="o">.</span><span class="n">enable_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># Clear any already ingested frames</span>
+            <span class="k">await</span> <span class="n">process_plugin</span><span class="o">.</span><span class="n">reset_filter</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
 
-    <span class="c1"># Clear any already ingested frames</span>
-    <span class="k">await</span> <span class="n">process_plugin</span><span class="o">.</span><span class="n">reset_filter</span><span class="o">.</span><span class="n">trigger</span><span class="p">()</span>
+            <span class="c1"># By default, use whichever filter is configured in the IOC.</span>
+            <span class="k">if</span> <span class="n">filter_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">await</span> <span class="n">process_plugin</span><span class="o">.</span><span class="n">filter_type</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">filter_type</span><span class="p">)</span>
 
-    <span class="c1"># By default, use whichever filter is configured in the IOC.</span>
-    <span class="k">if</span> <span class="n">filter_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">await</span> <span class="n">process_plugin</span><span class="o">.</span><span class="n">filter_type</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">filter_type</span><span class="p">)</span>
-
-    <span class="c1"># Setup the plugin to perform filtering for the specified number of images</span>
-    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
-        <span class="n">process_plugin</span><span class="o">.</span><span class="n">num_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">num_filter</span><span class="p">),</span>
-        <span class="n">process_plugin</span><span class="o">.</span><span class="n">enable_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span>
-        <span class="n">process_plugin</span><span class="o">.</span><span class="n">auto_reset_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span>
-        <span class="n">process_plugin</span><span class="o">.</span><span class="n">data_type_out</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ADBaseDataType</span><span class="o">.</span><span class="n">AUTOMATIC</span><span class="p">),</span>
-        <span class="n">process_plugin</span><span class="o">.</span><span class="n">filter_callbacks</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">NDProcessFilterCallbacks</span><span class="o">.</span><span class="n">ARRAY_N_ONLY</span><span class="p">),</span>
-        <span class="n">process_plugin</span><span class="o">.</span><span class="n">enable_callbacks</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">EnableDisable</span><span class="o">.</span><span class="n">ENABLE</span><span class="p">),</span>
-    <span class="p">)</span></div>
+            <span class="c1"># Setup the plugin to perform filtering for the specified number of images,</span>
+            <span class="c1"># unless num_filter == 1, in which case filtering will be disabled.</span>
+            <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span>
+                <span class="n">process_plugin</span><span class="o">.</span><span class="n">num_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">num_filter</span><span class="p">),</span>
+                <span class="n">process_plugin</span><span class="o">.</span><span class="n">enable_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span>
+                <span class="n">process_plugin</span><span class="o">.</span><span class="n">auto_reset_filter</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span>
+                <span class="n">process_plugin</span><span class="o">.</span><span class="n">data_type_out</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ADBaseDataType</span><span class="o">.</span><span class="n">AUTOMATIC</span><span class="p">),</span>
+                <span class="n">process_plugin</span><span class="o">.</span><span class="n">filter_callbacks</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+                    <span class="n">NDProcessFilterCallbacks</span><span class="o">.</span><span class="n">ARRAY_N_ONLY</span>
+                <span class="p">),</span>
+                <span class="n">process_plugin</span><span class="o">.</span><span class="n">enable_callbacks</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">EnableDisable</span><span class="o">.</span><span class="n">ENABLE</span><span class="p">),</span>
+            <span class="p">)</span></div>
 
 
 

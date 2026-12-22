@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ophyd_async.epics.adcore._data_logic &#8212; ophyd-async 0.23.1.dev6+g54609a480 documentation</title>
+    <title>ophyd_async.epics.adcore._data_logic &#8212; ophyd-async 0.23.1.dev7+g24036097d documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../../_static/documentation_options.js?v=64d00583"></script>
+    <script src="../../../../_static/documentation_options.js?v=43bf9217"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -491,8 +491,8 @@ window.runMermaid = runMermaid;</script>
       
     
     
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
-    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev6+g54609a480 documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-light" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
+    <img src="../../../../_static/ophyd-async-logo.svg" class="logo__image only-dark pst-js-only" alt="ophyd-async 0.23.1.dev7+g24036097d documentation - Home"/>
   
   
 </a></div>
@@ -860,6 +860,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">ADFileWriteMode</span><span class="p">,</span>
     <span class="n">NDArrayBaseIO</span><span class="p">,</span>
     <span class="n">NDFileHDF5IO</span><span class="p">,</span>
+    <span class="n">NDFileJPEGIO</span><span class="p">,</span>
+    <span class="n">NDFileTIFFIO</span><span class="p">,</span>
     <span class="n">NDPluginBaseIO</span><span class="p">,</span>
     <span class="n">NDPluginFileIO</span><span class="p">,</span>
     <span class="n">NDPluginFileIOT</span><span class="p">,</span>
@@ -1307,7 +1309,7 @@ window.runMermaid = runMermaid;</script>
         <span class="o">|</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ADBaseIO</span><span class="p">],</span> <span class="n">NDArrayDescription</span><span class="p">]</span>
         <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">hinted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ADWriterFactory[NDPluginFileIO]"</span><span class="p">:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ADWriterFactory[NDFileJPEGIO]"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a factory for a JPEG file writer.</span>
 
 <span class="sd">        :param path_provider: Provides file path information for each acquisition.</span>
@@ -1324,7 +1326,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        :param hinted: Include the image in hints. Set False for BestEffortCallback.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">ADWriterFactory</span><span class="p">(</span>
-            <span class="n">writer_cls</span><span class="o">=</span><span class="n">NDPluginFileIO</span><span class="p">,</span>
+            <span class="n">writer_cls</span><span class="o">=</span><span class="n">NDFileJPEGIO</span><span class="p">,</span>
             <span class="n">writer_suffix</span><span class="o">=</span><span class="n">writer_suffix</span><span class="p">,</span>
             <span class="n">writer_name</span><span class="o">=</span><span class="n">writer_name</span><span class="p">,</span>
             <span class="n">datakey_suffix</span><span class="o">=</span><span class="n">datakey_suffix</span><span class="p">,</span>
@@ -1355,7 +1357,7 @@ window.runMermaid = runMermaid;</script>
         <span class="o">|</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">ADBaseIO</span><span class="p">],</span> <span class="n">NDArrayDescription</span><span class="p">]</span>
         <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">hinted</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ADWriterFactory[NDPluginFileIO]"</span><span class="p">:</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"ADWriterFactory[NDFileTIFFIO]"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a factory for a TIFF file writer.</span>
 
 <span class="sd">        :param path_provider: Provides file path information for each acquisition.</span>
@@ -1372,7 +1374,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        :param hinted: Include the image in hints. Set False for BestEffortCallback.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="n">ADWriterFactory</span><span class="p">(</span>
-            <span class="n">writer_cls</span><span class="o">=</span><span class="n">NDPluginFileIO</span><span class="p">,</span>
+            <span class="n">writer_cls</span><span class="o">=</span><span class="n">NDFileTIFFIO</span><span class="p">,</span>
             <span class="n">writer_suffix</span><span class="o">=</span><span class="n">writer_suffix</span><span class="p">,</span>
             <span class="n">writer_name</span><span class="o">=</span><span class="n">writer_name</span><span class="p">,</span>
             <span class="n">datakey_suffix</span><span class="o">=</span><span class="n">datakey_suffix</span><span class="p">,</span>
