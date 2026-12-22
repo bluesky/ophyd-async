@@ -54,35 +54,42 @@ async def prepare_filter(
 ) -> None:
     """Prepare the AD process plugin for a given number of images to filter.
 
-    A single image needs no filtering, so the plugin is left as it is. This
-    means a filter enabled for more images by an earlier call is not disabled.
+    Filtering is disabled when num_filter == 1, in order to use the proc plugin in
+    passthrough mode with a minimal performance overhead.
 
     :param process_plugin: The NDProcessIO plugin instance (optional)
     :param num_filter: Number of images to filter (default: 1)
     :param filter_type: Type of filter to apply (optional)
     """
-    # prepare() always calls this, so a single exposure leaves the plugin alone
-    if num_filter == 1:
-        return
+
     if process_plugin is None:
+        if num_filter == 1:
+            return
         raise ValueError("Process plugin must be provided to setup filtering!")
+    else:
+        if num_filter == 1:
+            # prepare() always calls this, so a single exposure needs to disable filtering
+            # to use the plugin in passthrough mode. Filtering even with a single image
+            # carries a heavy performance penalty.
+            await process_plugin.enable_filter.set(False)
+        else:
+            # Clear any already ingested frames
+            await process_plugin.reset_filter.trigger()
 
-    # Clear any already ingested frames
-    await process_plugin.reset_filter.trigger()
+            # By default, use whichever filter is configured in the IOC.
+            if filter_type is not None:
+                await process_plugin.filter_type.set(filter_type)
 
-    # By default, use whichever filter is configured in the IOC.
-    if filter_type is not None:
-        await process_plugin.filter_type.set(filter_type)
-
-    # Setup the plugin to perform filtering for the specified number of images
-    await asyncio.gather(
-        process_plugin.num_filter.set(num_filter),
-        process_plugin.enable_filter.set(True),
-        process_plugin.auto_reset_filter.set(True),
-        process_plugin.data_type_out.set(ADBaseDataType.AUTOMATIC),
-        process_plugin.filter_callbacks.set(NDProcessFilterCallbacks.ARRAY_N_ONLY),
-        process_plugin.enable_callbacks.set(EnableDisable.ENABLE),
-    )
+            # Setup the plugin to perform filtering for the specified number of images,
+            # unless num_filter == 1, in which case filtering will be disabled.
+            await asyncio.gather(
+                process_plugin.num_filter.set(num_filter),
+                process_plugin.enable_filter.set(True),
+                process_plugin.auto_reset_filter.set(True),
+                process_plugin.data_type_out.set(ADBaseDataType.AUTOMATIC),
+                process_plugin.filter_callbacks.set(NDProcessFilterCallbacks.ARRAY_N_ONLY),
+                process_plugin.enable_callbacks.set(EnableDisable.ENABLE),
+            )
 
 
 async def trigger_info_from_driver(
