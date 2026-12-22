@@ -686,6 +686,16 @@ async def test_tango_transport_put(tango_test_device):
 
 # --------------------------------------------------------------------
 @pytest.mark.asyncio
+async def test_tango_transport_put_to_a_command(tango_test_device):
+    """Send the value to the command and keep it as the last written value."""
+    source = get_full_attr_trl(tango_test_device, "echo")
+    transport = await make_backend(str, source)
+    await transport.put("hello")
+    assert await transport.proxies[source].get_w_value() == "hello"
+
+
+# --------------------------------------------------------------------
+@pytest.mark.asyncio
 async def test_tango_transport_get_datakey(tango_test_device):
     device_proxy = await DeviceProxy(tango_test_device)
     trl = get_full_attr_trl(tango_test_device, "limitedvalue")

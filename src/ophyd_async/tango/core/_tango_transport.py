@@ -593,9 +593,7 @@ class CommandProxy(TangoProxy):
         self._config = await self.device_proxy.get_command_config(self.name)  # type: ignore
 
     @ensure_proper_executor
-    async def put(  # type: ignore
-        self, value: object | None
-    ) -> Any:
+    async def put(self, value: object | None, timeout: float | None = None) -> Any:
         value = self._converter.write_value(value)
         try:
 
@@ -603,7 +601,7 @@ class CommandProxy(TangoProxy):
                 return await self._proxy.command_inout(self._name, value)
 
             task = asyncio.create_task(_put())
-            val = await asyncio.wait_for(task, timeout=None)
+            val = await asyncio.wait_for(task, timeout)
             self._last_w_value = value
             return self._converter.value(val)
         except DevFailed as de:
