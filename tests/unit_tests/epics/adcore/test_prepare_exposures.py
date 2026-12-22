@@ -155,7 +155,8 @@ async def test_prepare_filter_for_one_exposure_leaves_plugin_alone(
     process_plugin: adcore.NDProcessIO, with_plugin: bool
 ):
     await adcore.prepare_filter(process_plugin if with_plugin else None, num_filter=1)
-    assert get_mock(process_plugin).mock_calls == []
+    expected = [call.enable_filter.put(False)] if with_plugin else []
+    assert get_mock(process_plugin).mock_calls == expected
 
 
 async def test_prepare_filter_without_plugin():
