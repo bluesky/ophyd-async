@@ -204,9 +204,10 @@ class StandardReadable(
     # What contributes to each verb, gathered in parallel by the verb methods.
     # Immutable defaults to avoid accidental sharing between instances. A
     # subclass producing data from somewhere other than a registered child adds
-    # to these rather than overriding the verbs. Each registry is named after
-    # the method that gathers it, and each hook added to it is `__on_<method>`,
-    # name-mangled so mix-ins in one MRO never collide.
+    # to these rather than overriding the verbs, as `StandardDetector` does for
+    # its data logics. Each registry is named after the method that gathers it,
+    # and each hook added to it is `__on_<method>`, name-mangled so mix-ins in
+    # one MRO never collide.
     _read_funcs: tuple[Callable[[], Awaitable[dict[str, Reading]]], ...] = ()
     _describe_funcs: tuple[Callable[[], Awaitable[dict[str, DataKey]]], ...] = ()
     _read_configuration_funcs: tuple[

@@ -14,12 +14,14 @@ from ophyd_async.core import (
     SignalDatatypeT,
     SignalR,
     SignalRW,
+    StandardReadable,
     StrictEnum,
     SubsetEnum,
     SupersetEnum,
     TriggerableCommand,
     non_zero,
 )
+from ophyd_async.core import StandardReadableFormat as Format
 from ophyd_async.epics.core import (
     EpicsDevice,
     EpicsOptions,
@@ -186,7 +188,7 @@ class ADState(StrictEnum):
 ADBaseIOT = TypeVar("ADBaseIOT", bound="ADBaseIO")
 
 
-class ADBaseIO(NDArrayBaseIO):
+class ADBaseIO(StandardReadable, NDArrayBaseIO):
     """Base class from which areaDetector drivers are derived.
 
     This mirrors the interface provided by ADCore/db/ADBase.template.
@@ -197,10 +199,14 @@ class ADBaseIO(NDArrayBaseIO):
     compatibility with changes made in https://github.com/areaDetector/ADCore/blob/master/RELEASE.md#asynndarraydriver-addriver
     """
 
-    acquire_time: A[SignalRW[float], PvSuffix.rbv("AcquireTime")]
-    acquire_period: A[SignalRW[float], PvSuffix.rbv("AcquirePeriod")]
-    num_images: A[SignalRW[int], PvSuffix.rbv("NumImages")]
-    image_mode: A[SignalRW[ADImageMode], PvSuffix.rbv("ImageMode")]
+    acquire_time: A[SignalRW[float], PvSuffix.rbv("AcquireTime"), Format.CONFIG_SIGNAL]
+    acquire_period: A[
+        SignalRW[float], PvSuffix.rbv("AcquirePeriod"), Format.CONFIG_SIGNAL
+    ]
+    num_images: A[SignalRW[int], PvSuffix.rbv("NumImages"), Format.CONFIG_SIGNAL]
+    image_mode: A[
+        SignalRW[ADImageMode], PvSuffix.rbv("ImageMode"), Format.CONFIG_SIGNAL
+    ]
     detector_state: A[SignalR[ADState], PvSuffix("DetectorState_RBV")]
 
     # The following signals have been moved from NDArrayBaseIO for backwards
@@ -210,11 +216,13 @@ class ADBaseIO(NDArrayBaseIO):
     # There is no _RBV for this one
     wait_for_plugins: A[SignalRW[bool], PvSuffix("WaitForPlugins")]
 
-    manufacturer: A[SignalR[str], PvSuffix("Manufacturer_RBV")]
-    model: A[SignalR[str], PvSuffix("Model_RBV")]
-    serial_number: A[SignalR[str], PvSuffix("SerialNumber_RBV")]
-    sdk_version: A[SignalR[str], PvSuffix("SDKVersion_RBV")]
-    firmware_version: A[SignalR[str], PvSuffix("FirmwareVersion_RBV")]
+    manufacturer: A[SignalR[str], PvSuffix("Manufacturer_RBV"), Format.CONFIG_SIGNAL]
+    model: A[SignalR[str], PvSuffix("Model_RBV"), Format.CONFIG_SIGNAL]
+    serial_number: A[SignalR[str], PvSuffix("SerialNumber_RBV"), Format.CONFIG_SIGNAL]
+    sdk_version: A[SignalR[str], PvSuffix("SDKVersion_RBV"), Format.CONFIG_SIGNAL]
+    firmware_version: A[
+        SignalR[str], PvSuffix("FirmwareVersion_RBV"), Format.CONFIG_SIGNAL
+    ]
 
 
 # Classes for plugins
@@ -258,15 +266,17 @@ class NDPluginBaseIO(NDArrayBaseIO):
     disordered_arrays: A[SignalRW[int], PvSuffix.rbv("DisorderedArrays")]
 
 
-class NDROIIO(NDPluginBaseIO):
+class NDROIIO(StandardReadable, NDPluginBaseIO):
     """Plugin for taking a region of an NDArray.
 
     This mirrors the interface provided by ADCore/db/NDROI.template.
     See HTML docs at https://areadetector.github.io/areaDetector/ADCore/NDPluginROI.html
     """
 
-    size_x: A[SignalRW[int], PvSuffix.rbv("SizeX")]
-    size_y: A[SignalRW[int], PvSuffix.rbv("SizeY")]
+    min_x: A[SignalRW[int], PvSuffix.rbv("MinX"), Format.CONFIG_SIGNAL]
+    min_y: A[SignalRW[int], PvSuffix.rbv("MinY"), Format.CONFIG_SIGNAL]
+    size_x: A[SignalRW[int], PvSuffix.rbv("SizeX"), Format.CONFIG_SIGNAL]
+    size_y: A[SignalRW[int], PvSuffix.rbv("SizeY"), Format.CONFIG_SIGNAL]
     size_z: A[SignalRW[int], PvSuffix.rbv("SizeZ")]
 
     bin_x: A[SignalRW[int], PvSuffix.rbv("BinX")]
@@ -275,33 +285,31 @@ class NDROIIO(NDPluginBaseIO):
 
     name_: A[SignalRW[str], PvSuffix.rbv("Name")]
 
-    min_x: A[SignalRW[int], PvSuffix.rbv("MinX")]
-    min_y: A[SignalRW[int], PvSuffix.rbv("MinY")]
     min_z: A[SignalRW[int], PvSuffix.rbv("MinZ")]
 
-    auto_size_x: A[SignalRW[bool], PvSuffix.rbv("AutoSizeX")]
-    auto_size_y: A[SignalRW[bool], PvSuffix.rbv("AutoSizeY")]
-    auto_size_z: A[SignalRW[bool], PvSuffix.rbv("AutoSizeZ")]
+    auto_size_x: A[SignalRW[bool], PvSuffix.rbv("AutoSizeX"), Format.CONFIG_SIGNAL]
+    auto_size_y: A[SignalRW[bool], PvSuffix.rbv("AutoSizeY"), Format.CONFIG_SIGNAL]
+    auto_size_z: A[SignalRW[bool], PvSuffix.rbv("AutoSizeZ"), Format.CONFIG_SIGNAL]
 
     max_size_x: A[SignalR[int], PvSuffix("MaxSizeX_RBV")]
     max_size_y: A[SignalR[int], PvSuffix("MaxSizeY_RBV")]
     max_size_z: A[SignalR[int], PvSuffix("MaxSizeZ_RBV")]
 
-    reverse_x: A[SignalRW[bool], PvSuffix.rbv("ReverseX")]
-    reverse_y: A[SignalRW[bool], PvSuffix.rbv("ReverseY")]
-    reverse_z: A[SignalRW[bool], PvSuffix.rbv("ReverseZ")]
+    reverse_x: A[SignalRW[bool], PvSuffix.rbv("ReverseX"), Format.CONFIG_SIGNAL]
+    reverse_y: A[SignalRW[bool], PvSuffix.rbv("ReverseY"), Format.CONFIG_SIGNAL]
+    reverse_z: A[SignalRW[bool], PvSuffix.rbv("ReverseZ"), Format.CONFIG_SIGNAL]
 
-    enable_x: A[SignalRW[bool], PvSuffix.rbv("EnableX")]
-    enable_y: A[SignalRW[bool], PvSuffix.rbv("EnableY")]
-    enable_z: A[SignalRW[bool], PvSuffix.rbv("EnableZ")]
+    enable_x: A[SignalRW[bool], PvSuffix.rbv("EnableX"), Format.CONFIG_SIGNAL]
+    enable_y: A[SignalRW[bool], PvSuffix.rbv("EnableY"), Format.CONFIG_SIGNAL]
+    enable_z: A[SignalRW[bool], PvSuffix.rbv("EnableZ"), Format.CONFIG_SIGNAL]
 
-    enable_scale: A[SignalRW[bool], PvSuffix.rbv("EnableScale")]
+    enable_scale: A[SignalRW[bool], PvSuffix.rbv("EnableScale"), Format.CONFIG_SIGNAL]
     scale: A[SignalRW[float], PvSuffix.rbv("Scale")]
     data_type_out: A[SignalRW[ADBaseDataType], PvSuffix.rbv("DataTypeOut")]
-    collapse_dims: A[SignalRW[bool], PvSuffix.rbv("CollapseDims")]
+    collapse_dims: A[SignalRW[bool], PvSuffix.rbv("CollapseDims"), Format.CONFIG_SIGNAL]
 
 
-class NDStatsIO(NDPluginBaseIO):
+class NDStatsIO(StandardReadable, NDPluginBaseIO):
     """Plugin for computing statistics from an image or ROI within an image.
 
     This mirrors the interface provided by ADCore/db/NDStats.template.
@@ -309,21 +317,33 @@ class NDStatsIO(NDPluginBaseIO):
     """
 
     # Basic statistics
-    compute_statistics: A[SignalRW[bool], PvSuffix.rbv("ComputeStatistics")]
-    bgd_width: A[SignalRW[int], PvSuffix.rbv("BgdWidth")]
-    total: A[SignalR[float], PvSuffix("Total_RBV")]
-    mean_value: A[SignalR[float], PvSuffix("MeanValue_RBV")]
-    min_value: A[SignalR[float], PvSuffix("MinValue_RBV")]
-    max_value: A[SignalR[float], PvSuffix("MaxValue_RBV")]
+    compute_statistics: A[
+        SignalRW[bool], PvSuffix.rbv("ComputeStatistics"), Format.CONFIG_SIGNAL
+    ]
+    bgd_width: A[SignalRW[int], PvSuffix.rbv("BgdWidth"), Format.CONFIG_SIGNAL]
+    min_value: A[
+        SignalR[float], PvSuffix("MinValue_RBV"), Format.HINTED_UNCACHED_SIGNAL
+    ]
+    min_x: A[SignalR[float], PvSuffix("MinX_RBV"), Format.UNCACHED_SIGNAL]
+    min_y: A[SignalR[float], PvSuffix("MinY_RBV"), Format.UNCACHED_SIGNAL]
+    max_value: A[
+        SignalR[float], PvSuffix("MaxValue_RBV"), Format.HINTED_UNCACHED_SIGNAL
+    ]
+    max_x: A[SignalR[float], PvSuffix("MaxX_RBV"), Format.UNCACHED_SIGNAL]
+    max_y: A[SignalR[float], PvSuffix("MaxY_RBV"), Format.UNCACHED_SIGNAL]
+    mean_value: A[
+        SignalR[float], PvSuffix("MeanValue_RBV"), Format.HINTED_UNCACHED_SIGNAL
+    ]
     sigma: A[SignalR[float], PvSuffix("Sigma_RBV")]
+    total: A[SignalR[float], PvSuffix("Total_RBV"), Format.HINTED_UNCACHED_SIGNAL]
     net: A[SignalR[float], PvSuffix("Net_RBV")]
-    min_x: A[SignalR[float], PvSuffix("MinX_RBV")]
-    min_y: A[SignalR[float], PvSuffix("MinY_RBV")]
-    max_x: A[SignalR[float], PvSuffix("MaxX_RBV")]
-    max_y: A[SignalR[float], PvSuffix("MaxY_RBV")]
     # Centroid statistics
-    compute_centroid: A[SignalRW[bool], PvSuffix.rbv("ComputeCentroid")]
-    centroid_threshold: A[SignalRW[float], PvSuffix.rbv("CentroidThreshold")]
+    compute_centroid: A[
+        SignalRW[bool], PvSuffix.rbv("ComputeCentroid"), Format.CONFIG_SIGNAL
+    ]
+    centroid_threshold: A[
+        SignalRW[float], PvSuffix.rbv("CentroidThreshold"), Format.CONFIG_SIGNAL
+    ]
     centroid_total: A[SignalR[float], PvSuffix("CentroidTotal_RBV")]
     centroid_x: A[SignalR[float], PvSuffix("CentroidX_RBV")]
     centroid_y: A[SignalR[float], PvSuffix("CentroidY_RBV")]
@@ -337,11 +357,13 @@ class NDStatsIO(NDPluginBaseIO):
     eccentricity: A[SignalR[float], PvSuffix("Eccentricity_RBV")]
     orientation: A[SignalR[float], PvSuffix("Orientation_RBV")]
     # X and Y Profiles
-    compute_profiles: A[SignalRW[bool], PvSuffix.rbv("ComputeProfiles")]
+    compute_profiles: A[
+        SignalRW[bool], PvSuffix.rbv("ComputeProfiles"), Format.CONFIG_SIGNAL
+    ]
     profile_size_x: A[SignalR[int], PvSuffix("ProfileSizeX_RBV")]
     profile_size_y: A[SignalR[int], PvSuffix("ProfileSizeY_RBV")]
-    cursor_x: A[SignalRW[int], PvSuffix.rbv("CursorX")]
-    cursor_y: A[SignalRW[int], PvSuffix.rbv("CursorY")]
+    cursor_x: A[SignalRW[int], PvSuffix.rbv("CursorX"), Format.CONFIG_SIGNAL]
+    cursor_y: A[SignalRW[int], PvSuffix.rbv("CursorY"), Format.CONFIG_SIGNAL]
     profile_average_x: A[SignalR[Array1D[np.float64]], PvSuffix("ProfileAverageX_RBV")]
     profile_average_y: A[SignalR[Array1D[np.float64]], PvSuffix("ProfileAverageY_RBV")]
     profile_threshold_x: A[
@@ -359,54 +381,42 @@ class NDStatsIO(NDPluginBaseIO):
     profile_cursor_x: A[SignalR[Array1D[np.float64]], PvSuffix("ProfileCursorX_RBV")]
     profile_cursor_y: A[SignalR[Array1D[np.float64]], PvSuffix("ProfileCursorY_RBV")]
     # Array Histogram
-    compute_histogram: A[SignalRW[bool], PvSuffix.rbv("ComputeHistogram")]
-    hist_size: A[SignalRW[int], PvSuffix.rbv("HistSize")]
-    hist_min: A[SignalRW[float], PvSuffix.rbv("HistMin")]
-    hist_max: A[SignalRW[float], PvSuffix.rbv("HistMax")]
+    compute_histogram: A[
+        SignalRW[bool], PvSuffix.rbv("ComputeHistogram"), Format.CONFIG_SIGNAL
+    ]
+    hist_size: A[SignalRW[int], PvSuffix.rbv("HistSize"), Format.CONFIG_SIGNAL]
+    hist_min: A[SignalRW[float], PvSuffix.rbv("HistMin"), Format.CONFIG_SIGNAL]
+    hist_max: A[SignalRW[float], PvSuffix.rbv("HistMax"), Format.CONFIG_SIGNAL]
     hist_below: A[SignalR[int], PvSuffix("HistBelow_RBV")]
     hist_above: A[SignalR[int], PvSuffix("HistAbove_RBV")]
     hist_entropy: A[SignalR[float], PvSuffix("HistEntropy_RBV")]
     histogram: A[SignalR[Array1D[np.float64]], PvSuffix("Histogram_RBV")]
 
 
-class NDROIStatNIO(EpicsDevice):
+class NDROIStatNIO(StandardReadable, EpicsDevice):
     """Defines the parameters for a single ROI used for statistics calculation.
-
-    Each instance represents a single ROI, with attributes for its position
-    (min_x, min_y) and size (size_x, size_y), as well as a name and use status.
 
     This mirrors the interface provided by ADCore/db/NDROIStatN.template.
     See definition in ADApp/pluginSrc/NDPluginROIStat.h in https://github.com/areaDetector/ADCore.
-
-    Attributes:
-        name: The name of the ROI.
-        use: Flag indicating whether the ROI is used.
-        min_x: The start X-coordinate of the ROI.
-        min_y: The start Y-coordinate of the ROI.
-        size_x: The width of the ROI.
-        size_y: The height of the ROI.
-        min_value: Minimum count value in the ROI.
-        max_value: Maximum count value in the ROI.
-        mean_value: Mean counts value in the ROI.
-        total: Total counts in the ROI.
-        net: Net (background subtracted) counts in the ROI.
-        bgd_width: Width of the border used for background subtraction.
-        max_size_x: Maximum size of the ROI in X, from the input array.
-        max_size_y: Maximum size of the ROI in Y, from the input array.
-        reset: Reset the statistics of this ROI.
     """
 
     name_: A[SignalRW[str], PvSuffix("Name")]
-    use: A[SignalRW[bool], PvSuffix.rbv("Use")]
-    min_x: A[SignalRW[int], PvSuffix.rbv("MinX")]
-    min_y: A[SignalRW[int], PvSuffix.rbv("MinY")]
-    size_x: A[SignalRW[int], PvSuffix.rbv("SizeX")]
-    size_y: A[SignalRW[int], PvSuffix.rbv("SizeY")]
+    use: A[SignalRW[bool], PvSuffix.rbv("Use"), Format.CONFIG_SIGNAL]
+    min_x: A[SignalRW[int], PvSuffix.rbv("MinX"), Format.CONFIG_SIGNAL]
+    min_y: A[SignalRW[int], PvSuffix.rbv("MinY"), Format.CONFIG_SIGNAL]
+    size_x: A[SignalRW[int], PvSuffix.rbv("SizeX"), Format.CONFIG_SIGNAL]
+    size_y: A[SignalRW[int], PvSuffix.rbv("SizeY"), Format.CONFIG_SIGNAL]
     # stats
-    min_value: A[SignalR[float], PvSuffix("MinValue_RBV")]
-    max_value: A[SignalR[float], PvSuffix("MaxValue_RBV")]
-    mean_value: A[SignalR[float], PvSuffix("MeanValue_RBV")]
-    total: A[SignalR[float], PvSuffix("Total_RBV")]
+    min_value: A[
+        SignalR[float], PvSuffix("MinValue_RBV"), Format.HINTED_UNCACHED_SIGNAL
+    ]
+    max_value: A[
+        SignalR[float], PvSuffix("MaxValue_RBV"), Format.HINTED_UNCACHED_SIGNAL
+    ]
+    mean_value: A[
+        SignalR[float], PvSuffix("MeanValue_RBV"), Format.HINTED_UNCACHED_SIGNAL
+    ]
+    total: A[SignalR[float], PvSuffix("Total_RBV"), Format.HINTED_UNCACHED_SIGNAL]
     net: A[SignalR[float], PvSuffix("Net_RBV")]
     bgd_width: A[SignalRW[int], PvSuffix.rbv("BgdWidth")]
     max_size_x: A[SignalR[int], PvSuffix("MaxSizeX_RBV")]
