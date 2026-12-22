@@ -1,4 +1,7 @@
+from functools import cached_property
+
 from ophyd_async.core import (
+    DetectorLogic,
     PathProvider,
     SignalR,
     StandardDetector,
@@ -32,19 +35,23 @@ class EigerDetector(StandardDetector):
     ):
         self.pixel_mask = soft_signal_rw(str)
 
-        # Need to do this first so the type hints are filled in
-        connector = fastcs_connector(prefix, self)
-        self.add_detector_logics(
-            EigerTriggerLogic(self.detector),
-            EigerAcquireLogic(self.detector, self.arm_when_ready),
-            odin.OdinDataLogic(
-                path_provider=path_provider,
-                odin=self.od,
-                detector_bit_depth=self.detector.bit_depth_image,
-                pixel_mask=self.pixel_mask,
-            ),
-        )
-
+        connector = fastcs_connector(prefix)
+        self._path_provider = path_provider
         self.set_readable_format(self.pixel_mask, StandardReadableFormat.CONFIG_SIGNAL)
 
         super().__init__(name=name, connector=connector)
+
+    @cached_property
+    def logic(self) -> DetectorLogic:
+        return DetectorLogic(
+            trigger=EigerTriggerLogic(self.detector),
+            acquire=EigerAcquireLogic(self.detector, self.arm_when_ready),
+            data=[
+                odin.OdinDataLogic(
+                    path_provider=self._path_provider,
+                    odin=self.od,
+                    detector_bit_depth=self.detector.bit_depth_image,
+                    pixel_mask=self.pixel_mask,
+                )
+            ],
+        )

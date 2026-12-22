@@ -4,6 +4,7 @@
 
 ### Breaking changes
 
+- `ContAcqDetector` no longer takes `cb_suffix`. Pass the circular buffer plugin in `plugins` instead, such as `plugins={"cb": NDCircularBuffIO(prefix + "CB1:")}`. The `NDCircularBuffIO` called `"cb"` gates acquisition, or failing that the first `NDCircularBuffIO`, with a warning.
 - `StandardDetector` is now a `StandardReadable`: register the signals it reads or reports as configuration with `set_readable_format()`. `add_config_signals()` is deprecated, and a detector with no hinted fields reports `hints` as `{}`.
 - `DetectorTriggerLogic.config_sigs()` is removed, and a subclass defining it raises `TypeError`: `get_deadtime()` is given every configuration signal of the detector, so register a signal it needs as `CONFIG_SIGNAL`.
 - The `prepare_single` data logic tier is removed, with `ReadableDataProvider`, `SignalDataProvider` and `adcore.PluginSignalDataLogic`: register a plugin scalar such as `NDStatsIO.total` as `HINTED_SIGNAL` instead.
@@ -12,6 +13,20 @@
 - areaDetector detectors no longer take `proc_suffix`, and `plugins_with_proc` is replaced by `find_proc_plugin`. Pass the process plugin in `plugins` instead, such as `plugins={"proc": NDProcessIO(prefix + "PROC:")}`, which also lets it be an `NDProcessWithTIFFIO`. The `NDProcessIO` called `"proc"` is used to filter exposures into collections, or failing that the first `NDProcessIO`, with a warning.
 - `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
 - `walk_config_signals()` is removed: use `walk_readable_formats(device, [StandardReadableFormat.CONFIG_SIGNAL])`, whose keys are Devices (for dotted paths, filter `walk_devices()` by them). The `only_config` settings plans now cover only the readable tree, so a `StandardReadable` that is not registered with its parent contributes no configuration signals.
+- `StandardDetector` is now a `StandardFlyable` whose `logic` is a `DetectorLogic` holding the trigger, acquire and data logics (see ADR 0026): build it in a `logic` `@cached_property` rather than passing logics to `__init__()`. `add_detector_logics()` is removed; use `DetectorLogic.with_device()` for an ad-hoc detector.
+- `DetectorAcquireLogic.start_acquiring()` and `wait_for_idle()` become one `acquire()`, an async generator that starts acquiring, yields once armed, then waits until idle. It must clean up what it started if it is closed at its `yield`.
+- A data logic inherits `UnboundedDataLogic` and implements one `start_provider()`, replacing `prepare_unbounded()` (see ADR 0025). `prepare()` raises if two serving data logics make the same datakey.
+- `DataProvider`, the new base of `StreamableDataProvider`, has an abstract `start_new_resources(origin)`. `make_stream_docs(collections_written, collections_per_event)` becomes `make_stream_docs(index)` and `make_datakeys(collections_per_event)` becomes `make_datakeys()`. `StreamResourceDataProvider` also takes `collections_per_event`, and loses `last_emitted`.
+- A registered signal with the same name as a datakey a serving data provider makes is left out of `read()` and `describe()`, so the provider's data replaces it.
+- `StandardDetector.events_to_kickoff` is removed: `kickoff()` requests the whole prepared scan, and a second `kickoff()` needs a new `prepare()` (see ADR 0026).
+- `kickoff()` during or after a `StandardDetector.trigger()` raises `TransitionError`. After a failed `trigger()`, `unstage()` and `stage()` the detector before using it again.
+- `TriggerInfo.number_of_events` must be positive.
+- `TriggerInfo.collection_timeout` defaults to `None`, meaning one collection period plus `DEFAULT_TIMEOUT`, worked out at `prepare()`: code that read the computed default from a `TriggerInfo` gets `None`.
+- `adcore.ADWriterFactory` factories take `always_enable`, default `False`: a plugin whose `EnableCallbacks` is off at the first `prepare()` sits out until the next `stage()`. Pass `always_enable=True` to keep the HDF writer always on.
+- A flyer cannot be prepared again until its fly (or a detector's `trigger()`) has completed.
+- `adcore.ADHDFDataLogic` sets `NumFramesChunks`, `NumFramesFlush` and `NDAttributeChunk`, with 1 frame per chunk by default (see ADR 0027): an IOC with tuned values keeps them only with `calculate_chunking=False`.
+- A detector with an NDCodec plugin upstream of its HDF writer must pass `calculate_chunking=False` to `ADHDFDataLogic`, and set the IOC to 1 frame per chunk.
+- `PandaHDFDataLogic` writes 0.1 s instead of 0 to `DATA:FLUSH_PERIOD` when `TriggerInfo.flush_period` is 0.
 
 ### Migrating detectors
 
@@ -27,7 +42,7 @@ These names are removed with no deprecation period:
   ```
 
   For the old `hinted=False`, use `UNCACHED_SIGNAL`.
-- `SignalDataProvider` and `ReadableDataProvider`, with `DetectorDataLogic.prepare_single()`: a data logic that returned one from `prepare_single()` is deleted, and the signals it read are registered on the detector as above. `prepare_unbounded()` and `StreamableDataProvider` are unchanged.
+- `SignalDataProvider` and `ReadableDataProvider`, with `DetectorDataLogic.prepare_single()`: a data logic that returned one from `prepare_single()` is deleted, and the signals it read are registered on the detector as above.
 - `DetectorTriggerLogic.config_sigs()`: delete the method and register each signal it returned as configuration, on the detector or on the child that declares it. `get_deadtime()` still looks them up by signal.
 
   ```python
@@ -49,6 +64,9 @@ These names are removed with no deprecation period:
 - `walk_readable_formats(device, match, recurse_on_match)` returns the Devices below a Device in its readable tree whose format is in `match`, with their formats, following `CHILD` entries. With `recurse_on_match=False` it does not look below a matching `CHILD`, so `match=[StandardReadableFormat.CHILD]` finds the nearest readable children.
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
 - `NDProcessWithTIFFIO`, an `NDProcessIO` with the `NDFileTIFFIO` the IOC loads at `TIFF:` to read background and flat field files, as `tiff`.
+- `UnboundedDataLogic`, `DetectorLogic` and `DataProvider` in `ophyd_async.core`.
+- `TriggerInfo.flush_period`, the seconds between flushes of the data being written. `ADHDFDataLogic` sizes its HDF chunks from it (#1309).
+- A `StandardDetector` with no data logic can be kicked off.
 
 ### Changed
 
@@ -58,11 +76,15 @@ These names are removed with no deprecation period:
 ### Deprecated
 
 - `NDProcessIO(tiff_suffix=...)`: use `NDProcessWithTIFFIO` instead.
+- `TriggerInfo.exposure_timeout`: it has no effect, use `collection_timeout`.
 
 ### Fixed
 
+- With `OPHYD_ASYNC_PRESERVE_DETECTOR_STATE=YES` and a `livetime` of 0, the default `collection_timeout` allows for the exposure set on the hardware, instead of giving up after `DEFAULT_TIMEOUT`.
 - A `DeviceVector` or `DeviceMap` subclass can add children before calling `super().__init__()`.
 - A connector finds the entry type of a `DeviceVector` or `DeviceMap` subclass whose base is a generic subclass, such as `class Lasers(MyVector[Laser])`.
+- `unstage()` now cancels a running `StandardDetector.trigger()`, and closes an acquisition that an externally triggered `prepare()` armed and nothing ran.
+- A data provider carried over to the next `prepare()` no longer includes collections written before it in its first stream datum.
 
 ## [0.23.0] - 2026-12-11
 

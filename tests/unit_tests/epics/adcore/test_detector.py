@@ -1,6 +1,7 @@
 import pytest
 
 from ophyd_async.core import (
+    EnableDisable,
     StandardReadableFormat,
     StaticPathProvider,
     TriggerInfo,
@@ -97,6 +98,30 @@ def test_area_detector_rejects_duplicate_writer_names(
         )
 
 
+def test_plugin_named_like_a_factory_attribute_raises(
+    static_path_provider: StaticPathProvider,
+):
+    driver = adcore.ADBaseIO("PREFIX:DRV:")
+
+    with pytest.raises(ValueError, match=r"attribute 'stats'"):
+        adcore.AreaDetector(
+            driver,
+            "PREFIX:",
+            adcore.ADWriterFactory.hdf(static_path_provider, writer_name="stats"),
+            plugins={"stats": adcore.NDStatsIO("PREFIX:STATS:")},
+            name="det",
+        )
+
+
+def test_plugin_named_like_the_driver_raises():
+    driver = adcore.ADBaseIO("PREFIX:DRV:")
+
+    with pytest.raises(ValueError, match=r"attribute 'driver'"):
+        adcore.AreaDetector(
+            driver, plugins={"driver": adcore.NDStatsIO("PREFIX:S:")}, name="det"
+        )
+
+
 # ---------------------------------------------------------------------------
 # AreaDetector.get_plugin guards
 # ---------------------------------------------------------------------------
@@ -140,11 +165,11 @@ async def ad_with_stats_and_roi():
 
 
 # ---------------------------------------------------------------------------
-# get_ndarray_resource_info error paths
+# get_ndarray_shape_and_dtype error paths
 # ---------------------------------------------------------------------------
 
 
-async def test_get_ndarray_resource_info_undefined_datatype(
+async def test_get_ndarray_shape_and_dtype_undefined_datatype(
     static_path_provider: StaticPathProvider,
 ):
     async with init_devices(mock=True):
@@ -156,14 +181,15 @@ async def test_get_ndarray_resource_info_undefined_datatype(
         )
     set_mock_value(det.driver.data_type, adcore.ADBaseDataType.UNDEFINED)
     set_mock_value(det.get_plugin("hdf", adcore.NDFileHDF5IO).file_path_exists, True)
+    await det.stage()
     with pytest.raises(
         ValueError,
-        match=r"^mock\+ca://PREFIX:DRV:DataType_RBV is blank, this is not supported$",
+        match=r"^mock\+ca://PREFIX:DRV:DataType_RBV is blank, this is not supported",
     ):
         await det.prepare(TriggerInfo())
 
 
-async def test_get_ndarray_resource_info_unsupported_color_mode(
+async def test_get_ndarray_shape_and_dtype_unsupported_color_mode(
     static_path_provider: StaticPathProvider,
 ):
     async with init_devices(mock=True):
@@ -175,9 +201,10 @@ async def test_get_ndarray_resource_info_unsupported_color_mode(
         )
     set_mock_value(det.driver.color_mode, adcore.ADBaseColorMode.BAYER)
     set_mock_value(det.get_plugin("hdf", adcore.NDFileHDF5IO).file_path_exists, True)
+    await det.stage()
     with pytest.raises(
         RuntimeError,
-        match=r"^Unsupported ColorMode Bayer! Only Mono and RGB1 are supported\.$",
+        match=r"^Unsupported ColorMode Bayer! Only Mono and RGB1 are supported\.",
     ):
         await det.prepare(TriggerInfo())
 
@@ -216,3 +243,37 @@ def test_find_proc_plugin(
 def test_find_proc_plugin_rejects_proc_that_is_not_a_process_plugin():
     with pytest.raises(TypeError, match="plugins\\['proc'\\] must be an NDProcessIO"):
         adcore.find_proc_plugin({"proc": adcore.NDStatsIO("PREFIX:STATS:")})
+
+
+@pytest.mark.parametrize("cb_name", ["cb", "buffer"])
+async def test_cont_acq_detector_gates_with_the_cb_plugin_from_plugins(
+    cb_name: str, caplog: pytest.LogCaptureFixture
+):
+    cb = adcore.NDCircularBuffIO("PREFIX:BUF:")
+    async with init_devices(mock=True):
+        det = adcore.ContAcqDetector("PREFIX:", plugins={cb_name: cb})
+    set_mock_value(cb.enable_callbacks, EnableDisable.DISABLE)
+    await det.stage()
+    assert await cb.enable_callbacks.get_value() == EnableDisable.ENABLE
+    assert ("Call it 'cb'" in caplog.text) == (cb_name != "cb")
+
+
+@pytest.mark.parametrize(
+    "plugins, error, match",
+    [
+        (
+            {"cb": adcore.NDStatsIO("PREFIX:STAT:")},
+            TypeError,
+            r"plugins\['cb'\] must be an NDCircularBuffIO, got NDStatsIO",
+        ),
+        (
+            {"stats": adcore.NDStatsIO("PREFIX:STAT:")},
+            ValueError,
+            r"No NDCircularBuffIO in plugins",
+        ),
+        (None, ValueError, r"No NDCircularBuffIO in plugins"),
+    ],
+)
+def test_cont_acq_detector_needs_a_cb_plugin(plugins, error, match):
+    with pytest.raises(error, match=match):
+        adcore.ContAcqDetector("PREFIX:", plugins=plugins)

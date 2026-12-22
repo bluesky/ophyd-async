@@ -20,7 +20,9 @@ from ophyd_async.testing import wait_for_pending_wakeups
 @pytest.fixture
 async def cont_acq_detector() -> adcore.AreaDetector[adcore.ADBaseIO]:
     async with init_devices(mock=True):
-        det = adcore.ContAcqDetector(prefix="PREFIX:")
+        det = adcore.ContAcqDetector(
+            prefix="PREFIX:", plugins={"cb": adcore.NDCircularBuffIO("PREFIX:CB1:")}
+        )
 
     set_mock_value(
         det.driver.image_mode,
@@ -40,10 +42,11 @@ async def test_cont_acq_controller_invalid_trigger_mode(
     cont_acq_detector: adcore.AreaDetector[adcore.ADBaseIO],
 ):
     trigger_info = TriggerInfo(trigger=DetectorTrigger.EXTERNAL_EDGE)
+    await cont_acq_detector.stage()
     with pytest.raises(
         ValueError,
         match=re.escape(
-            "Trigger type DetectorTrigger.EXTERNAL_EDGE not supported by 'det', "
+            "Trigger type DetectorTrigger.EXTERNAL_EDGE not supported, "
             "supported types are: [INTERNAL]"
         ),
     ):
@@ -59,6 +62,7 @@ async def test_cont_acq_controller_not_in_continuous_mode(
     cont_acq_detector: adcore.AreaDetector[adcore.ADBaseIO],
 ):
     set_mock_value(cont_acq_detector.driver.image_mode, adcore.ADImageMode.SINGLE)
+    await cont_acq_detector.stage()
     with pytest.raises(RuntimeError, match=ERROR_MESSAGE):
         await cont_acq_detector.trigger()
 
@@ -67,6 +71,7 @@ async def test_cont_acq_controller_not_acquiring(
     cont_acq_detector: adcore.AreaDetector[adcore.ADBaseIO],
 ):
     set_mock_value(cont_acq_detector.driver.acquire, False)
+    await cont_acq_detector.stage()
     with pytest.raises(RuntimeError, match=ERROR_MESSAGE):
         await cont_acq_detector.trigger()
 
@@ -74,6 +79,7 @@ async def test_cont_acq_controller_not_acquiring(
 async def test_cont_acq_controller_invalid_exposure_time(
     cont_acq_detector: adcore.AreaDetector[adcore.ADBaseIO],
 ):
+    await cont_acq_detector.stage()
     with pytest.raises(
         ValueError,
         match=re.escape(
@@ -124,14 +130,17 @@ async def test_cont_acq_skips_dirty_frames(
     only subsequent frames are forwarded, and completion requires enough
     exposures for one collection, advancing the saved collection index by one.
     """
+    plugins: dict[str, adcore.NDPluginBaseIO] = {
+        "cb": adcore.NDCircularBuffIO("PREFIX:CB1:")
+    }
+    if proc_suffix:
+        plugins["proc"] = adcore.NDProcessIO("PREFIX:" + proc_suffix)
     async with init_devices(mock=True):
         det = adcore.ContAcqDetector(
             "PREFIX:",
             adcore.ADWriterFactory.hdf(static_path_provider),
-            plugins={"proc": adcore.NDProcessIO("PREFIX:" + proc_suffix)}
-            if proc_suffix
-            else None,
             num_frames_to_skip=num_frames_to_skip,
+            plugins=plugins,
         )
     cb = det.get_plugin("cb", adcore.NDCircularBuffIO)
     writer = det.get_plugin("hdf", adcore.NDFileHDF5IO)
@@ -295,3 +304,79 @@ async def test_cont_acq_requires_cb_fed_by_driver(
         match="CB plugin NDArrayPort is 'PROC1', but must be the driver port 'DRV1'",
     ):
         await cont_acq_detector.stage()
+
+
+@pytest.fixture
+async def cont_acq_hdf_detector(
+    static_path_provider: StaticPathProvider,
+) -> adcore.AreaDetector[adcore.ADBaseIO]:
+    async with init_devices(mock=True):
+        det = adcore.ContAcqDetector(
+            "PREFIX:",
+            adcore.ADWriterFactory.hdf(static_path_provider),
+            plugins={"cb": adcore.NDCircularBuffIO("PREFIX:CB1:")},
+        )
+    set_mock_value(det.driver.image_mode, adcore.ADImageMode.CONTINUOUS)
+    set_mock_value(det.driver.acquire_time, 0.8)
+    set_mock_value(det.driver.acquire_period, 1.0)
+    set_mock_value(det.driver.acquire, True)
+    set_mock_value(det.driver.array_size_x, 1024)
+    set_mock_value(det.driver.array_size_y, 768)
+    set_mock_value(det.get_plugin("hdf", adcore.NDFileHDF5IO).file_path_exists, True)
+    return det
+
+
+async def test_uc9_continuous_acquisition_step_then_fly_scan(
+    cont_acq_hdf_detector: adcore.AreaDetector[adcore.ADBaseIO],
+):
+    """Use case 9: the driver stays acquiring, the buffer captures N per trigger.
+
+    Streamable and unbounded: stream assets for step and fly, the buffer sized by
+    the prepare that precedes each.
+    """
+    det = cont_acq_hdf_detector
+    cb = det.get_plugin("cb", adcore.NDCircularBuffIO)
+    hdf = det.get_plugin("hdf", adcore.NDFileHDF5IO)
+    captured = 0
+
+    frames_per_capture = 0
+
+    def soft_trigger(value: bool) -> bool | None:
+        # Each soft trigger of the circular buffer writes this many frames,
+        # then the busy record resets
+        nonlocal captured
+        if value:
+            captured += frames_per_capture
+            set_mock_value(hdf.num_captured, captured)
+            return False
+        return None
+
+    callback_on_mock_put(cb.trigger_, soft_trigger)
+
+    # Step scan: two points of 2 frames each, one StreamResource
+    await det.stage()
+    frames_per_capture = 2
+    await det.prepare(TriggerInfo(collections_per_event=2))
+    await det.trigger()
+    await det.trigger()
+    assert await cb.post_count.get_value() == 2
+    docs = [doc async for doc in det.collect_asset_docs()]
+    assert [name for name, _ in docs] == [
+        "stream_resource",
+        "stream_datum",
+    ]
+    stream_datum = docs[1]
+    assert stream_datum[0] == "stream_datum"
+    assert stream_datum[1]["indices"] == {"start": 0, "stop": 2}
+
+    # Fly scan: 3 events of 2 frames, captured in one go
+    frames_per_capture = 6
+    await det.prepare(TriggerInfo(number_of_events=3, collections_per_event=2))
+    assert await cb.post_count.get_value() == 6
+    await det.kickoff()
+    await det.complete()
+    docs = [doc async for doc in det.collect_asset_docs()]
+    assert [d[1]["indices"] for d in docs if d[0] == "stream_datum"] == [
+        {"start": 2, "stop": 5}
+    ]
+    await det.unstage()

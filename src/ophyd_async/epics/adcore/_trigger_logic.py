@@ -2,13 +2,10 @@ import asyncio
 from dataclasses import dataclass
 
 from ophyd_async.core import (
-    DetectorTrigger,
+    DetectorTriggerLogic,
     EnableDisable,
     SignalR,
     TriggerInfo,
-)
-from ophyd_async.core import (
-    DetectorTriggerLogic as _DetectorTriggerLogic,
 )
 
 from ._io import (
@@ -93,35 +90,60 @@ async def prepare_filter(
             )
 
 
-async def trigger_info_from_driver(
-    num_images_signal: SignalR[int],
-    process_plugin: NDProcessIO | None = None,
-) -> TriggerInfo:
-    """Default TriggerInfo for AD detectors, reading num_images from the driver.
+async def _exposures_per_collection_from_filter(
+    process_plugin: NDProcessIO | None,
+) -> int:
+    """Read the exposures per collection from the process plugin's filter.
 
-    :param num_images_signal: SignalR for the number of images to acquire
-    :param process_plugin: Optional NDProcessIO plugin for exposures per collection
+    :param process_plugin: The NDProcessIO plugin instance, if any
+    :return: `num_filter` if the filter is enabled, otherwise 1
+    :raises ValueError: If the filter is enabled with `num_filter` below 1
     """
-    num_images = await num_images_signal.get_value()
-    exposures_per_collection = 1
+    if process_plugin is None or not await process_plugin.enable_filter.get_value():
+        return 1
+    num_filter = await process_plugin.num_filter.get_value()
+    if num_filter < 1:
+        raise ValueError(
+            f"{process_plugin.name}: filter enabled with "
+            f"num_filter={num_filter}, set it to 1 or more"
+        )
+    return num_filter
 
-    if process_plugin is not None and await process_plugin.enable_filter.get_value():
-        exposures_per_collection = await process_plugin.num_filter.get_value()
-        if exposures_per_collection < 1:
-            raise ValueError(
-                f"{process_plugin.name}: filter enabled with ",
-                f"num_filter={exposures_per_collection}, set it to 1 or more",
-            )
 
+async def trigger_info_from_driver(
+    driver: ADBaseIO,
+    process_plugin: NDProcessIO | None = None,
+    has_acquire_period: bool = True,
+    num_images_signal: SignalR[int] | None = None,
+) -> TriggerInfo:
+    """Read the default TriggerInfo for AD detectors back from the driver.
+
+    :param driver: The driver to read num_images, acquire_time and acquire_period from
+    :param process_plugin: The NDProcessIO plugin filtering exposures, if any
+    :param has_acquire_period:
+        Whether the detector has an acquire period. If not, it is not read back, so
+        the implicit prepare never writes it.
+    :param num_images_signal:
+        The signal holding the images per trigger, if not the driver's
+    """
+    images, livetime = await asyncio.gather(
+        (num_images_signal or driver.num_images).get_value(),
+        driver.acquire_time.get_value(),
+    )
+    period = await driver.acquire_period.get_value() if has_acquire_period else livetime
+    exposures_per_collection = await _exposures_per_collection_from_filter(
+        process_plugin
+    )
     return TriggerInfo(
-        collections_per_event=max(1, num_images // exposures_per_collection),
+        collections_per_event=max(1, images // exposures_per_collection),
         exposures_per_collection=exposures_per_collection,
-        trigger=DetectorTrigger.INTERNAL,
+        livetime=livetime,
+        deadtime=max(0.0, period - livetime),
     )
 
 
 @dataclass
-class ADContAcqTriggerLogic(_DetectorTriggerLogic):
+class ADContAcqTriggerLogic(DetectorTriggerLogic):
     driver: ADBaseIO
     cb_plugin: NDCircularBuffIO
     process_plugin: NDProcessIO | None
@@ -157,9 +179,9 @@ class ADContAcqTriggerLogic(_DetectorTriggerLogic):
         await prepare_filter(self.process_plugin, exposures_per_collection)
 
     async def default_trigger_info(self) -> TriggerInfo:
-        # Read post_count (not driver.num_images) because the CB plugin's
-        # post_count is what governs how many frames are buffered per trigger
-        # in continuous-acquisition mode, not the driver's num_images.
+        # The CB plugin's post_count sets the frames per trigger, not num_images
         return await trigger_info_from_driver(
-            self.cb_plugin.post_count, self.process_plugin
+            self.driver,
+            self.process_plugin,
+            num_images_signal=self.cb_plugin.post_count,
         )

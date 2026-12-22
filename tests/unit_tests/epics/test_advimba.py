@@ -8,6 +8,7 @@ from ophyd_async.core import (
     StaticPathProvider,
     TriggerInfo,
     callback_on_mock_put,
+    get_mock,
     init_devices,
     set_mock_value,
 )
@@ -77,6 +78,9 @@ async def test_prepare_external_level(
     expected_source: advimba.VimbaTriggerSource,
 ):
     test_advimba = await make_advimba(static_path_provider, **kwargs)
+    await test_advimba.stage()
+    # Only the calls after stage() are of interest
+    get_mock(test_advimba).reset_mock()
     await test_advimba.prepare(
         TriggerInfo(
             trigger=DetectorTrigger.EXTERNAL_LEVEL,
@@ -112,6 +116,9 @@ async def test_prepare_external_edge(
     expected_source: advimba.VimbaTriggerSource,
 ):
     test_advimba = await make_advimba(static_path_provider, **kwargs)
+    await test_advimba.stage()
+    # Only the calls after stage() are of interest
+    get_mock(test_advimba).reset_mock()
     await test_advimba.prepare(
         TriggerInfo(
             trigger=DetectorTrigger.EXTERNAL_EDGE,
@@ -136,6 +143,9 @@ async def test_prepare_external_edge(
 async def test_prepare_internal(
     test_advimba: advimba.VimbaDetector,
 ):
+    await test_advimba.stage()
+    # Only the calls after stage() are of interest
+    get_mock(test_advimba).reset_mock()
     await test_advimba.prepare(TriggerInfo(number_of_events=11))
     assert_has_calls(
         test_advimba.driver,

@@ -1,11 +1,14 @@
 from collections.abc import Mapping, Sequence
+from functools import cached_property
 from typing import Generic
 
 from ophyd_async.core import (
     DetectorAcquireLogic,
+    DetectorLogic,
     DetectorTriggerLogic,
     SignalR,
     StandardDetector,
+    UnboundedDataLogic,
     logger,
 )
 from ophyd_async.core import StandardReadableFormat as Format
@@ -38,11 +41,10 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
         self.driver = driver
         if plugins is not None:
             for plugin_name, plugin in plugins.items():
-                setattr(self, plugin_name, plugin)
-        if trigger_logic:
-            self.add_detector_logics(trigger_logic)
-        if acquire_logic:
-            self.add_detector_logics(acquire_logic)
+                self._set_unique(plugin_name, plugin)
+        self._trigger_logic = trigger_logic
+        self._acquire_logic = acquire_logic
+        data_logics: list[UnboundedDataLogic] = []
         if writer_factories:
             if prefix is None:
                 raise ValueError("prefix is required when writer_factories are given")
@@ -55,8 +57,9 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
             plugin_list = list(plugins.values()) if plugins else []
             for factory in writer_factories:
                 writer, data_logic = factory(prefix, driver, plugin_list)
-                setattr(self, factory.writer_name, writer)
-                self.add_detector_logics(data_logic)
+                self._set_unique(factory.writer_name, writer)
+                data_logics.append(data_logic)
+        self._data_logics = tuple(data_logics)
         # The driver is always wired up, so register it whole and let ADBaseIO
         # declare which of its signals are configuration. Plugins are
         # deliberately *not* registered: a detector normally carries far more
@@ -66,6 +69,22 @@ class AreaDetector(StandardDetector, Generic[ADBaseIOT]):
         for signal in config_sigs:
             self.set_readable_format(signal, Format.CONFIG_SIGNAL)
         super().__init__(name=name)
+
+    def _set_unique(self, attr: str, value: NDPluginBaseIO) -> None:
+        if attr in self.__dict__ or hasattr(type(self), attr):
+            raise ValueError(
+                f"Cannot add {type(value).__name__} as attribute '{attr}': "
+                f"{type(self).__name__} already has an attribute with that name"
+            )
+        setattr(self, attr, value)
+
+    @cached_property
+    def logic(self) -> DetectorLogic:
+        return DetectorLogic(
+            trigger=self._trigger_logic,
+            acquire=self._acquire_logic,
+            data=self._data_logics,
+        )
 
     def get_plugin(
         self, name: str, plugin_type: type[NDPluginBaseIOT] = NDPluginBaseIO
@@ -102,18 +121,41 @@ def find_proc_plugin(
     :returns: The process plugin, or None if there isn't one
     :raises TypeError: If the plugin called "proc" is not an `NDProcessIO`
     """
+    return _find_plugin(
+        plugins, NDProcessIO, "proc", "filter exposures into collections"
+    )
+
+
+def _find_plugin(
+    plugins: Mapping[str, NDPluginBaseIO] | None,
+    plugin_type: type[NDPluginBaseIOT],
+    name: str,
+    purpose: str,
+) -> NDPluginBaseIOT | None:
+    """Find the plugin called `name`, or failing that the first `plugin_type`.
+
+    :param plugins: The detector's plugins
+    :param plugin_type: The type of the plugin
+    :param name: The conventional name of the plugin
+    :param purpose: What the plugin is used to do, for the warning
+    :returns: The plugin, or None if there isn't one
+    :raises TypeError: If the plugin called `name` is not a `plugin_type`
+    """
     plugins = plugins or {}
-    if "proc" in plugins:
-        proc = plugins["proc"]
-        if not isinstance(proc, NDProcessIO):
-            msg = f"plugins['proc'] must be an NDProcessIO, got {type(proc).__name__}"
+    if name in plugins:
+        named = plugins[name]
+        if not isinstance(named, plugin_type):
+            msg = (
+                f"plugins['{name}'] must be an {plugin_type.__name__}, "
+                f"got {type(named).__name__}"
+            )
             raise TypeError(msg)
-        return proc
-    for name, plugin in plugins.items():
-        if isinstance(plugin, NDProcessIO):
+        return named
+    for other_name, plugin in plugins.items():
+        if isinstance(plugin, plugin_type):
             logger.warning(
-                f"No plugin called 'proc', so using plugins['{name}'] to filter "
-                "exposures into collections. Call it 'proc' to silence this warning"
+                f"No plugin called '{name}', so using plugins['{other_name}'] to "
+                f"{purpose}. Call it '{name}' to silence this warning"
             )
             return plugin
     return None
@@ -126,13 +168,13 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
     :param writer_factories: Factories for file writer plugins and their data logics
     :param driver_cls: IO class for the driver, defaults to ADBaseIO
     :param driver_suffix: Suffix for the driver PV, defaults to "cam1:"
-    :param cb_suffix: Suffix for the circular buffer plugin PV, defaults to "CB1:"
     :param num_frames_to_skip:
         Incoming frames to skip before each CB gate opening, defaults to 0
     :param plugins:
-        Additional areaDetector plugins to include. The `NDProcessIO` called
-        "proc", or failing that the first one, is used to filter exposures into
-        collections.
+        Additional areaDetector plugins to include. The `NDCircularBuffIO`
+        called "cb", or failing that the first one, gates acquisition. The
+        `NDProcessIO` called "proc", or failing that the first one, is used to
+        filter exposures into collections.
     :param config_sigs: Additional signals to include in configuration
     :param name: Name for the detector device
     """
@@ -143,14 +185,16 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
         *writer_factories: ADWriterFactory,
         driver_cls: type[ADBaseIOT] = ADBaseIO,
         driver_suffix: str = "cam1:",
-        cb_suffix: str = "CB1:",
         num_frames_to_skip: int = 0,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
         name: str = "",
     ) -> None:
         driver = driver_cls(prefix + driver_suffix)
-        cb_plugin = NDCircularBuffIO(prefix + cb_suffix)
+        cb_plugin = _find_plugin(plugins, NDCircularBuffIO, "cb", "gate acquisition")
+        if cb_plugin is None:
+            msg = "No NDCircularBuffIO in plugins, pass one as plugins['cb']"
+            raise ValueError(msg)
         proc = find_proc_plugin(plugins)
         super().__init__(
             driver,
@@ -158,7 +202,7 @@ class ContAcqDetector(AreaDetector[ADBaseIOT]):
             *writer_factories,
             acquire_logic=ADContAcqAcquireLogic(driver, cb_plugin, num_frames_to_skip),
             trigger_logic=ADContAcqTriggerLogic(driver, cb_plugin, proc),
-            plugins={**(plugins or {}), "cb": cb_plugin},
+            plugins=plugins,
             config_sigs=config_sigs,
             name=name,
         )

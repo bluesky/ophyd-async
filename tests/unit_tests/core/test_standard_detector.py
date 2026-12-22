@@ -1,4 +1,5 @@
 import asyncio
+import copy
 import re
 from collections.abc import Sequence
 from unittest.mock import ANY
@@ -8,19 +9,20 @@ import pytest
 
 from ophyd_async.core import (
     Array1D,
+    DataProvider,
     DetectorAcquireLogic,
-    DetectorDataLogic,
+    DetectorLogic,
     DetectorTrigger,
     DetectorTriggerLogic,
     Settings,
     SignalDict,
     SignalR,
-    StandardDetector,
     StandardReadable,
-    StreamableDataProvider,
     StreamResourceDataProvider,
     StreamResourceInfo,
+    TransitionError,
     TriggerInfo,
+    UnboundedDataLogic,
     soft_signal_r_and_setter,
     soft_signal_rw,
 )
@@ -116,11 +118,10 @@ class MockAcquireLogic(DetectorAcquireLogic):
     arm_count = 0
     disarm_count = 0
 
-    async def start_acquiring(self):
+    async def acquire(self):
         self.armed = True
         self.arm_count += 1
-
-    async def wait_for_idle(self):
+        yield
         await asyncio.sleep(0.001)
         self.armed = False
 
@@ -129,36 +130,52 @@ class MockAcquireLogic(DetectorAcquireLogic):
         self.disarm_count += 1
 
 
-class StreamableOnlyDataLogic(DetectorDataLogic):
+class StreamableOnlyDataLogic(UnboundedDataLogic[StreamResourceDataProvider]):
     """Produces only streamable (file-based) data."""
 
-    def __init__(self, tmp_path, datakey_suffix: str = ""):
+    def __init__(
+        self,
+        tmp_path,
+        datakey_suffix: str = "",
+        shape: tuple[int, ...] = (10, 15),
+        dtype_numpy: str = "|u1",
+    ):
         self.collections_written = soft_signal_rw(int)
         self.stop_count = 0
+        self.periods: list[float] = []
         self.tmp_path = tmp_path
         self.datakey_suffix = datakey_suffix
+        self.shape = shape
+        self.dtype_numpy = dtype_numpy
 
-    async def prepare_unbounded(self, datakey_name: str) -> StreamableDataProvider:
+    async def start_provider(
+        self,
+        name: str,
+        collections_per_event: int,
+        collection_period: float,
+        flush_period: float,
+    ) -> StreamResourceDataProvider:
+        self.periods.append(collection_period)
         resource = StreamResourceInfo(
-            data_key=datakey_name,
-            shape=(10, 15),
-            chunk_shape=(1, 10, 15),
-            dtype_numpy="|u1",
+            data_key=name + self.datakey_suffix,
+            shape=self.shape,
+            chunk_shape=(1, *self.shape),
+            dtype_numpy=self.dtype_numpy,
             parameters={"dataset": "/data"},
         )
-        provider = StreamResourceDataProvider(
+        return StreamResourceDataProvider(
             uri=f"file://localhost/{self.tmp_path.as_posix().lstrip('/')}/test.h5",
             resources=[resource],
             mimetype="application/x-hdf5",
             collections_written_signal=self.collections_written,
+            collections_per_event=collections_per_event,
         )
-        return provider
 
-    async def stop(self) -> None:
+    async def ensure_stopped(self) -> None:
         self.stop_count += 1
 
-    def get_hinted_fields(self, datakey_name: str) -> Sequence[str]:
-        return [datakey_name]
+    def get_hinted_fields(self, name: str) -> Sequence[str]:
+        return [name + self.datakey_suffix]
 
 
 async def test_stream_resource_data_provider_1d_single_collection_is_array():
@@ -175,9 +192,10 @@ async def test_stream_resource_data_provider_1d_single_collection_is_array():
         ],
         mimetype="application/x-hdf5",
         collections_written_signal=soft_signal_rw(int),
+        collections_per_event=1,
     )
 
-    assert await provider.make_datakeys(collections_per_event=1) == {
+    assert await provider.make_datakeys() == {
         "det-spectrum": {
             "dtype": "array",
             "dtype_numpy": "<f8",
@@ -186,6 +204,36 @@ async def test_stream_resource_data_provider_1d_single_collection_is_array():
             "source": "file://localhost/tmp/test.h5",
         }
     }
+
+
+async def test_stream_resource_data_provider_flushes_only_to_publish_new_collections():
+    written = soft_signal_rw(int)
+    flushed = soft_signal_rw(bool)
+    provider = StreamResourceDataProvider(
+        uri="file://localhost/tmp/test.h5",
+        resources=[
+            StreamResourceInfo(
+                data_key="det",
+                shape=(3,),
+                chunk_shape=(1, 3),
+                dtype_numpy="<f8",
+                parameters={"dataset": "/data"},
+            )
+        ],
+        mimetype="application/x-hdf5",
+        collections_written_signal=written,
+        collections_per_event=2,
+        flush_signal=flushed,
+    )
+
+    assert [doc async for doc in provider.make_stream_docs(0)] == []
+    assert await flushed.get_value() is False
+    assert len([doc async for doc in provider.make_stream_docs(1)]) == 2
+    assert await flushed.get_value() is True
+    await flushed.set(False)
+    # Nothing new since the last publish
+    assert [doc async for doc in provider.make_stream_docs(1)] == []
+    assert await flushed.get_value() is False
 
 
 # Parameterized Tests for Logic Combinations
@@ -216,9 +264,8 @@ async def test_get_trigger_deadtime(
     trigger_logic, expected_triggers, expected_deadtime
 ):
     """Test get_trigger_deadtime with various trigger logic implementations."""
-    det = StandardDetector()
-    if trigger_logic:
-        det.add_detector_logics(trigger_logic)
+    det = DetectorLogic(trigger=trigger_logic).with_device()
+    await det.stage()
     if isinstance(trigger_logic, DeadtimeTriggerLogic):
         # A logic that needs a signal declares it as configuration; the logic
         # no longer nominates signals separately
@@ -235,10 +282,9 @@ async def test_get_trigger_deadtime_with_settings():
     deadtime_signal = soft_signal_rw(float, 0.02)
 
     # Create detector with DeadtimeTriggerLogic
-    det = StandardDetector()
+    det = DetectorLogic(trigger=DeadtimeTriggerLogic(deadtime_signal)).with_device()
+    await det.stage()
     det.sig = deadtime_signal
-    tl = DeadtimeTriggerLogic(deadtime_signal)
-    det.add_detector_logics(tl)
     det.set_readable_format(deadtime_signal, Format.CONFIG_SIGNAL)
 
     # Verify initial deadtime from signal
@@ -267,9 +313,9 @@ async def test_get_trigger_deadtime_with_settings():
 )
 async def test_prepare_trigger_types(trigger_type):
     """Test each trigger type is properly delegated to trigger logic."""
-    det = StandardDetector()
     trigger_logic = AllTriggerTypesLogic()
-    det.add_detector_logics(trigger_logic)
+    det = DetectorLogic(trigger=trigger_logic).with_device()
+    await det.stage()
 
     trigger_info = TriggerInfo(
         trigger=trigger_type, livetime=0.5, deadtime=0.1, number_of_events=10
@@ -283,8 +329,8 @@ async def test_prepare_trigger_types(trigger_type):
 
 async def test_prepare_unsupported_trigger_type():
     """Test that preparing with unsupported trigger type raises error."""
-    det = StandardDetector()
-    det.add_detector_logics(JustInternalTriggerLogic())
+    det = DetectorLogic(trigger=JustInternalTriggerLogic()).with_device()
+    await det.stage()
 
     with pytest.raises(ValueError, match="Trigger type.*EXTERNAL_EDGE not supported"):
         await det.prepare(TriggerInfo(trigger=DetectorTrigger.EXTERNAL_EDGE))
@@ -321,9 +367,9 @@ async def test_trigger_info_calculations(
 @pytest.mark.parametrize("exposures_per_collection", [1, 2, 5, 10])
 async def test_exposures_per_collection(exposures_per_collection):
     """Test exposure averaging configuration."""
-    det = StandardDetector()
     tl = AveragingTriggerLogic()
-    det.add_detector_logics(tl)
+    det = DetectorLogic(trigger=tl).with_device()
+    await det.stage()
 
     await det.prepare(
         TriggerInfo(
@@ -338,8 +384,8 @@ async def test_exposures_per_collection(exposures_per_collection):
 
 async def test_exposures_per_collection_not_supported():
     """Test that exposures_per_collection > 1 fails without supporting logic."""
-    det = StandardDetector()
-    det.add_detector_logics(JustInternalTriggerLogic())  # Doesn't support averaging
+    det = DetectorLogic(trigger=JustInternalTriggerLogic()).with_device()
+    await det.stage()
 
     with pytest.raises(
         ValueError, match="Multiple exposures per collection not supported"
@@ -357,11 +403,11 @@ async def test_exposures_per_collection_not_supported():
 )
 async def test_arm_timing(trigger_type, arm_timing, tmp_path):
     """Verify detector is armed at the correct time based on trigger type."""
-    det = StandardDetector()
     tl = AllTriggerTypesLogic()
     al = MockAcquireLogic()
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(tl, al, dl)
+    det = DetectorLogic(trigger=tl, acquire=al, data=[dl]).with_device()
+    await det.stage()
 
     # Prepare the detector
     await det.prepare(TriggerInfo(trigger=trigger_type, number_of_events=2))
@@ -386,22 +432,36 @@ async def test_arm_timing(trigger_type, arm_timing, tmp_path):
         # External triggers should still be armed from prepare
         assert al.arm_count == 1
         assert al.armed is True
+    await det.unstage()
 
 
-async def test_trigger_arms_detector(tmp_path):
-    """Test that trigger() arms the detector when arm logic is present."""
-    det = StandardDetector()
+@pytest.mark.parametrize(
+    "trigger_type,arms_at_trigger",
+    [
+        (DetectorTrigger.INTERNAL, True),
+        (DetectorTrigger.EXTERNAL_EDGE, False),
+        (DetectorTrigger.EXTERNAL_LEVEL, False),
+    ],
+)
+async def test_trigger_arms_only_an_internally_triggered_detector(
+    trigger_type, arms_at_trigger, tmp_path
+):
+    """trigger() arms the detector, unless prepare() already did.
+
+    An externally triggered detector was armed by prepare() and is sitting
+    waiting on its trigger source, so arming it again would restart it.
+    """
     al = MockAcquireLogic()
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(JustInternalTriggerLogic(), al, dl)
+    det = DetectorLogic(
+        trigger=AllTriggerTypesLogic(), acquire=al, data=[dl]
+    ).with_device()
+    await det.stage()
 
-    await det.prepare(TriggerInfo())
+    await det.prepare(TriggerInfo(trigger=trigger_type))
+    assert al.arm_count == (0 if arms_at_trigger else 1)
+    assert al.armed is not arms_at_trigger
 
-    # Should not be armed yet
-    assert al.armed is False
-    assert al.arm_count == 0
-
-    # Trigger should arm it
     status = det.trigger()
     # Give it a moment to arm
     await wait_for_pending_wakeups()
@@ -413,11 +473,50 @@ async def test_trigger_arms_detector(tmp_path):
     await status
 
 
+class NoYieldAcquireLogic(MockAcquireLogic):
+    async def acquire(self):
+        return
+        yield
+
+
+@pytest.mark.parametrize("entry", ["trigger", "fly", "external_fly"])
+async def test_acquire_that_never_yields_raises(tmp_path, entry):
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det = DetectorLogic(
+        acquire=NoYieldAcquireLogic(), data=[dl], trigger=AllTriggerTypesLogic()
+    ).with_device("det")
+    await det.stage()
+    external = entry == "external_fly"
+    info = TriggerInfo(
+        trigger=DetectorTrigger.EXTERNAL_EDGE if external else DetectorTrigger.INTERNAL,
+        livetime=0.1,
+    )
+    with pytest.raises(
+        RuntimeError,
+        match=r"NoYieldAcquireLogic\.acquire\(\) finished without yielding",
+    ):
+        await det.prepare(info)
+        if entry == "trigger":
+            status = det.trigger()
+        else:
+            await det.kickoff()
+            status = det.complete()
+        await wait_for_pending_wakeups()
+        await dl.collections_written.set(1)
+        await status
+    # A failed trigger or fly keeps the context of its prepare(), so the data
+    # can still be described; an external one failed in prepare() itself
+    if external:
+        with pytest.raises(TransitionError, match="describe needs a successful"):
+            await det.describe()
+    else:
+        assert list(await det.describe()) == ["det"]
+
+
 async def test_arm_logic_called_on_stage():
     """Test that acquire logic is stopped on stage."""
-    det = StandardDetector()
     al = MockAcquireLogic()
-    det.add_detector_logics(al)
+    det = DetectorLogic(acquire=al).with_device()
 
     al.armed = True  # Simulate being armed
     await det.stage()
@@ -428,26 +527,26 @@ async def test_arm_logic_called_on_stage():
 
 async def test_describe_before_prepare_raises(tmp_path):
     """Test that describe() fails before prepare()."""
-    det = StandardDetector()
-    det.add_detector_logics(StreamableOnlyDataLogic(tmp_path))
+    det = DetectorLogic(data=[StreamableOnlyDataLogic(tmp_path)]).with_device()
+    await det.stage()
 
-    with pytest.raises(RuntimeError, match="Prepare not run"):
+    with pytest.raises(TransitionError, match="needs a successful prepare"):
         await det.describe()
 
 
 async def test_describe_collect_before_prepare_raises(tmp_path):
     """Test that describe_collect() fails before prepare()."""
-    det = StandardDetector()
-    det.add_detector_logics(StreamableOnlyDataLogic(tmp_path))
+    det = DetectorLogic(data=[StreamableOnlyDataLogic(tmp_path)]).with_device()
+    await det.stage()
 
-    with pytest.raises(RuntimeError, match="Prepare not run"):
+    with pytest.raises(TransitionError, match="needs a successful prepare"):
         await det.describe_collect()
 
 
 async def test_trigger_after_multi_event_prepare_raises():
     """Test that trigger() after prepare with multiple events fails."""
-    det = StandardDetector()
-    det.add_detector_logics(JustInternalTriggerLogic())
+    det = DetectorLogic(trigger=JustInternalTriggerLogic()).with_device()
+    await det.stage()
 
     await det.prepare(TriggerInfo(number_of_events=5))
 
@@ -460,15 +559,14 @@ async def test_preserve_detector_state_requires_default_trigger_info(
 ):
     """Test PRESERVE_DETECTOR_STATE=YES errors without default_trigger_info."""
     monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
-    det = StandardDetector(name="mydet")
+    det = DetectorLogic(trigger=AllTriggerTypesLogic()).with_device("mydet")
     # AllTriggerTypesLogic intentionally does not implement default_trigger_info
-    det.add_detector_logics(AllTriggerTypesLogic())
     await det.stage()
 
     with pytest.raises(
         RuntimeError,
-        match="OPHYD_ASYNC_PRESERVE_DETECTOR_STATE=YES is set but 'mydet' has no "
-        "default_trigger_info\\(\\)",
+        match="OPHYD_ASYNC_PRESERVE_DETECTOR_STATE=YES is set but the "
+        "trigger logic has no default_trigger_info\\(\\)",
     ):
         await det.trigger()
 
@@ -480,12 +578,12 @@ async def test_preserve_detector_state_no_trigger_logic_falls_back(
     trigger() silently falls back to a bare TriggerInfo() rather than raising.
     A detector with no trigger logic has no hardware state to preserve."""
     monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
-    det = StandardDetector(name="nodet")
+    det = DetectorLogic().with_device("nodet")
     await det.stage()
-    # Should not raise — no trigger logic means nothing to preserve
+    # Should not raise: no trigger logic means nothing to preserve
     await det.trigger()
-    assert det._prepare_ctx is not None
-    assert det._prepare_ctx.trigger_info == TriggerInfo()
+    # ...and it was prepared, implicitly
+    assert await det.describe() == {}
 
 
 async def test_preserve_detector_state_multi_collection_watcher_and_assets(
@@ -504,9 +602,10 @@ async def test_preserve_detector_state_multi_collection_watcher_and_assets(
             return TriggerInfo(collections_per_event=5)
 
     monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
-    det = StandardDetector(name="multidet")
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(MultiCollectionTriggerLogic(), dl)
+    det = DetectorLogic(trigger=MultiCollectionTriggerLogic(), data=[dl]).with_device(
+        "multidet"
+    )
     await det.stage()
 
     # Collect watcher updates via watch() callback
@@ -533,11 +632,6 @@ async def test_preserve_detector_state_multi_collection_watcher_and_assets(
     assert all(update["target"] == 5 for update in updates)
 
 
-@pytest.mark.xfail(
-    reason="collect_asset_docs() checks ``dl.collections_written`` again after "
-    "``trigger()``",
-    strict=True,
-)
 async def test_collect_asset_docs_uses_trigger_observed_event(
     tmp_path,
 ):
@@ -546,10 +640,12 @@ async def test_collect_asset_docs_uses_trigger_observed_event(
 
     It could be the case that ``dl.collections_written`` changes between ``trigger()``
     and ``collect_asset_docs``."""
-    det = StandardDetector(name="det")
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(JustInternalTriggerLogic(), dl)
-    await det.prepare(TriggerInfo(collections_per_event=5, exposure_timeout=0.1))
+    det = DetectorLogic(trigger=JustInternalTriggerLogic(), data=[dl]).with_device(
+        "det"
+    )
+    await det.stage()
+    await det.prepare(TriggerInfo(collections_per_event=5))
 
     status = det.trigger()
     await wait_for_pending_wakeups()
@@ -565,67 +661,93 @@ async def test_collect_asset_docs_uses_trigger_observed_event(
     assert stream_datum[1]["indices"] == {"start": 0, "stop": 1}
 
 
-async def test_trigger_times_out_on_collection_timeout(tmp_path):
-    det = StandardDetector(name="det")
-    det.add_detector_logics(
-        JustInternalTriggerLogic(), StreamableOnlyDataLogic(tmp_path)
-    )
-    await det.prepare(TriggerInfo(exposure_timeout=100, collection_timeout=0.1))
+class _LongExposureTriggerLogic(JustInternalTriggerLogic):
+    async def default_trigger_info(self) -> TriggerInfo:
+        return TriggerInfo(livetime=30.0)
+
+
+async def test_trigger_times_out_on_collection_timeout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+):
+    # An explicit timeout wins over a long exposure read back from the hardware
+    monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
+    det = DetectorLogic(
+        trigger=_LongExposureTriggerLogic(),
+        data=[StreamableOnlyDataLogic(tmp_path)],
+    ).with_device("det")
+    await det.stage()
+    await det.prepare(TriggerInfo(collection_timeout=0.1))
     with pytest.raises(TimeoutError):
         await det.trigger()
 
 
-async def test_kickoff_respects_prepare_bounds(tmp_path):
-    """Test that multiple kickoff() calls respect prepared bounds."""
-    det = StandardDetector()
-    tl = JustInternalTriggerLogic()
+async def test_collection_timeout_allows_for_hardware_livetime(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+):
+    monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
+    # Shrink the default so a timeout ignoring the hardware would expire here
+    monkeypatch.setattr("ophyd_async.core._detector.DEFAULT_TIMEOUT", 0.05)
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(tl, dl)
+    det = DetectorLogic(trigger=_LongExposureTriggerLogic(), data=[dl]).with_device(
+        "det"
+    )
+    await det.stage()
+    await det.prepare(TriggerInfo())
 
-    # Prepare for 5 events
+    status = det.trigger()
+    await asyncio.sleep(0.1)
+    assert not status.done
+
+    await dl.collections_written.set(1)
+    await wait_for_pending_wakeups()
+    assert status.done
+
+
+async def test_one_kickoff_per_prepare(tmp_path):
+    """A prepare serves one kickoff/complete cycle; the next needs a new prepare."""
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det = DetectorLogic(trigger=JustInternalTriggerLogic(), data=[dl]).with_device(
+        "foo"
+    )
+    await det.stage()
+
     await det.prepare(TriggerInfo(number_of_events=5))
-
-    # Update collections_written signal to simulate data being written
-
-    # First kickoff for 3 events
-    await det.events_to_kickoff.set(3)
     await det.kickoff()
-    await dl.collections_written.set(3)
 
-    # Second kickoff for 2 events should work (total = 5)
-    await det.events_to_kickoff.set(2)
-    await det.kickoff()
+    # A second kickoff without an intervening complete is rejected
+    with pytest.raises(RuntimeError, match="cannot go to FLYING from FLYING"):
+        await det.kickoff()
+
+    status = det.complete()
     await dl.collections_written.set(5)
+    await status
 
-    # Third kickoff should fail (would exceed 5)
-    await det.events_to_kickoff.set(1)
-    with pytest.raises(
-        RuntimeError,
-        match="Kickoff requested 5:6, but detector was only prepared up to 5",
-    ):
+    # ...and so is one after complete, until prepare() runs again
+    with pytest.raises(RuntimeError, match="cannot go to FLYING from FLOWN"):
         await det.kickoff()
 
 
-async def test_stage_resets_state():
-    """Test that stage() resets detector state."""
-    det = StandardDetector()
-    det.add_detector_logics(JustInternalTriggerLogic())
-
-    await det.prepare(TriggerInfo(number_of_events=5))
-    await det.events_to_kickoff.set(3)
-
-    # Stage should reset everything
+async def test_restage_resets_state():
+    """Test that unstage() then stage() resets detector state."""
+    det = DetectorLogic(trigger=JustInternalTriggerLogic()).with_device()
     await det.stage()
 
-    assert det._prepare_ctx is None
-    assert det._kickoff_ctx is None
-    assert await det.events_to_kickoff.get_value() == 0
+    await det.prepare(TriggerInfo(number_of_events=5))
+
+    # Restaging should reset everything
+    await det.unstage()
+    await det.stage()
+
+    with pytest.raises(TransitionError, match="describe needs a successful prepare"):
+        await det.describe()
+    with pytest.raises(TransitionError, match="cannot go to FLYING from STAGED"):
+        await det.kickoff()
 
 
 async def test_hints_from_single_data_logic(tmp_path):
     """Test that hints come from data logic."""
-    det = StandardDetector(name="bar")
-    det.add_detector_logics(StreamableOnlyDataLogic(tmp_path))
+    det = DetectorLogic(data=[StreamableOnlyDataLogic(tmp_path)]).with_device("bar")
+    await det.stage()
 
     await det.prepare(TriggerInfo())
 
@@ -634,10 +756,10 @@ async def test_hints_from_single_data_logic(tmp_path):
 
 async def test_hints_from_multiple_data_logics(tmp_path):
     """Test that hints are aggregated from multiple data logics."""
-    det = StandardDetector(name="bar")
     dl1 = StreamableOnlyDataLogic(tmp_path)
     dl2 = StreamableOnlyDataLogic(tmp_path, datakey_suffix="-extra")
-    det.add_detector_logics(dl1, dl2)
+    det = DetectorLogic(data=[dl1, dl2]).with_device("bar")
+    await det.stage()
 
     await det.prepare(TriggerInfo())
 
@@ -659,14 +781,13 @@ async def test_config_signals_in_describe_configuration(
     signal_type, initial_value, expected_dtype, expected_dtype_numpy, expected_shape
 ):
     """Test that added config signals appear in describe_configuration."""
-    det = StandardDetector()
+    det = DetectorLogic().with_device()
+    await det.stage()
     signal = soft_signal_rw(
         signal_type, initial_value=initial_value, name="test-config"
     )
     det.test_config = signal
     det.set_readable_format(signal, Format.CONFIG_SIGNAL)
-
-    await det.stage()
 
     # Check describe_configuration
     config_desc = await det.describe_configuration()
@@ -688,29 +809,12 @@ async def test_config_signals_in_describe_configuration(
     )
 
 
-async def test_kickoff_without_streamable_data_raises():
-    """Test that kickoff() without streamable data fails."""
-    det = StandardDetector(name="foo")
-    det.add_detector_logics(JustInternalTriggerLogic())
-
-    # A detector with no data logic can still be triggered for a step scan
-    await det.prepare(TriggerInfo())
-    await det.trigger()  # This works
-
-    # ...but there is nothing to collect, so it cannot be flown
-    await det.prepare(TriggerInfo(number_of_events=5))
-    with pytest.raises(
-        ValueError, match="Detector foo is not streamable, so cannot kickoff"
-    ):
-        await det.kickoff()
-
-
 async def test_streamable_supports_both_step_and_fly(tmp_path):
     """Test that streamable data logic supports both step and fly scanning."""
-    det = StandardDetector(name="foo")
     tl = JustInternalTriggerLogic()
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(tl, dl)
+    det = DetectorLogic(trigger=tl, data=[dl]).with_device("foo")
+    await det.stage()
 
     # Step scan should work
     status = det.trigger()
@@ -721,6 +825,7 @@ async def test_streamable_supports_both_step_and_fly(tmp_path):
     assert status.done
     assert status.success
     docs = [doc async for doc in det.collect_asset_docs()]
+    sr = docs[:1]
     assert docs == [
         (
             "stream_resource",
@@ -750,17 +855,21 @@ async def test_streamable_supports_both_step_and_fly(tmp_path):
     await det.prepare(TriggerInfo(number_of_events=5))
     await det.kickoff()
     status = det.complete()
-    # Check that setting collections written will only give the first 4
+    # Check that setting collections written will only give the first 4, in a
+    # new resource for the new prepare
     await dl.collections_written.set(5)
     docs = [doc async for doc in det.collect_asset_docs()]
-    assert docs == [
+    new_sr = docs[:1]
+    assert new_sr == [(name, {**doc, "uid": ANY}) for name, doc in sr]
+    assert new_sr[0][1]["uid"] != sr[0][1]["uid"]
+    assert docs[1:] == [
         (
             "stream_datum",
             {
                 "descriptor": "",
                 "indices": {"start": 1, "stop": 5},
                 "seq_nums": {"start": 0, "stop": 0},
-                "stream_resource": ANY,
+                "stream_resource": new_sr[0][1]["uid"],
                 "uid": ANY,
             },
         ),
@@ -786,7 +895,8 @@ async def test_streamable_supports_both_step_and_fly(tmp_path):
 
 async def test_read_returns_correct_values():
     """Test that read() returns the values of registered signals."""
-    det = StandardDetector(name="det")
+    det = DetectorLogic().with_device("det")
+    await det.stage()
     counts, _ = soft_signal_r_and_setter(int, 42, name="det-counts")
     det.counts = counts
     det.set_readable_format(counts, Format.HINTED_SIGNAL)
@@ -797,7 +907,8 @@ async def test_read_returns_correct_values():
 
 async def test_detector_with_no_logics():
     """Test that detector works with no logics for basic internal triggering."""
-    det = StandardDetector()
+    det = DetectorLogic().with_device()
+    await det.stage()
 
     # Should support only INTERNAL triggering
     triggers, deadtime = await det.get_trigger_deadtime()
@@ -806,57 +917,58 @@ async def test_detector_with_no_logics():
 
     # Can prepare with INTERNAL trigger but not external
     await det.prepare(TriggerInfo())
-
-    with pytest.raises(ValueError, match="Trigger type.*not supported"):
+    await det.trigger()
+    with pytest.raises(ValueError, match="Trigger type.*EXTERNAL_EDGE not supported"):
         await det.prepare(TriggerInfo(trigger=DetectorTrigger.EXTERNAL_EDGE))
 
 
-async def test_detector_without_trigger_logic_cannot_set_timing_or_exteral_triggering():
-    """Test that detector without trigger logic cannot set livetime/deadtime/trigger."""
-    det = StandardDetector(name="foo")
-    msg = "Detector foo has no trigger logic, so "
+@pytest.mark.parametrize(
+    "info",
+    [
+        TriggerInfo(livetime=0.5),
+        TriggerInfo(deadtime=0.1),
+        TriggerInfo(exposures_per_collection=2),
+    ],
+)
+async def test_detector_without_trigger_logic_cannot_set_timing(info: TriggerInfo):
+    det = DetectorLogic().with_device("foo")
+    await det.stage()
+    with pytest.raises(ValueError, match="No trigger logic, so cannot set livetime"):
+        await det.prepare(info)
 
-    with pytest.raises(ValueError, match=msg + "cannot set livetime or deadtime"):
+
+async def test_errors_from_logic_calls_keep_their_message():
+    det = DetectorLogic().with_device("foo")
+    await det.stage()
+    with pytest.raises(ValueError) as exc_info:
         await det.prepare(TriggerInfo(livetime=0.5))
-
-    with pytest.raises(ValueError, match=msg + "cannot set livetime or deadtime"):
-        await det.prepare(TriggerInfo(deadtime=0.1))
-
-
-async def test_cannot_add_two_trigger_logics():
-    """Test that adding two trigger logics raises an error."""
-    det = StandardDetector()
-    tl1 = JustInternalTriggerLogic()
-    tl2 = AllTriggerTypesLogic()
-
-    det.add_detector_logics(tl1)
-
-    with pytest.raises(RuntimeError, match="Detector already has trigger logic"):
-        det.add_detector_logics(tl2)
+    assert exc_info.value.args == (
+        "No trigger logic, so cannot set livetime or deadtime "
+        "or exposures_per_collection",
+    )
 
 
-async def test_cannot_add_two_arm_logics():
-    """Test that adding two acquire logics raises an error."""
-    det = StandardDetector()
-    al1 = MockAcquireLogic()
-    al2 = MockAcquireLogic()
-
-    det.add_detector_logics(al1)
-
-    with pytest.raises(RuntimeError, match="Detector already has acquire logic"):
-        det.add_detector_logics(al2)
+async def test_detector_logic_takes_keywords_only():
+    """Each logic's role is named, so none can be given positionally."""
+    with pytest.raises(TypeError, match="positional"):
+        DetectorLogic(JustInternalTriggerLogic())  # type: ignore[misc]
 
 
-async def test_add_unknown_logic_type_raises():
-    """Test that adding an unknown logic type raises TypeError."""
-    det = StandardDetector()
+async def test_copied_detector_logic_does_not_share_prepared_data(tmp_path):
+    """A copy made with copy.copy has its own prepared state."""
+    logic = DetectorLogic(
+        trigger=JustInternalTriggerLogic(), data=[StreamableOnlyDataLogic(tmp_path)]
+    )
+    det = logic.with_device("det")
+    copied = copy.copy(logic).with_device("copy")
+    await det.stage()
+    await copied.stage()
 
-    class UnknownLogic:
-        pass
+    await det.prepare(TriggerInfo())
 
-    with pytest.raises(TypeError, match="Unknown logic type"):
-        # deliberately wrong, tests the runtime check
-        det.add_detector_logics(UnknownLogic())  # pyright: ignore[reportArgumentType]
+    assert list(await det.describe()) == ["det"]
+    with pytest.raises(TransitionError, match="describe needs a successful prepare"):
+        await copied.describe()
 
 
 @pytest.mark.parametrize("initial_shutter_closed", [True, False])
@@ -877,18 +989,15 @@ async def test_ensure_ready_vs_ensure_stopped_hooks(initial_shutter_closed: bool
         async def ensure_ready(self):
             pass  # don't touch the shutter at stage time
 
-        async def start_acquiring(self):
+        async def acquire(self):
             self.shutter_closed = False  # open shutter when acquiring
-
-        async def wait_for_idle(self):
-            pass
+            yield
 
         async def ensure_stopped(self):
             self.shutter_closed = True  # close shutter at end of scan
 
-    det = StandardDetector()
     al = ShutterAcquireLogic(initial_shutter_closed)
-    det.add_detector_logics(al)
+    det = DetectorLogic(acquire=al).with_device()
 
     await det.stage()
     assert (
@@ -896,82 +1005,142 @@ async def test_ensure_ready_vs_ensure_stopped_hooks(initial_shutter_closed: bool
     )  # stage() must not touch the shutter
 
     await det.trigger()
-    assert al.shutter_closed is False  # start_acquiring() opens the shutter
+    assert al.shutter_closed is False  # acquire() opens the shutter
 
     await det.unstage()
     assert al.shutter_closed is True  # unstage() must close the shutter
 
 
-def test_data_logic_without_prepare_unbounded_cannot_be_instantiated():
-    class EmptyDataLogic(DetectorDataLogic):
-        pass
+@pytest.mark.parametrize(
+    "requested_livetime,default,expected_period",
+    [
+        # livetime unset -> resolved from the trigger logic's current state
+        (0.0, TriggerInfo(livetime=0.1, deadtime=0.02), 0.12),
+        # livetime given -> used as-is, no readback substitution
+        (0.05, TriggerInfo(livetime=0.1, deadtime=0.02), 0.05),
+        # livetime unset but trigger logic has nothing set -> stays 0
+        (0.0, TriggerInfo(), 0.0),
+    ],
+)
+async def test_prepare_resolves_zero_livetime_for_the_data_logic_period(
+    requested_livetime,
+    default,
+    expected_period,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+):
+    """A livetime of 0 is filled in from the trigger logic before sizing chunks.
 
-    with pytest.raises(TypeError, match="prepare_unbounded"):
-        EmptyDataLogic()  # type: ignore[abstract]
+    Only when hardware state is preserved: test_u12 in test_detector_use_cases
+    covers the variable being unset.
+    """
+    monkeypatch.setenv("OPHYD_ASYNC_PRESERVE_DETECTOR_STATE", "YES")
+
+    class PeriodTriggerLogic(DetectorTriggerLogic):
+        async def prepare_internal(self, num: int, livetime: float, deadtime: float):
+            pass
+
+        async def default_trigger_info(self) -> TriggerInfo:
+            return default
+
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det = DetectorLogic(trigger=PeriodTriggerLogic(), data=[dl]).with_device("foo")
+    await det.stage()
+
+    await det.prepare(
+        TriggerInfo(
+            number_of_events=1, collections_per_event=3, livetime=requested_livetime
+        )
+    )
+    assert dl.periods == [pytest.approx(expected_period)]
+
+
+async def test_data_logic_with_no_start_provider_raises():
+    """Test error when a DataLogic does not implement start_provider."""
+
+    class EmptyDataLogic(UnboundedDataLogic):
+        async def start_provider(self, *args, **kwargs):
+            return await super().start_provider(*args, **kwargs)  # type: ignore[safe-super]
+
+    det = DetectorLogic(data=[EmptyDataLogic()]).with_device()
+    await det.stage()
+
+    with pytest.raises(NotImplementedError):
+        await det.prepare(TriggerInfo())
 
 
 async def test_unstage_disarms_detector():
     """Test that unstage() calls disarm on the detector."""
-    det = StandardDetector()
     al = MockAcquireLogic()
-    det.add_detector_logics(al)
+    det = DetectorLogic(acquire=al).with_device()
+    await det.stage()
 
     al.armed = True
     await det.unstage()
 
-    assert al.disarm_count == 1
+    # Once on stage(), once on unstage()
+    assert al.disarm_count == 2
     assert al.armed is False
 
 
-async def test_prepare_stops_data_logic_when_recreating_providers(tmp_path):
-    """Test that prepare() calls stop() on data logic when recreating providers."""
-    det = StandardDetector(name="det")
+@pytest.mark.parametrize(
+    "second_collections_per_event,stops", [(2, 0), (3, 1)], ids=["kept", "remade"]
+)
+async def test_prepare_stops_data_logic_when_recreating_providers(
+    tmp_path, second_collections_per_event: int, stops: int
+):
+    """A streamable provider is kept while it would be made the same, else remade."""
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(JustInternalTriggerLogic(), dl)
+    det = DetectorLogic(trigger=JustInternalTriggerLogic(), data=[dl]).with_device(
+        "det"
+    )
+    await det.stage()
+    staged_stops = dl.stop_count
 
-    # First prepare with collections_per_event=2
-    await det.prepare(TriggerInfo(number_of_events=3, collections_per_event=2))
-    assert dl.stop_count == 0  # No stop on first prepare
+    await det.prepare(TriggerInfo(collections_per_event=2))
+    assert dl.stop_count == staged_stops  # No stop on first prepare
+    status = det.trigger()
+    await wait_for_pending_wakeups(raise_if_exceeded=False)
+    await dl.collections_written.set(2)
+    await status
 
-    # Second prepare with different collections_per_event triggers recreation
-    await det.prepare(TriggerInfo(number_of_events=3, collections_per_event=3))
-    assert dl.stop_count == 1  # stop() should have been called
+    await det.prepare(TriggerInfo(collections_per_event=second_collections_per_event))
+    assert dl.stop_count == staged_stops + stops
 
 
 async def test_different_collections_written_raises(tmp_path):
     """Test that different collections_written values from providers raises error."""
-    det = StandardDetector(name="det")
     dl1 = StreamableOnlyDataLogic(tmp_path)
-    dl2 = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(JustInternalTriggerLogic(), dl1, dl2)
-
-    await det.prepare(TriggerInfo(number_of_events=5))
-
-    # Set different collection counts for each data logic
+    dl2 = StreamableOnlyDataLogic(tmp_path, datakey_suffix="-2")
+    det = DetectorLogic(
+        trigger=JustInternalTriggerLogic(), data=[dl1, dl2]
+    ).with_device("det")
+    await det.stage()
+    # Neither start_provider() resets its count
     await dl1.collections_written.set(3)
     await dl2.collections_written.set(5)
 
-    # Should raise RuntimeError when collect_asset_docs tries to validate
     with pytest.raises(
-        RuntimeError,
+        TypeError,
         match=re.escape(
-            "Detectors have written different numbers of collections: {3, 5}"
+            "Differing numbers of collections written: "
+            "StreamableOnlyDataLogic[0] has 3, StreamableOnlyDataLogic[1] has 5"
         ),
     ):
-        await det.kickoff()
+        await det.prepare(TriggerInfo(number_of_events=5))
 
 
 async def test_data_logic_and_registered_signal(tmp_path):
     """A registered signal and a data logic both describe(), only one collects."""
-    det = StandardDetector(name="det")
+    det = DetectorLogic(
+        trigger=JustInternalTriggerLogic(), data=[StreamableOnlyDataLogic(tmp_path)]
+    ).with_device("det")
+    await det.stage()
     counts, _ = soft_signal_r_and_setter(int, 42, name="det-counts")
     det.counts = counts
     det.set_readable_format(counts, Format.HINTED_SIGNAL)
-    det.add_detector_logics(
-        JustInternalTriggerLogic(), StreamableOnlyDataLogic(tmp_path)
-    )
 
-    await det.prepare(TriggerInfo())
+    await det.prepare(TriggerInfo(number_of_events=3))
 
     # Should have data from the data logic and the registered signal
     description = await det.describe()
@@ -1002,20 +1171,24 @@ async def test_data_logic_and_registered_signal(tmp_path):
         },
     }
     # Should be able to do fly scanning (has streamable logic)
-    await det.prepare(TriggerInfo(number_of_events=3))
     await det.kickoff()
+    await det.unstage()
 
 
 async def test_collect_asset_docs_with_explicit_index(tmp_path):
     """Test collect_asset_docs() with explicitly provided index."""
-    det = StandardDetector(name="det")
     dl = StreamableOnlyDataLogic(tmp_path)
-    det.add_detector_logics(JustInternalTriggerLogic(), dl)
+    det = DetectorLogic(trigger=JustInternalTriggerLogic(), data=[dl]).with_device(
+        "det"
+    )
+    await det.stage()
 
     await det.prepare(TriggerInfo(number_of_events=5, collections_per_event=2))
+    await det.kickoff()
 
     # Collect with explicit index (not relying on get_index)
     docs = [doc async for doc in det.collect_asset_docs(index=3)]
+    await det.unstage()
 
     # Should emit docs for 3 events
     assert docs == [
@@ -1052,8 +1225,9 @@ async def test_child_readable_config_signals_in_describe_configuration():
     child.exposure = config_sig
     child.set_readable_format(config_sig, Format.CONFIG_SIGNAL)
 
-    det = StandardDetector(name="det")
+    det = DetectorLogic().with_device("det")
     det.child = child
+    await det.stage()
     det.set_readable_format(child, Format.CHILD)
 
     config = await det.describe_configuration()
@@ -1070,11 +1244,16 @@ async def test_child_readable_read_signals_in_read(tmp_path):
     child.counts = read_sig
     child.set_readable_format(read_sig, Format.HINTED_SIGNAL)
 
-    det = StandardDetector(name="det")
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det = DetectorLogic(data=[dl]).with_device("det")
     det.child = child
+    await det.stage()
     det.set_readable_format(child, Format.CHILD)
-    det.add_detector_logics(StreamableOnlyDataLogic(tmp_path))
     await det.prepare(TriggerInfo())
+    status = det.trigger()
+    await wait_for_pending_wakeups(raise_if_exceeded=False)
+    await dl.collections_written.set(1)
+    await status
 
     # The data logic describes its stream, the child describes its signal
     desc = await det.describe()
@@ -1093,10 +1272,10 @@ async def test_child_readable_hints_merged(tmp_path):
     child.intensity = hinted_sig
     child.set_readable_format(hinted_sig, Format.HINTED_SIGNAL)
 
-    det = StandardDetector(name="det")
+    det = DetectorLogic(data=[StreamableOnlyDataLogic(tmp_path)]).with_device("det")
     det.child = child
+    await det.stage()
     det.set_readable_format(child, Format.CHILD)
-    det.add_detector_logics(StreamableOnlyDataLogic(tmp_path))
 
     assert "fields" in det.hints
     assert "det-child-intensity" in det.hints["fields"]
@@ -1131,21 +1310,28 @@ async def test_trigger_logic_not_implemented_errors():
         await logic.prepare_exposures_per_collection(2)
 
 
-async def test_data_logic_defaults():
-    class MinimalDataLogic(DetectorDataLogic):
-        async def prepare_unbounded(self, datakey_name: str) -> StreamableDataProvider:
-            raise NotImplementedError
+async def test_data_logic_not_implemented_errors():
+    """Test NotImplementedError for unimplemented DetectorDataLogic methods."""
 
-    logic = MinimalDataLogic()
+    class Unbounded(UnboundedDataLogic[DataProvider]):
+        async def start_provider(self, *args, **kwargs):
+            return await super().start_provider(*args, **kwargs)  # type: ignore[safe-super]
 
+    with pytest.raises(NotImplementedError):
+        await Unbounded().start_provider("test", 1, 0, 0)
+    logic = Unbounded()
+
+    # These have default implementations, so should not raise
     assert logic.get_hinted_fields("test") == []
-    await logic.stop()  # The base stop does nothing
+    await logic.ensure_ready()
+    await logic.ensure_stopped()
 
 
 async def test_detector_readable_format_changes_at_runtime():
     # A StandardDetector is a StandardReadable, so a plugin signal can be moved
     # between configuration and hinted reads without redefining the Device.
-    det = StandardDetector(name="det")
+    det = DetectorLogic().with_device("det")
+    await det.stage()
     temperature, _ = soft_signal_r_and_setter(float, 20.0, name="temperature")
 
     det.temperature = temperature
@@ -1165,9 +1351,60 @@ async def test_detector_readable_format_changes_at_runtime():
 
 
 async def test_detector_add_config_signals_is_deprecated():
-    det = StandardDetector(name="det")
+    det = DetectorLogic().with_device("det")
+    await det.stage()
     signal, _ = soft_signal_r_and_setter(float, 1.0, name="sig")
     det.sig = signal
     with pytest.deprecated_call():
         det.add_config_signals(signal)
     assert set(await det.read_configuration()) == {signal.name}
+
+
+async def test_missing_attribute_raises_standard_attribute_error():
+    """__getattr__ falls through to a normal AttributeError for other names."""
+    det = DetectorLogic().with_device()
+    await det.stage()
+    with pytest.raises(
+        AttributeError,
+        match=r"object has no attribute 'does_not_exist'",
+    ):
+        det.does_not_exist  # noqa: B018  # pyright: ignore[reportAttributeAccessIssue]
+
+
+class _HangingLogic:
+    """A data logic whose start_provider never returns, recording if it runs."""
+
+    running = False
+
+    async def start_provider(self, *args, **kwargs):
+        self.running = True
+        try:
+            await asyncio.Event().wait()
+        finally:
+            self.running = False
+
+
+class _FailingLogic:
+    async def start_provider(self, *args, **kwargs):
+        raise ValueError("path does not exist")
+
+
+class HangingUnboundedLogic(_HangingLogic, UnboundedDataLogic): ...
+
+
+class FailingUnboundedLogic(_FailingLogic, UnboundedDataLogic): ...
+
+
+async def test_failed_start_provider_stops_the_others_starting():
+    """Nothing a failed prepare() started is still running after it raises."""
+    hanging_logic = HangingUnboundedLogic()
+    det = DetectorLogic(data=[hanging_logic, FailingUnboundedLogic()]).with_device(
+        "det"
+    )
+    await det.stage()
+
+    with pytest.raises(ValueError, match="path does not exist"):
+        await det.prepare(TriggerInfo())
+
+    assert not hanging_logic.running
+    await det.unstage()

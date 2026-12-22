@@ -41,9 +41,12 @@ To preserve hardware state in plans like [`bp.count`](#bluesky.plans.count) and
 [`bps.trigger_and_read`](#bluesky.plan_stubs.trigger_and_read) that call `trigger()`
 without a preceding `prepare()`, implement:
 - `default_trigger_info()` - Return the [](#TriggerInfo) to use for the implicit
-  prepare. For AD detectors call `await trigger_info_from_driver(self.driver.num_images)` to
-  read back the current `num_images` from the driver rather than resetting it to 1. You should also pass a process 
-  plugin to `trigger_info_from_driver()` if your detector uses one to produce multiple exposures per collection.
+  prepare. For AD detectors call `await trigger_info_from_driver(self.driver)` to
+  read back the current `num_images`, `acquire_time` and `acquire_period` from the
+  driver rather than resetting them. Also pass the process plugin,
+  `trigger_info_from_driver(self.driver, self.process_plugin)`, if your detector uses
+  one to produce multiple exposures per collection. If the detector has no acquire
+  period, also pass `has_acquire_period=False` so it is not read back and written.
 
 
 
@@ -64,8 +67,7 @@ For example, for ADAravis:
 ## Use ADAcquireLogic or create custom Acquire Logic
 
 Most areaDetectors can use the standard [](#adcore.ADAcquireLogic) which handles starting and stopping acquisition via the driver's `acquire` signal. If your detector requires custom acquisition behaviour (e.g., waiting for a specific ready signal), create a [](#DetectorAcquireLogic) subclass with:
-- `start_acquiring()` - Start acquisition
-- `wait_for_idle()` - Wait until acquisition is complete
+- `acquire()` - An async generator that starts acquisition, yields once armed, then waits until acquisition is complete
 - `ensure_stopped()` - Stop acquisition
 - `ensure_ready()` - (optional) Override if stage-time reset differs from `ensure_stopped`
 
@@ -93,7 +95,7 @@ For example, for ADAravis:
 
 The `AreaDetector` baseclass will:
 - Store the driver as `self.driver`
-- Call `add_detector_logics()` to register your trigger and acquire logic
+- Build a [](#DetectorLogic) from your trigger and acquire logic and return it from `logic`
 - Create and register a data logic for file writing for each factory in `writer_factories`
 - Add configuration signals (driver.acquire_time, driver.acquire_period, and any you specify)
 - Store any plugins as attributes on the detector
@@ -115,7 +117,7 @@ For example, for ADAravis:
 
 ## Add multiple data streams (optional)
 
-The composition-based architecture makes it possible to add multiple data outputs to a detector. After creating the detector, you can call `add_detector_logics()` to add additional data sources:
+The composition-based architecture makes it possible to give a detector several data outputs. Every [](#adcore.ADWriterFactory) factory takes `always_enable`: `False` (the default) follows the plugin's `EnableCallbacks` PV, so a data output whose plugin is off sits out and another can serve the scan, and `True` switches the plugin on at the start of a scan.
 
 ### Reading stats plugins alongside file writing
 A plugin scalar needs no data logic: a detector is a [](#StandardReadable), so register
@@ -125,7 +127,9 @@ the signal and it appears in `read()` alongside whatever the file writer produce
 from ophyd_async.core import StandardReadableFormat as Format
 
 stats = adcore.NDStatsIO("PREFIX:STATS:")
-det = adaravis.AravisDetector(prefix, path_provider, plugins={"stats": stats})
+det = adaravis.AravisDetector(
+    prefix, adcore.ADWriterFactory.hdf(path_provider), plugins={"stats": stats}
+)
 # Add stats total as a hinted signal in events
 det.set_readable_format(det.stats.total, Format.HINTED_UNCACHED_SIGNAL)
 ```
@@ -193,9 +197,9 @@ det = adcore.AreaDetector(
 
 The [](#adcore.ADContAcqTriggerLogic) will:
 - Validate that a requested exposure time matches the driver's current exposure time
-- Configure zero pre-trigger frames and the requested number of post-trigger frames, then arm circular buffer capture
+- Configure the requested number of post-trigger frames
 
-The [](#adcore.ADContAcqAcquireLogic) opens the circular buffer gate instead of starting the driver. Unstaging stops CB capture but leaves the driver acquiring continuously.
+The [](#adcore.ADContAcqAcquireLogic) does the rest of the circular buffer set-up in its `ensure_ready`, at `stage()`: it checks the circular buffer reads directly from the driver, switches it on, configures zero pre-trigger frames, then arms circular buffer capture. At each acquisition it opens the circular buffer gate instead of starting the driver. Unstaging stops CB capture but leaves the driver acquiring continuously.
 
 ### Skip dirty frames
 
