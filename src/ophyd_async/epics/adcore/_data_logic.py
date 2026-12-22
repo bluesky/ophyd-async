@@ -12,7 +12,6 @@ from ophyd_async.core import (
     EnableDisable,
     PathInfo,
     PathProvider,
-    SignalDataProvider,
     SignalR,
     StreamableDataProvider,
     StreamResourceDataProvider,
@@ -28,27 +27,13 @@ from ._io import (
     ADFileWriteMode,
     NDArrayBaseIO,
     NDFileHDF5IO,
+    NDFileJPEGIO,
+    NDFileTIFFIO,
     NDPluginBaseIO,
     NDPluginFileIO,
     NDPluginFileIOT,
 )
 from ._ndattribute import NDAttributeDataType, NDAttributePvDbrType
-
-
-@dataclass
-class PluginSignalDataLogic(DetectorDataLogic):
-    driver: ADBaseIO
-    signal: SignalR
-    hinted: bool = True
-
-    async def prepare_single(self, datakey_name: str) -> SignalDataProvider:
-        # Need to wait for all the plugins to have finished before we can read
-        # the plugin signal
-        await self.driver.wait_for_plugins.set(True)
-        return SignalDataProvider(self.signal)
-
-    def get_hinted_fields(self, datakey_name: str) -> Sequence[str]:
-        return [self.signal.name] if self.hinted else []
 
 
 @dataclass
@@ -432,7 +417,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         | Callable[[ADBaseIO], NDArrayDescription]
         | None = None,
         hinted: bool = True,
-    ) -> "ADWriterFactory[NDPluginFileIO]":
+    ) -> "ADWriterFactory[NDFileJPEGIO]":
         """Create a factory for a JPEG file writer.
 
         :param path_provider: Provides file path information for each acquisition.
@@ -449,7 +434,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         :param hinted: Include the image in hints. Set False for BestEffortCallback.
         """
         return ADWriterFactory(
-            writer_cls=NDPluginFileIO,
+            writer_cls=NDFileJPEGIO,
             writer_suffix=writer_suffix,
             writer_name=writer_name,
             datakey_suffix=datakey_suffix,
@@ -477,7 +462,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         | Callable[[ADBaseIO], NDArrayDescription]
         | None = None,
         hinted: bool = True,
-    ) -> "ADWriterFactory[NDPluginFileIO]":
+    ) -> "ADWriterFactory[NDFileTIFFIO]":
         """Create a factory for a TIFF file writer.
 
         :param path_provider: Provides file path information for each acquisition.
@@ -494,7 +479,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         :param hinted: Include the image in hints. Set False for BestEffortCallback.
         """
         return ADWriterFactory(
-            writer_cls=NDPluginFileIO,
+            writer_cls=NDFileTIFFIO,
             writer_suffix=writer_suffix,
             writer_name=writer_name,
             datakey_suffix=datakey_suffix,

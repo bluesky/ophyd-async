@@ -2,10 +2,63 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- `StandardDetector` is now a `StandardReadable`: register the signals it reads or reports as configuration with `set_readable_format()`. `add_config_signals()` is deprecated, and a detector with no hinted fields reports `hints` as `{}`.
+- `DetectorTriggerLogic.config_sigs()` is removed, and a subclass defining it raises `TypeError`: `get_deadtime()` is given every configuration signal of the detector, so register a signal it needs as `CONFIG_SIGNAL`.
+- The `prepare_single` data logic tier is removed, with `ReadableDataProvider`, `SignalDataProvider` and `adcore.PluginSignalDataLogic`: register a plugin scalar such as `NDStatsIO.total` as `HINTED_SIGNAL` instead.
+- The areaDetector driver and plugin classes declare their own read and configuration signals, so a plugin registered as a `CHILD` of an `AreaDetector` adds them to `read()` and `read_configuration()`.
+- `ADAcquireLogic` sets `WaitForPlugins` at `stage()`, from its new `wait_for_plugins` argument (default on), rather than `AreaDetector` hiding it.
+- areaDetector detectors no longer take `proc_suffix`, and `plugins_with_proc` is replaced by `find_proc_plugin`. Pass the process plugin in `plugins` instead, such as `plugins={"proc": NDProcessIO(prefix + "PROC:")}`, which also lets it be an `NDProcessWithTIFFIO`. The `NDProcessIO` called `"proc"` is used to filter exposures into collections, or failing that the first `NDProcessIO`, with a warning.
+- `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
+- `walk_config_signals()` is removed: use `walk_readable_formats(device, [StandardReadableFormat.CONFIG_SIGNAL])`, whose keys are Devices (for dotted paths, filter `walk_devices()` by them). The `only_config` settings plans now cover only the readable tree, so a `StandardReadable` that is not registered with its parent contributes no configuration signals.
+
+### Migrating detectors
+
+These names are removed with no deprecation period:
+
+- `adcore.PluginSignalDataLogic`: register the plugin signal on the detector. `ADAcquireLogic` already sets `WaitForPlugins`, which the data logic used to do.
+
+  ```python
+  # old
+  det.add_detector_logics(PluginSignalDataLogic(det.driver, det.stats.total))
+  # new
+  det.set_readable_format(det.stats.total, StandardReadableFormat.HINTED_UNCACHED_SIGNAL)
+  ```
+
+  For the old `hinted=False`, use `UNCACHED_SIGNAL`.
+- `SignalDataProvider` and `ReadableDataProvider`, with `DetectorDataLogic.prepare_single()`: a data logic that returned one from `prepare_single()` is deleted, and the signals it read are registered on the detector as above. `prepare_unbounded()` and `StreamableDataProvider` are unchanged.
+- `DetectorTriggerLogic.config_sigs()`: delete the method and register each signal it returned as configuration, on the detector or on the child that declares it. `get_deadtime()` still looks them up by signal.
+
+  ```python
+  # old
+  class MyTriggerLogic(DetectorTriggerLogic):
+      def config_sigs(self) -> set[SignalR]:
+          return {self.driver.model}
+
+  # new: declare it on the driver IO class...
+  model: A[SignalR[str], PvSuffix("Model_RBV"), StandardReadableFormat.CONFIG_SIGNAL]
+  # ...or register it on the detector
+  det.set_readable_format(det.driver.model, StandardReadableFormat.CONFIG_SIGNAL)
+  ```
+
 ### Added
 
+- `walk_devices(device, include_root=True)` also returns the root device under the path `""` if it is an instance of `match`, and with `recurse_on_match=False` stops there.
+- `ReadFormat` and `SignalFormat` name the `StandardReadableFormat`s that put a signal in `read()`, and that register a signal rather than a `CHILD` Device, as `Literal`s for type hints.
+- `walk_readable_formats(device, match, recurse_on_match)` returns the Devices below a Device in its readable tree whose format is in `match`, with their formats, following `CHILD` entries. With `recurse_on_match=False` it does not look below a matching `CHILD`, so `match=[StandardReadableFormat.CHILD]` finds the nearest readable children.
 - A `DeviceVector` or `DeviceMap` subclass that is also a `StandardReadable`, such as `class Writers(DeviceVector[Writer], StandardReadable)`, contributes each of its entries as `CHILD` after its own registered children, including entries a connector adds at connect. `set_readable_format()` on one of its entries raises `ValueError`, and a signal format for the container raises `TypeError`.
 - The EPICS and Tango demo point detectors have a `channel.total` Signal, the sum of the channel values, on a new `DemoPointDetectorChannels`: a `DeviceVector` of channels that is also a `StandardReadable` and an `EpicsDevice` (a `TangoDevice` for Tango), declaring `total` with a type hint. The sim point detector has the same on a new `SimPointDetectorChannels`, which is given its `total` soft signal, and `SimPointDetectorChannel` is now exported from `ophyd_async.sim`.
+- `NDProcessWithTIFFIO`, an `NDProcessIO` with the `NDFileTIFFIO` the IOC loads at `TIFF:` to read background and flat field files, as `tiff`.
+
+### Changed
+
+- `prepare_filter`, and so an areaDetector's `prepare()`, only disables filtering on the process plugin for 1 exposure per collection, rather than enabling it with a filter of 1, so the plugin passes every frame through without the overhead of filtering. This also turns off a filter an earlier `prepare()` enabled for more exposures.
+- `read_background_tiff_seq` and `read_flat_field_tiff_seq` move from `NDProcessIO` to `NDProcessWithTIFFIO`, as they do nothing without a TIFF plugin. `NDProcessIO` has no `tiff` child unless given the deprecated `tiff_suffix`.
+
+### Deprecated
+
+- `NDProcessIO(tiff_suffix=...)`: use `NDProcessWithTIFFIO` instead.
 
 ### Fixed
 
@@ -26,6 +79,7 @@
 - `walk_devices(device, match, recurse_on_match)` returns only the Devices that are instances of `match`, which defaults to `Device`. With `recurse_on_match=False` it does not look below a match, so `walk_devices(device, match=StandardReadable, recurse_on_match=False)` finds the nearest `StandardReadable`s.
 - `StandardReadable.set_readable_format()` changes what a child contributes to `read()`, `read_configuration()` and `hints` at runtime, like `Kind` in ophyd v1, and replaces the now deprecated `add_readables()`. `reset_readable_formats()` undoes these changes on a Device and every `StandardReadable` below it. `store_snapshot()` and `retrieve_snapshot()` save and restore every readable format, with the signal values, as a `DeviceSnapshot`, which resolves its paths against the Device when it is made. The `apply_snapshot()` plan applies one: `apply_readable_formats()` resets every `StandardReadable` in the tree to its construction defaults and sets the stored formats, then the settings are applied, or with `only_config=True` only those of configuration signals. A snapshot stores a child that was registered at construction and then removed as `null`, and leaves a child registered outside its owner out, so a snapshot stored before a child existed loads into a newer Device and keeps its default for it. `set_readable_format()` raises `TypeError` for a format that is not a `StandardReadableFormat` or `None`, and warns after construction if the child is not within the Device, as its format will not be stored.
 - `EigerDetectorIO.hv_reset` triggers an HV reset and waits up to `hv_reset_duration` plus `DEFAULT_TIMEOUT` for it to finish.
+- `set_mock_units()` accepts `None` to give a mock signal no units.
 - `AravisDetector` and `VimbaDetector` take a `trigger_source` argument, defaulting to `Line1`, so an external trigger can come from another camera input line. `AravisDetector` accepts any string, as the cameras support different sources.
 
 ### Deprecated
@@ -46,6 +100,10 @@
 
 - `init_devices()` no longer keeps the local variables of the function that called it alive after that function returns.
 
+### Fixed
+
+- `Motor` limit errors no longer show `None` as the units of a motor without units, and give the units of the upper dial limit.
+
 ## [0.22.0] - 2026-12-01
 
 ### Breaking changes
@@ -59,7 +117,7 @@
 - A flyer, including `SimMotor`, must be staged before `prepare()`; a verb called out of order raises `TransitionError`. Wrap `bp.fly` in `bpp.stage_wrapper`.
 - Staging an already-staged Standard device raises `TransitionError`.
 - A `set()` ended by `stop()` or a new `set()` raises `StoppedError`.
-- Renamed `MotorFlyCtx` to `MotorPrepareCtx`, `PmacFlyCtx`/`PmacPrepareContext` to `PmacPrepareCtx`, and `SimMotorMoveLogic` to `SimMotorLogic`.
+- Renamed `SimMotorMoveLogic` to `SimMotorLogic`.
 - `Motor.unstage()` always writes `.STOP` and waits for `.DMOV`.
 
 ### Added

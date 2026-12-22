@@ -1,6 +1,7 @@
 import pytest
 
 from ophyd_async.core import (
+    StandardReadableFormat,
     StaticPathProvider,
     TriggerInfo,
     init_devices,
@@ -28,10 +29,12 @@ def test_writer_image_hints(static_path_provider: StaticPathProvider, factory, h
         plugins={"stats": stats},
         name="det",
     )
-    assert det.hints == {"fields": ["det-image"] if hinted else []}
-    det.add_detector_logics(adcore.PluginSignalDataLogic(driver, stats.total))
+    # No hinted fields means no hints at all
+    assert det.hints == ({"fields": ["det-image"]} if hinted else {})
+    det.set_readable_format(stats.total, StandardReadableFormat.HINTED_SIGNAL)
+    # Readable-format signals are hinted ahead of the data logics' fields
     assert det.hints == {
-        "fields": (["det-image"] if hinted else []) + ["det-stats-total"]
+        "fields": ["det-stats-total"] + (["det-image"] if hinted else [])
     }
 
 
@@ -179,9 +182,37 @@ async def test_get_ndarray_resource_info_unsupported_color_mode(
         await det.prepare(TriggerInfo())
 
 
-@pytest.mark.parametrize("proc_suffix", [None, "PROC:"])
-def test_plugins_proc_is_reserved_for_proc_suffix(proc_suffix: str | None):
-    with pytest.raises(ValueError, match=r"Pass proc_suffix to add a process plugin"):
-        adcore.plugins_with_proc(
-            {"proc": adcore.NDProcessIO("PREFIX:PROC:")}, "PREFIX:", proc_suffix
-        )
+@pytest.mark.parametrize(
+    "plugin_classes, expected_name, warning",
+    [
+        ({}, None, None),
+        ({"stats": adcore.NDStatsIO}, None, None),
+        ({"proc2": adcore.NDProcessIO, "proc": adcore.NDProcessIO}, "proc", None),
+        (
+            {
+                "stats": adcore.NDStatsIO,
+                "proc2": adcore.NDProcessWithTIFFIO,
+                "proc3": adcore.NDProcessIO,
+            },
+            "proc2",
+            "using plugins['proc2'] to filter exposures into collections. "
+            "Call it 'proc' to silence this warning",
+        ),
+    ],
+)
+def test_find_proc_plugin(
+    plugin_classes: dict[str, type[adcore.NDPluginBaseIO]],
+    expected_name: str | None,
+    warning: str | None,
+    caplog: pytest.LogCaptureFixture,
+):
+    plugins = {name: cls(f"PREFIX:{name}:") for name, cls in plugin_classes.items()}
+    proc = adcore.find_proc_plugin(plugins)
+    assert proc is (plugins[expected_name] if expected_name else None)
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert warnings == ([f"No plugin called 'proc', so {warning}"] if warning else [])
+
+
+def test_find_proc_plugin_rejects_proc_that_is_not_a_process_plugin():
+    with pytest.raises(TypeError, match="plugins\\['proc'\\] must be an NDProcessIO"):
+        adcore.find_proc_plugin({"proc": adcore.NDStatsIO("PREFIX:STATS:")})

@@ -26,7 +26,7 @@ from .adcore import (
     AreaDetector,
     NDPluginBaseIO,
     NDProcessIO,
-    plugins_with_proc,
+    find_proc_plugin,
     prepare_exposures,
     prepare_filter,
     trigger_info_from_driver,
@@ -101,9 +101,6 @@ class VimbaTriggerLogic(DetectorTriggerLogic):
     override_deadtime: float | None = None
     trigger_source: VimbaTriggerSource = VimbaTriggerSource.LINE1
 
-    def config_sigs(self) -> set[SignalR]:
-        return {self.driver.model}
-
     def get_deadtime(self, config_values: SignalDict) -> float:
         return get_camera_deadtime(
             model=config_values[self.driver.model],
@@ -154,10 +151,10 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
         based on camera model.
     :param trigger_source:
         Camera input line to use for external triggers, defaults to `Line1`.
-    :param proc_suffix: If provided, an NDProcessIO plugin is created at this suffix
     :param plugins:
-        Additional areaDetector plugins to include. "proc" is reserved: use
-        proc_suffix instead.
+        Additional areaDetector plugins to include. The `NDProcessIO` called
+        "proc", or failing that the first one, is used to filter exposures into
+        collections.
     :param config_sigs: Additional signals to include in configuration
     :param name: Name for the detector device
     """
@@ -169,13 +166,12 @@ class VimbaDetector(AreaDetector[VimbaDriverIO]):
         driver_suffix="cam1:",
         override_deadtime: float | None = None,
         trigger_source: VimbaTriggerSource = VimbaTriggerSource.LINE1,
-        proc_suffix: str | None = None,
         plugins: dict[str, NDPluginBaseIO] | None = None,
         config_sigs: Sequence[SignalR] = (),
         name: str = "",
     ) -> None:
         driver = VimbaDriverIO(prefix + driver_suffix)
-        plugins, proc = plugins_with_proc(plugins, prefix, proc_suffix)
+        proc = find_proc_plugin(plugins)
         super().__init__(
             driver,
             prefix,
