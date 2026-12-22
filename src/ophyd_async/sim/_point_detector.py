@@ -37,6 +37,15 @@ class SimPointDetectorChannel(StandardReadable):
         super().__init__(name)
 
 
+class SimPointDetectorChannels(StandardReadable, DeviceVector[SimPointDetectorChannel]):
+    """The channels of `SimPointDetector`, plus the total of their values."""
+
+    def __init__(self, total_signal: SignalR[int], name: str = "") -> None:
+        with self.add_children_as_readables(Format.UNCACHED_SIGNAL):
+            self.total = total_signal
+        super().__init__(name=name)
+
+
 class SimPointDetector(StandardReadable):
     """Simalutes a point detector with multiple channels."""
 
@@ -52,13 +61,15 @@ class SimPointDetector(StandardReadable):
         self._value_signals = dict(
             soft_signal_r_and_setter(int) for _ in range(num_channels)
         )
+        total_signal, self._set_total = soft_signal_r_and_setter(int)
         with self.add_children_as_readables():
-            self.channel = DeviceVector(
-                {
-                    i + 1: SimPointDetectorChannel(value_signal)
-                    for i, value_signal in enumerate(self._value_signals)
-                }
-            )
+            self.channel = SimPointDetectorChannels(total_signal)
+        self.channel.update(
+            {
+                i + 1: SimPointDetectorChannel(value_signal)
+                for i, value_signal in enumerate(self._value_signals)
+            }
+        )
         super().__init__(name=name)
 
     async def _update_values(self, acquire_time: float):
@@ -76,14 +87,18 @@ class SimPointDetector(StandardReadable):
             relative_time = time.monotonic() - start
             await asyncio.sleep(update_time - relative_time)
             # Update the channel value
+            values = []
             for i, channel in self.channel.items():
                 high_energy = modes[channel] == EnergyMode.HIGH
                 point = self.pattern_generator.generate_point(i, high_energy)
-                setter = self._value_signals[channel.value]
-                setter(int(point * 10000 * update_time))
+                value = int(point * 10000 * update_time)
+                self._value_signals[channel.value](value)
+                values.append(value)
+            self._set_total(sum(values))
 
     @AsyncStatus.wrap
     async def trigger(self):
         for setter in self._value_signals.values():
             setter(0)
+        self._set_total(0)
         await self._update_values(await self.acquire_time.get_value())
