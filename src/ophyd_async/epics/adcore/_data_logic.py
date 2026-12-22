@@ -27,6 +27,8 @@ from ._io import (
     ADFileWriteMode,
     NDArrayBaseIO,
     NDFileHDF5IO,
+    NDFileJPEGIO,
+    NDFileTIFFIO,
     NDPluginBaseIO,
     NDPluginFileIO,
     NDPluginFileIOT,
@@ -415,7 +417,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         | Callable[[ADBaseIO], NDArrayDescription]
         | None = None,
         hinted: bool = True,
-    ) -> "ADWriterFactory[NDPluginFileIO]":
+    ) -> "ADWriterFactory[NDFileJPEGIO]":
         """Create a factory for a JPEG file writer.
 
         :param path_provider: Provides file path information for each acquisition.
@@ -432,7 +434,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         :param hinted: Include the image in hints. Set False for BestEffortCallback.
         """
         return ADWriterFactory(
-            writer_cls=NDPluginFileIO,
+            writer_cls=NDFileJPEGIO,
             writer_suffix=writer_suffix,
             writer_name=writer_name,
             datakey_suffix=datakey_suffix,
@@ -460,7 +462,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         | Callable[[ADBaseIO], NDArrayDescription]
         | None = None,
         hinted: bool = True,
-    ) -> "ADWriterFactory[NDPluginFileIO]":
+    ) -> "ADWriterFactory[NDFileTIFFIO]":
         """Create a factory for a TIFF file writer.
 
         :param path_provider: Provides file path information for each acquisition.
@@ -477,7 +479,7 @@ class ADWriterFactory(Generic[NDPluginFileIOT]):
         :param hinted: Include the image in hints. Set False for BestEffortCallback.
         """
         return ADWriterFactory(
-            writer_cls=NDPluginFileIO,
+            writer_cls=NDFileTIFFIO,
             writer_suffix=writer_suffix,
             writer_name=writer_name,
             datakey_suffix=datakey_suffix,

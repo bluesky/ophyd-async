@@ -107,7 +107,7 @@ def adsim(RE: RunEngine, shared_tmp_path: Path) -> AreaDetector:
             f"{prefix}-DI-CAM-01:",
             adcore.ADWriterFactory.hdf(provider, writer_suffix="HDF5:"),
             driver_suffix="DET:",
-            plugins={"proc1": process_plugin},
+            plugins={"proc": process_plugin},
         )
 
     return adsim

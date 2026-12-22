@@ -128,7 +128,9 @@ async def test_cont_acq_skips_dirty_frames(
         det = adcore.ContAcqDetector(
             "PREFIX:",
             adcore.ADWriterFactory.hdf(static_path_provider),
-            proc_suffix=proc_suffix,
+            plugins={"proc": adcore.NDProcessIO("PREFIX:" + proc_suffix)}
+            if proc_suffix
+            else None,
             num_frames_to_skip=num_frames_to_skip,
         )
     cb = det.get_plugin("cb", adcore.NDCircularBuffIO)
