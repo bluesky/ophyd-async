@@ -85,6 +85,7 @@ class EpicsTestCaDevice(EpicsDevice):
     enum_str_fallback: A[SignalRW[str], PvSuffix("enum_str_fallback")]
     bool_unnamed: A[SignalRW[bool], PvSuffix("bool_unnamed")]
     partialint: A[SignalRW[int], PvSuffix("partialint")]
+    partialfloat: A[SignalRW[float], PvSuffix("partialfloat")]
     lessint: A[SignalRW[int], PvSuffix("lessint")]
     uint8a: A[SignalRW[Array1D[np.uint8]], PvSuffix("uint8a")]
     int16a: A[SignalRW[Array1D[np.int16]], PvSuffix("int16a")]

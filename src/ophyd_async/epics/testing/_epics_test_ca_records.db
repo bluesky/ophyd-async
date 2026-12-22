@@ -72,6 +72,21 @@ record(ao, "$(device)float_prec_1") {
   field(PINI, "YES")
 }
 
+record(ao, "$(device)partialfloat") {
+  field(PREC, "1")
+  field(EGU, "mm")
+  field(HHSV, "MAJOR") # HIHI is alarm (LOLO unset -> nan)
+  field(LSV, "MINOR") # LOW is warning (HIGH unset -> nan)
+  field(HOPR, "100")
+  field(HIHI, "98")
+  field(DRVH, "90")
+  field(DRVL, "10")
+  field(LOW, "5")
+  field(LOPR, "0")
+  field(VAL, "42.5")
+  field(PINI, "YES")
+}
+
 record(stringout, "$(device)str") {
   field(VAL, "hello")
   field(PINI, "YES")
@@ -343,6 +358,14 @@ record("*", "$(device)partialint") {
     info(Q:group, {
         "$(device)PVI": {
             "value.partialint.rw": {"+channel": "NAME", "+type": "plain"}
+        }
+    })
+}
+
+record("*", "$(device)partialfloat") {
+    info(Q:group, {
+        "$(device)PVI": {
+            "value.partialfloat.rw": {"+channel": "NAME", "+type": "plain"}
         }
     })
 }
