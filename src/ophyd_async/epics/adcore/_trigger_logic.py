@@ -61,16 +61,15 @@ async def prepare_filter(
     :param num_filter: Number of images to filter (default: 1)
     :param filter_type: Type of filter to apply (optional)
     """
-
     if process_plugin is None:
         if num_filter == 1:
             return
         raise ValueError("Process plugin must be provided to setup filtering!")
     else:
         if num_filter == 1:
-            # prepare() always calls this, so a single exposure needs to disable filtering
-            # to use the plugin in passthrough mode. Filtering even with a single image
-            # carries a heavy performance penalty.
+            # prepare() always calls this, so a single exposure needs to disable
+            # filtering to use the plugin in passthrough mode. Filtering even with a
+            # single image carries a heavy performance penalty.
             await process_plugin.enable_filter.set(False)
         else:
             # Clear any already ingested frames
@@ -87,7 +86,9 @@ async def prepare_filter(
                 process_plugin.enable_filter.set(True),
                 process_plugin.auto_reset_filter.set(True),
                 process_plugin.data_type_out.set(ADBaseDataType.AUTOMATIC),
-                process_plugin.filter_callbacks.set(NDProcessFilterCallbacks.ARRAY_N_ONLY),
+                process_plugin.filter_callbacks.set(
+                    NDProcessFilterCallbacks.ARRAY_N_ONLY
+                ),
                 process_plugin.enable_callbacks.set(EnableDisable.ENABLE),
             )
 
