@@ -10,6 +10,8 @@
 - The areaDetector driver and plugin classes declare their own read and configuration signals, so a plugin registered as a `CHILD` of an `AreaDetector` adds them to `read()` and `read_configuration()`.
 - `ADAcquireLogic` sets `WaitForPlugins` at `stage()`, from its new `wait_for_plugins` argument (default on), rather than `AreaDetector` hiding it.
 - areaDetector detectors no longer take `proc_suffix`, and `plugins_with_proc` is replaced by `find_proc_plugin`. Pass the process plugin in `plugins` instead, such as `plugins={"proc": NDProcessIO(prefix + "PROC:")}`, which also lets it be an `NDProcessWithTIFFIO`. The `NDProcessIO` called `"proc"` is used to filter exposures into collections, or failing that the first `NDProcessIO`, with a warning.
+- `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
+- `walk_config_signals()` is removed: use `walk_readable_formats(device, [StandardReadableFormat.CONFIG_SIGNAL])`, whose keys are Devices (for dotted paths, filter `walk_devices()` by them). The `only_config` settings plans now cover only the readable tree, so a `StandardReadable` that is not registered with its parent contributes no configuration signals.
 
 ### Migrating detectors
 
@@ -39,9 +41,6 @@ These names are removed with no deprecation period:
   # ...or register it on the detector
   det.set_readable_format(det.driver.model, StandardReadableFormat.CONFIG_SIGNAL)
   ```
-
-- `MotorPrepareCtx`, `PmacPrepareCtx` and `SimMotorPrepareCtx` are renamed `_MotorPrepareCtx`, `_PmacPrepareCtx` and `_SimMotorPrepareCtx`, as they are private to their logic and not public API. A subclass overriding `prepare_to_fly` or `fly` can leave `previous_ctx` and `ctx` unannotated to inherit their types.
-- `walk_config_signals()` is removed: use `walk_readable_formats(device, [StandardReadableFormat.CONFIG_SIGNAL])`, whose keys are Devices (for dotted paths, filter `walk_devices()` by them). The `only_config` settings plans now cover only the readable tree, so a `StandardReadable` that is not registered with its parent contributes no configuration signals.
 
 ### Added
 
