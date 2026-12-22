@@ -159,6 +159,21 @@ async def test_prepare_filter_for_one_exposure_leaves_plugin_alone(
     assert get_mock(process_plugin).mock_calls == expected
 
 
+@pytest.mark.parametrize("num_filter", [2, 10])
+async def test_prepare_filter_for_one_exposure_disables_earlier_filter(
+    process_plugin: adcore.NDProcessIO, num_filter: int
+):
+    await adcore.prepare_filter(process_plugin, num_filter=num_filter)
+    assert await process_plugin.enable_filter.get_value()
+    get_mock(process_plugin).reset_mock()
+
+    await adcore.prepare_filter(process_plugin, num_filter=1)
+    # Only filtering is turned off, so the plugin passes every frame through
+    assert get_mock(process_plugin).mock_calls == [call.enable_filter.put(False)]
+    assert not await process_plugin.enable_filter.get_value()
+    assert await process_plugin.num_filter.get_value() == num_filter
+
+
 async def test_prepare_filter_without_plugin():
     with pytest.raises(ValueError, match="Process plugin must be provided"):
         await adcore.prepare_filter(None, num_filter=2)

@@ -14,7 +14,7 @@
 
 ### Changed
 
-- `prepare_filter`, and so an areaDetector's `prepare()`, leaves the process plugin as it is for 1 exposure per collection, rather than enabling it with a filter of 1. A filter an earlier `prepare()` enabled for more exposures stays enabled, so disable it before taking 1 exposure per collection.
+- `prepare_filter`, and so an areaDetector's `prepare()`, only disables filtering on the process plugin for 1 exposure per collection, rather than enabling it with a filter of 1, so the plugin passes every frame through without the overhead of filtering. This also turns off a filter an earlier `prepare()` enabled for more exposures.
 - `read_background_tiff_seq` and `read_flat_field_tiff_seq` move from `NDProcessIO` to `NDProcessWithTIFFIO`, as they do nothing without a TIFF plugin. `NDProcessIO` has no `tiff` child unless given the deprecated `tiff_suffix`.
 
 ### Deprecated
