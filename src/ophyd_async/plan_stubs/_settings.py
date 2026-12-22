@@ -19,8 +19,8 @@ from ophyd_async.core import (
     StandardReadable,
     StandardReadableFormat,
     Table,
-    walk_config_signals,
     walk_devices,
+    walk_readable_formats,
 )
 
 from ._utils import T
@@ -50,8 +50,8 @@ def _stored_formats(device: Device) -> dict[str, str | None]:
     A default child that has been removed is stored as `None`. A child that is not
     within its owner has no path to store it against, so it is skipped.
     """
-    paths: dict[Device, str] = {device: ""}
-    paths.update({dev: path for path, dev in walk_devices(device).items()})
+    tree = walk_devices(device, include_root=True)
+    paths: dict[Device, str] = {dev: path for path, dev in tree.items()}
     readables = [dev for dev in paths if isinstance(dev, StandardReadable)]
     stored: dict[str, str | None] = {}
     for owner in readables:
@@ -78,9 +78,18 @@ def _get_values_of_signals(
     return named_values
 
 
+def _config_signal_paths(device: Device) -> dict[str, SignalRW]:
+    """The SignalRWs registered as config signals in the readable tree of a Device."""
+    config_signals = walk_readable_formats(
+        device, [StandardReadableFormat.CONFIG_SIGNAL]
+    )
+    signals = walk_devices(device, match=SignalRW)
+    return {path: sig for path, sig in signals.items() if sig in config_signals}
+
+
 def _config_settings(settings: Settings) -> Settings:
     """The settings whose signals are configuration signals of their Device."""
-    config_signals = walk_config_signals(settings.device)
+    config_signals = _config_signal_paths(settings.device)
     config, _ = settings.partition(lambda sig: sig in config_signals.values())
     return config
 
@@ -91,11 +100,11 @@ def get_current_settings(
 ) -> MsgGenerator[Settings]:
     """Get current settings on `Device`.
 
-    If `only_config` is True, get only the SignalRWs that a `StandardReadable` in the
-    tree marks as `StandardReadableFormat.CONFIG_SIGNAL`.
+    If `only_config` is True, get only the SignalRWs registered as
+    `StandardReadableFormat.CONFIG_SIGNAL` in the readable tree of `device`.
     """
     if only_config:
-        signals = walk_config_signals(device)
+        signals = _config_signal_paths(device)
     else:
         signals = walk_devices(device, match=SignalRW)
     named_values = yield from _get_values_of_signals(signals)
@@ -122,7 +131,7 @@ def store_snapshot(
         are always stored.
     """
     if only_config:
-        signals = walk_config_signals(device)
+        signals = _config_signal_paths(device)
     else:
         signals = walk_devices(device, match=SignalRW)
     values = yield from _get_values_of_signals(signals)
@@ -194,14 +203,11 @@ def apply_readable_formats(
         # at its construction default, then set what they do mention
         # Each reset covers the StandardReadables below it, so only the nearest
         # ones need calling
-        if isinstance(device, StandardReadable):
-            device.reset_readable_formats()
-        else:
-            nearest = walk_devices(
-                device, match=StandardReadable, recurse_on_match=False
-            )
-            for readable in nearest.values():
-                readable.reset_readable_formats()
+        nearest = walk_devices(
+            device, match=StandardReadable, recurse_on_match=False, include_root=True
+        )
+        for readable in nearest.values():
+            readable.reset_readable_formats()
         for owner, owner_formats in formats.items():
             for child, format in owner_formats.items():
                 owner.set_readable_format(child, format)

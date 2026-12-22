@@ -3,8 +3,8 @@ import warnings
 from collections.abc import (
     Awaitable,
     Callable,
+    Collection,
     Generator,
-    Iterable,
     Iterator,
     Sequence,
 )
@@ -19,7 +19,7 @@ from event_model import DataKey
 from ._device import Device, DeviceMap, DeviceVector
 from ._device_filler import _get_device_dict_child_datatype
 from ._protocol import AsyncConfigurable, AsyncReadable, AsyncStageable
-from ._signal import SignalR, SignalRW, walk_devices
+from ._signal import SignalR, walk_devices
 from ._standard_base import _StandardBase
 from ._utils import _gather_or_cancel_all, get_origin_class, merge_gathered_dicts
 
@@ -68,12 +68,15 @@ class StandardReadableFormat(Enum):
 # Short alias for the case statements below
 Format = StandardReadableFormat
 
-SignalFormat = Literal[
-    Format.CONFIG_SIGNAL,
+#: The formats that put a signal in `read()`, rather than in configuration
+ReadFormat = Literal[
     Format.HINTED_SIGNAL,
     Format.UNCACHED_SIGNAL,
     Format.HINTED_UNCACHED_SIGNAL,
 ]
+
+#: The formats that register a signal, rather than a `CHILD` Device
+SignalFormat = Literal[Format.CONFIG_SIGNAL, ReadFormat]
 
 SignalChild = SignalR | DeviceVector[SignalR] | DeviceMap[SignalR]
 
@@ -81,32 +84,45 @@ SignalChild = SignalR | DeviceVector[SignalR] | DeviceMap[SignalR]
 #: `DeviceMap` of them, has a signal format.
 ReadableEntry = tuple[Device, Literal[Format.CHILD]] | tuple[SignalChild, SignalFormat]
 
-Contribution = tuple[Device, Literal[Format.CHILD]] | tuple[SignalR, SignalFormat]
+#: A child and its format as the verbs read them. Only a `SignalR` has a signal
+#: format.
+_ReadableContribution = (
+    tuple[Device, Literal[Format.CHILD]] | tuple[SignalR, SignalFormat]
+)
 
 
-def _expand_containers(entries: Iterable[ReadableEntry]) -> Iterator[Contribution]:
-    """Yield each registered child, with a container replaced by its entries.
+def _get_readable_contributions(device: Device) -> Iterator[_ReadableContribution]:
+    """Yield each child that contributes to the verbs of a Device, and its format.
 
-    A container registered as `CHILD` that is itself readable or configurable is
-    yielded as it is, so its own verbs run.
+    For a `StandardReadable` this is each registered child, with a `DeviceVector` or
+    `DeviceMap` replaced by its entries, each with the container's format, unless it
+    is registered as `CHILD` and is readable or configurable itself. If the Device
+    is also a `DeviceVector` or `DeviceMap`, its own entries follow as `CHILD`. Any
+    other Device yields nothing.
     """
+    entries: list[ReadableEntry] = []
+    if isinstance(device, StandardReadable):
+        entries.extend(device.get_readable_formats())
+        if isinstance(device, DeviceVector | DeviceMap):
+            # Looked up now, so entries a connector adds at connect count
+            entries.extend((entry, Format.CHILD) for entry in device.values())
     for entry in entries:
         match entry:
-            # pyright needs these two branches spelled out to infer Contribution
-            case (device, Format.CHILD):
-                if isinstance(device, DeviceVector | DeviceMap) and not isinstance(
-                    device, AsyncReadable | AsyncConfigurable
+            # pyright needs these two branches spelled out to infer the yielded type
+            case (child, Format.CHILD):
+                if isinstance(child, DeviceVector | DeviceMap) and not isinstance(
+                    child, AsyncReadable | AsyncConfigurable
                 ):
-                    for child in device.values():
-                        yield child, Format.CHILD
+                    for grandchild in child.values():
+                        yield grandchild, Format.CHILD
                 else:
-                    yield device, Format.CHILD
-            case (device, format):
-                if isinstance(device, DeviceVector | DeviceMap):
-                    for signal in device.values():
+                    yield child, Format.CHILD
+            case (child, format):
+                if isinstance(child, DeviceVector | DeviceMap):
+                    for signal in child.values():
                         yield signal, format
                 else:
-                    yield device, format
+                    yield child, format
 
 
 def _contributor_types(device: Device) -> set[type]:
@@ -215,20 +231,11 @@ class StandardReadable(
         self._describe_configuration_funcs += (self.__on_describe_configuration,)
         self._hints_funcs += (self.__on_hints,)
 
-    def __contributions(self) -> Iterator[Contribution]:
-        """Yield each registered child, then each entry if this is a container."""
-        yield from _expand_containers(self._readables.values())
-        # Looked up when a verb runs, so entries a connector adds at connect count
-        if isinstance(self, DeviceVector | DeviceMap):
-            yield from _expand_containers(
-                (entry, Format.CHILD) for entry in self.values()
-            )
-
     def _stageables(self) -> Iterator[AsyncStageable]:
         # HINTED_SIGNAL stages so that caching is set up and read() is fast; a
         # CHILD stages because it may have staging of its own. The uncached and
         # config formats deliberately do not.
-        for entry in self.__contributions():
+        for entry in _get_readable_contributions(self):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncStageable):
@@ -252,7 +259,7 @@ class StandardReadable(
     async def __on_describe_configuration(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe_configuration()`."""
         coros = []
-        for entry in self.__contributions():
+        for entry in _get_readable_contributions(self):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncConfigurable):
@@ -271,7 +278,7 @@ class StandardReadable(
     async def __on_read_configuration(self) -> dict[str, Reading]:
         """What the registered children contribute to `read_configuration()`."""
         coros = []
-        for entry in self.__contributions():
+        for entry in _get_readable_contributions(self):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncConfigurable):
@@ -290,7 +297,7 @@ class StandardReadable(
     async def __on_describe(self) -> dict[str, DataKey]:
         """What the registered children contribute to `describe()`."""
         coros = []
-        for entry in self.__contributions():
+        for entry in _get_readable_contributions(self):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncReadable):
@@ -309,7 +316,7 @@ class StandardReadable(
     async def __on_read(self) -> dict[str, Reading]:
         """What the registered children contribute to `read()`."""
         coros = []
-        for entry in self.__contributions():
+        for entry in _get_readable_contributions(self):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, AsyncReadable):
@@ -327,7 +334,7 @@ class StandardReadable(
 
     def __on_hints(self) -> Iterator[Hints]:
         """What the registered children contribute to `hints`."""
-        for entry in self.__contributions():
+        for entry in _get_readable_contributions(self):
             match entry:
                 case (device, Format.CHILD):
                     if isinstance(device, HasHints):
@@ -623,49 +630,53 @@ class StandardReadable(
             self.set_readable_format(device, format)
 
 
-def _config_signals(device: Device) -> Iterator[SignalR]:
-    """Yield every `SignalR` registered as CONFIG_SIGNAL at or below a Device.
+@overload
+def walk_readable_formats(  # pyright: ignore[reportOverlappingOverload]
+    device: Device,
+    match: Collection[SignalFormat],
+    recurse_on_match: bool = True,
+) -> dict[SignalR, StandardReadableFormat]: ...
+@overload
+def walk_readable_formats(
+    device: Device,
+    match: Collection[StandardReadableFormat] = ...,
+    recurse_on_match: bool = True,
+) -> dict[Device, StandardReadableFormat]: ...
+def walk_readable_formats(
+    device: Device,
+    match: Collection[StandardReadableFormat] = tuple(StandardReadableFormat),
+    recurse_on_match: bool = True,
+) -> dict[Device, StandardReadableFormat] | dict[SignalR, StandardReadableFormat]:
+    """Retrieve the readable children below a device whose format is in `match`.
 
-    Reads the readable registry rather than calling `read_configuration()`, so it
-    does no I/O and includes read-only signals such as `ADBaseIO.model`. It follows
-    each `StandardReadable`'s `CHILD` entries and looks through any other Device.
+    Walks the readable tree of what the verbs of each `StandardReadable` read,
+    following `CHILD` entries, rather than the Device tree. It reads the registry
+    rather than calling the verbs, so it does no I/O.
+
+    If `device` is not a `StandardReadable`, the nearest `StandardReadable`s below
+    it in the Device tree are walked instead, and likewise for a `CHILD` entry that
+    is not one. Below a `StandardReadable` only registered children are walked.
+
+    :param device: Root device to start from, which is not included.
+    :param match: Only children with one of these formats are returned.
+    :param recurse_on_match:
+        If False, do not look below a `CHILD` entry whose format is in `match`, so
+        only the nearest matches are returned.
+    :return: A dictionary mapping each matching Device to its format, in walk order.
     """
-    if isinstance(device, StandardReadable):
-        for entry in _expand_containers(device.get_readable_formats()):
-            match entry:
-                case (signal, StandardReadableFormat.CONFIG_SIGNAL):
-                    yield signal
-                case (child, StandardReadableFormat.CHILD):
-                    yield from _config_signals(child)
-                case _:
-                    pass
-    else:
-        for _, child in device.children():
-            yield from _config_signals(child)
-
-
-def walk_config_signals(device: Device) -> dict[str, SignalRW]:
-    """Find the SignalRWs that a `StandardReadable` in a Device tree marks as config.
-
-    Every `StandardReadable` in the tree, including `device`, is searched, whether
-    or not it is registered as a readable of its parent. A signal outside the tree
-    is left out, so the result is a subset of what `walk_devices(device,
-    match=SignalRW)` finds.
-
-    :param device: The Device to search.
-    :return: The SignalRWs by their dotted attribute path from the Device.
-    """
-    readables = list(walk_devices(device, match=StandardReadable).values())
-    if isinstance(device, StandardReadable):
-        readables.append(device)
-    config_signals = {
-        child
-        for readable in readables
-        for child, format in _expand_containers(readable.get_readable_formats())
-        if format is StandardReadableFormat.CONFIG_SIGNAL
-    }
-    signals = walk_devices(device, match=SignalRW)
-    return {path: sig for path, sig in signals.items() if sig in config_signals}
+    readables = walk_devices(
+        device, match=StandardReadable, recurse_on_match=False, include_root=True
+    ).values()
+    formats: dict[Device, StandardReadableFormat] = {}
+    for readable in readables:
+        for child, format in _get_readable_contributions(readable):
+            matches = format in match
+            if matches:
+                formats[child] = format
+            is_child = format is StandardReadableFormat.CHILD
+            if is_child and (recurse_on_match or not matches):
+                formats.update(walk_readable_formats(child, match, recurse_on_match))
+    return formats
 
 
 #: The readable formats of the `StandardReadable`s in a Device tree:

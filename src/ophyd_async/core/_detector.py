@@ -37,7 +37,7 @@ from ._data_providers import StreamableDataProvider
 from ._readable import (
     StandardReadable,
     StandardReadableFormat,
-    _config_signals,
+    walk_readable_formats,
 )
 from ._settings import Settings
 from ._signal import (
@@ -486,7 +486,9 @@ class StandardDetector(
         ):
             config_values = SignalDict()
             to_read: list[SignalR] = []
-            for sig in set(_config_signals(self)):
+            for sig in walk_readable_formats(
+                self, [StandardReadableFormat.CONFIG_SIGNAL]
+            ):
                 if settings and sig in settings:
                     # Use value from settings if it is in there
                     # cast to a SignalRW because settings can only contain those

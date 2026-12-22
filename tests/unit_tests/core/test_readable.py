@@ -20,7 +20,7 @@ from ophyd_async.core import (
     merge_gathered_dicts,
     soft_signal_r_and_setter,
     soft_signal_rw,
-    walk_config_signals,
+    walk_readable_formats,
 )
 from ophyd_async.core import StandardReadableFormat as Format
 from ophyd_async.plan_stubs import (
@@ -50,6 +50,155 @@ def readable_with_hinted_children(*hints: dict) -> StandardReadable:
         setattr(sr, f"hint{i}", child)
         sr.set_readable_format(child, Format.CHILD)
     return sr
+
+
+class SlowToStage(StandardReadable):
+    """Its stage hook runs until cancelled, as if staged beside a failing device."""
+
+    def __init__(self, name: str = "") -> None:
+        super().__init__(name=name)
+        self.calls: list[str] = []
+        self.staging = asyncio.Event()
+        # Registered as a mix-in would
+        self._stage_funcs += (self.__on_stage,)
+        self._unstage_funcs += (self.__on_unstage,)
+
+    async def __on_stage(self) -> None:
+        self.calls.append("stage")
+        self.staging.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            self.calls.append("stage cancelled")
+            raise
+
+    async def __on_unstage(self) -> None:
+        self.calls.append("unstage")
+
+
+class FailsToStage(Device):
+    """Its stage raises once `ready` is set."""
+
+    def __init__(self, ready: asyncio.Event, name: str = "") -> None:
+        self.ready = ready
+        super().__init__(name=name)
+
+    @AsyncStatus.wrap
+    async def stage(self) -> None:
+        await self.ready.wait()
+        raise RuntimeError("stage failed")
+
+    # A child is only staged by its parent if it is AsyncStageable, so needs both
+    @AsyncStatus.wrap
+    async def unstage(self) -> None:
+        pass
+
+
+class _TwoHinted(StandardReadable):
+    def __init__(self, name=""):
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.h1 = soft_signal_rw(int, 0)
+            self.h2 = soft_signal_rw(int, 0)
+        super().__init__(name=name)
+
+
+class _Mono(StandardReadable):
+    def __init__(self, name=""):
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.energy = soft_signal_rw(float, 1.0)
+            self.slit = soft_signal_rw(float, 2.0)
+        super().__init__(name=name)
+
+
+class _Inner(StandardReadable):
+    def __init__(self, name: str = "") -> None:
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.config = soft_signal_rw(int, 0)
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.readbacks = DeviceVector(
+                {1: soft_signal_rw(int, 0), 2: soft_signal_rw(int, 0)}
+            )
+        with self.add_children_as_readables():
+            self.plain = soft_signal_rw(int, 0)
+        super().__init__(name)
+
+
+class _Outer(StandardReadable):
+    def __init__(self, name: str = "") -> None:
+        with self.add_children_as_readables():
+            self.inner = _Inner()
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.config = soft_signal_rw(int, 0)
+        self.unregistered = _Inner()
+        super().__init__(name)
+
+
+class _Axis(StandardReadable):
+    def __init__(self, name: str = "") -> None:
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.limit = soft_signal_rw(float, 1.0)
+        super().__init__(name)
+
+
+class _Composite(Device):
+    """A plain Device holding StandardReadables, one nested in a plain Device."""
+
+    def __init__(self, name: str = "") -> None:
+        self.axis = _Axis()
+        self.holder = Device()
+        self.holder.inner = _Inner()
+        super().__init__(name)
+
+
+class _Stage(StandardReadable):
+    def __init__(self, name: str = "") -> None:
+        with self.add_children_as_readables(Format.CHILD):
+            self.axes = DeviceMap[_Axis]({})
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.readbacks = DeviceVector[SignalR[float]]({})
+        self.settings = DeviceMap[SignalRW[float]]({})
+        super().__init__(name)
+
+
+class Writer(StandardReadable):
+    def __init__(self, name: str = ""):
+        with self.add_children_as_readables(Format.HINTED_SIGNAL):
+            self.frames_written = soft_signal_r_and_setter(int)[0]
+        super().__init__(name=name)
+
+
+class WritersWithMemberFirst(DeviceVector[Writer], StandardReadable):
+    def __init__(self, num_writers: int, name: str = ""):
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.chunk_size = soft_signal_rw(int)
+        super().__init__({i: Writer() for i in range(1, num_writers + 1)}, name=name)
+
+
+class WritersWithMemberAfter(DeviceVector[Writer], StandardReadable):
+    def __init__(self, num_writers: int, name: str = ""):
+        super().__init__({i: Writer() for i in range(1, num_writers + 1)}, name=name)
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.chunk_size = soft_signal_rw(int)
+
+
+class WritersByName(DeviceMap[Writer], StandardReadable):
+    def __init__(self, name: str = ""):
+        super().__init__({"a": Writer(), "b": Writer()}, name=name)
+
+
+class WritersHolder(StandardReadable):
+    def __init__(self, writers: StandardReadable, name: str = ""):
+        with self.add_children_as_readables():
+            self.writers = writers
+        super().__init__(name=name)
+
+
+class SignalsWithMember(DeviceVector[SignalR[int]], StandardReadable):
+    def __init__(self, num_signals: int, name: str = ""):
+        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
+            self.member = soft_signal_rw(int)
+        signals = {i: soft_signal_r_and_setter(int)[0] for i in range(num_signals)}
+        super().__init__(signals, name=name)
 
 
 def test_standard_readable_hints():
@@ -360,48 +509,6 @@ async def test_standard_readable_stage_twice_raises():
     await sr.stage()
 
 
-class SlowToStage(StandardReadable):
-    """Its stage hook runs until cancelled, as if staged beside a failing device."""
-
-    def __init__(self, name: str = "") -> None:
-        super().__init__(name=name)
-        self.calls: list[str] = []
-        self.staging = asyncio.Event()
-        # Registered as a mix-in would
-        self._stage_funcs += (self.__on_stage,)
-        self._unstage_funcs += (self.__on_unstage,)
-
-    async def __on_stage(self) -> None:
-        self.calls.append("stage")
-        self.staging.set()
-        try:
-            await asyncio.Event().wait()
-        except asyncio.CancelledError:
-            self.calls.append("stage cancelled")
-            raise
-
-    async def __on_unstage(self) -> None:
-        self.calls.append("unstage")
-
-
-class FailsToStage(Device):
-    """Its stage raises once `ready` is set."""
-
-    def __init__(self, ready: asyncio.Event, name: str = "") -> None:
-        self.ready = ready
-        super().__init__(name=name)
-
-    @AsyncStatus.wrap
-    async def stage(self) -> None:
-        await self.ready.wait()
-        raise RuntimeError("stage failed")
-
-    # A child is only staged by its parent if it is AsyncStageable, so needs both
-    @AsyncStatus.wrap
-    async def unstage(self) -> None:
-        pass
-
-
 async def test_a_child_failing_to_stage_cancels_the_other_children():
     parent = StandardReadable(name="parent")
     parent.slow = slow = SlowToStage()
@@ -596,14 +703,6 @@ async def test_set_readable_format_keeps_position_when_reformatting():
     assert sr.hints == {"fields": [one.name, two.name]}
 
 
-class _TwoHinted(StandardReadable):
-    def __init__(self, name=""):
-        with self.add_children_as_readables(Format.HINTED_SIGNAL):
-            self.h1 = soft_signal_rw(int, 0)
-            self.h2 = soft_signal_rw(int, 0)
-        super().__init__(name=name)
-
-
 @pytest.mark.parametrize("late_first", [False, True])
 def test_set_readable_format_keeps_construction_order_when_re_added(
     RE, tmp_path, late_first
@@ -697,14 +796,6 @@ async def test_set_readable_format_rejects_wrong_types(pass_signal, format, mess
     assert list(sr.get_readable_formats()) == []
 
 
-class _Mono(StandardReadable):
-    def __init__(self, name=""):
-        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-            self.energy = soft_signal_rw(float, 1.0)
-            self.slit = soft_signal_rw(float, 2.0)
-        super().__init__(name=name)
-
-
 async def test_get_readable_formats_can_include_removed_defaults():
     mono = _Mono(name="mono")
     mono.set_readable_format(mono.energy, Format.HINTED_SIGNAL)
@@ -748,48 +839,66 @@ async def test_set_readable_format_warns_after_construction_for_a_child_outside_
     assert not warns or record[0].filename == __file__
 
 
-def test_walk_config_signals_follows_registered_config_signals():
-    class Inner(StandardReadable):
-        def __init__(self):
-            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-                self.config = soft_signal_rw(int, 0)
-            with self.add_children_as_readables():
-                self.plain = soft_signal_rw(int, 0)
-            super().__init__()
+@pytest.mark.parametrize(
+    "match, recurse_on_match, expected",
+    [
+        (
+            tuple(Format),
+            True,
+            [
+                ("outer-inner", Format.CHILD),
+                ("outer-inner-config", Format.CONFIG_SIGNAL),
+                ("outer-inner-readbacks-1", Format.HINTED_SIGNAL),
+                ("outer-inner-readbacks-2", Format.HINTED_SIGNAL),
+                ("outer-inner-plain", Format.CHILD),
+                ("outer-config", Format.CONFIG_SIGNAL),
+            ],
+        ),
+        (
+            [Format.CONFIG_SIGNAL],
+            True,
+            [
+                ("outer-inner-config", Format.CONFIG_SIGNAL),
+                ("outer-config", Format.CONFIG_SIGNAL),
+            ],
+        ),
+        (
+            [Format.HINTED_SIGNAL],
+            True,
+            [
+                ("outer-inner-readbacks-1", Format.HINTED_SIGNAL),
+                ("outer-inner-readbacks-2", Format.HINTED_SIGNAL),
+            ],
+        ),
+        (
+            [Format.CHILD],
+            True,
+            [("outer-inner", Format.CHILD), ("outer-inner-plain", Format.CHILD)],
+        ),
+        ([Format.CHILD], False, [("outer-inner", Format.CHILD)]),
+    ],
+)
+def test_walk_readable_formats_follows_the_readable_tree(
+    match, recurse_on_match, expected
+):
+    """Walk the registered children, not the Device tree, below a StandardReadable."""
+    outer = _Outer(name="outer")
 
-    class Outer(StandardReadable):
-        def __init__(self):
-            with self.add_children_as_readables():
-                self.inner = Inner()
-            with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-                self.config = soft_signal_rw(int, 0)
-            self.unregistered = soft_signal_rw(int, 0)
-            super().__init__()
+    found = walk_readable_formats(outer, match, recurse_on_match)
 
-    outer = Outer()
-
-    # Nested CHILD readables are followed, and only config signals are included
-    assert walk_config_signals(outer) == {
-        "inner.config": outer.inner.config,
-        "config": outer.config,
-    }
+    assert [(device.name, format) for device, format in found.items()] == expected
 
 
-class _Axis(StandardReadable):
-    def __init__(self, name: str = "") -> None:
-        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-            self.limit = soft_signal_rw(float, 1.0)
-        super().__init__(name)
+def test_walk_readable_formats_finds_the_readables_below_a_plain_device():
+    """Walk the nearest StandardReadables below a root that is not one."""
+    composite = _Composite(name="composite")
 
+    found = walk_readable_formats(composite, [Format.CONFIG_SIGNAL])
 
-class _Stage(StandardReadable):
-    def __init__(self, name: str = "") -> None:
-        with self.add_children_as_readables(Format.CHILD):
-            self.axes = DeviceMap[_Axis]({})
-        with self.add_children_as_readables(Format.HINTED_SIGNAL):
-            self.readbacks = DeviceVector[SignalR[float]]({})
-        self.settings = DeviceMap[SignalRW[float]]({})
-        super().__init__(name)
+    assert [device.name for device in found] == [
+        "composite-axis-limit",
+        "composite-holder-inner-config",
+    ]
 
 
 async def test_containers_contribute_the_entries_they_hold_when_a_verb_runs():
@@ -813,7 +922,11 @@ async def test_containers_contribute_the_entries_they_hold_when_a_verb_runs():
     assert list(await stage.describe()) == ["stage-readbacks-1"]
     assert list(await stage.read()) == ["stage-readbacks-1"]
     assert stage.hints == {"fields": ["stage-readbacks-1"]}
-    assert sorted(walk_config_signals(stage)) == ["axes.x.limit", "settings.gain"]
+    config_signals = walk_readable_formats(stage, [Format.CONFIG_SIGNAL])
+    assert sorted(signal.name for signal in config_signals) == [
+        "stage-axes-x-limit",
+        "stage-settings-gain",
+    ]
     await stage.stage()
     assert await stage.readbacks[1].read(cached=True)
     await stage.unstage()
@@ -900,39 +1013,6 @@ def test_a_container_format_survives_a_snapshot_round_trip(RE, tmp_path):
     assert (fresh.settings, Format.CONFIG_SIGNAL) in list(fresh.get_readable_formats())
 
 
-class Writer(StandardReadable):
-    def __init__(self, name: str = ""):
-        with self.add_children_as_readables(Format.HINTED_SIGNAL):
-            self.frames_written = soft_signal_r_and_setter(int)[0]
-        super().__init__(name=name)
-
-
-class WritersWithMemberFirst(DeviceVector[Writer], StandardReadable):
-    def __init__(self, num_writers: int, name: str = ""):
-        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-            self.chunk_size = soft_signal_rw(int)
-        super().__init__({i: Writer() for i in range(1, num_writers + 1)}, name=name)
-
-
-class WritersWithMemberAfter(DeviceVector[Writer], StandardReadable):
-    def __init__(self, num_writers: int, name: str = ""):
-        super().__init__({i: Writer() for i in range(1, num_writers + 1)}, name=name)
-        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-            self.chunk_size = soft_signal_rw(int)
-
-
-class WritersByName(DeviceMap[Writer], StandardReadable):
-    def __init__(self, name: str = ""):
-        super().__init__({"a": Writer(), "b": Writer()}, name=name)
-
-
-class WritersHolder(StandardReadable):
-    def __init__(self, writers: StandardReadable, name: str = ""):
-        with self.add_children_as_readables():
-            self.writers = writers
-        super().__init__(name=name)
-
-
 @pytest.mark.parametrize(
     "writers_class", [WritersWithMemberFirst, WritersWithMemberAfter]
 )
@@ -963,6 +1043,28 @@ async def test_a_readable_device_map_contributes_its_entries():
     ]
 
 
+def test_walking_one_level_expands_containers():
+    """Walk the entries of containers, and of a readable that is a container."""
+    stage = _Stage()
+    stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
+    stage.axes["x"] = x = _Axis()
+    stage.readbacks[1] = readback = soft_signal_r_and_setter(float)[0]
+    stage.settings["gain"] = gain = soft_signal_rw(float)
+    writers = WritersWithMemberFirst(num_writers=2)
+
+    assert list(walk_readable_formats(stage, recurse_on_match=False).items()) == [
+        (x, Format.CHILD),
+        (readback, Format.HINTED_SIGNAL),
+        (gain, Format.CONFIG_SIGNAL),
+    ]
+    assert list(walk_readable_formats(writers, recurse_on_match=False).items()) == [
+        (writers.chunk_size, Format.CONFIG_SIGNAL),
+        (writers[1], Format.CHILD),
+        (writers[2], Format.CHILD),
+    ]
+    assert walk_readable_formats(stage.settings, recurse_on_match=False) == {}
+
+
 @pytest.mark.parametrize(
     "writers", [lambda: WritersWithMemberAfter(num_writers=1), WritersByName]
 )
@@ -985,14 +1087,6 @@ def test_a_readable_container_cannot_take_a_signal_format():
 
     with pytest.raises(TypeError, match="is a StandardReadable"):
         sr.set_readable_format(signals, Format.HINTED_SIGNAL)
-
-
-class SignalsWithMember(DeviceVector[SignalR[int]], StandardReadable):
-    def __init__(self, num_signals: int, name: str = ""):
-        with self.add_children_as_readables(Format.CONFIG_SIGNAL):
-            self.member = soft_signal_rw(int)
-        signals = {i: soft_signal_r_and_setter(int)[0] for i in range(num_signals)}
-        super().__init__(signals, name=name)
 
 
 def test_a_readable_container_snapshot_holds_its_member_formats_only(RE, tmp_path):

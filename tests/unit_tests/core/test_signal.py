@@ -1415,3 +1415,39 @@ def test_walk_devices_recurse_on_match(match, recurse_on_match, expected):
         list(walk_devices(tree, match=match, recurse_on_match=recurse_on_match))
         == expected
     )
+
+
+@pytest.mark.parametrize(
+    "match, recurse_on_match, expected",
+    [
+        (_Tree, True, [""]),
+        (_Tree, False, [""]),
+        (
+            Device,
+            True,
+            [
+                "",
+                "plain",
+                "plain.inner",
+                "plain.inner.leaf",
+                "matching",
+                "matching.inner",
+                "matching.inner.inner",
+                "matching.inner.inner.leaf",
+            ],
+        ),
+        (Device, False, [""]),
+        (_Group, True, ["plain", "matching", "matching.inner"]),
+        (_Group, False, ["plain", "matching"]),
+        (SignalRW, True, ["plain.inner.leaf", "matching.inner.inner.leaf"]),
+    ],
+)
+def test_walk_devices_include_root(match, recurse_on_match, expected):
+    tree = _Tree()
+
+    walked = walk_devices(
+        tree, match=match, recurse_on_match=recurse_on_match, include_root=True
+    )
+
+    assert list(walked) == expected
+    assert walked.get("", tree) is tree

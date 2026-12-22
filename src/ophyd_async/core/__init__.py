@@ -99,9 +99,11 @@ from ._protocol import (
 from ._readable import (
     ReadableEntry,
     ReadableFormats,
+    ReadFormat,
+    SignalFormat,
     StandardReadable,
     StandardReadableFormat,
-    walk_config_signals,
+    walk_readable_formats,
 )
 from ._settings import Settings, SettingsProvider
 from ._signal import (
@@ -273,7 +275,6 @@ __all__ = [
     "set_and_wait_for_value",
     "set_and_wait_for_other_value",
     "walk_rw_signals",
-    "walk_config_signals",
     "walk_devices",
     "walk_signal_sources",
     "SignalDict",
@@ -282,6 +283,9 @@ __all__ = [
     "StandardReadableFormat",
     "ReadableEntry",
     "ReadableFormats",
+    "ReadFormat",
+    "SignalFormat",
+    "walk_readable_formats",
     # Detector
     "DetectorTrigger",
     "TriggerInfo",

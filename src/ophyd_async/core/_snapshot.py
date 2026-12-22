@@ -45,7 +45,7 @@ class DeviceSnapshot(Generic[DeviceT]):
         self.device = device
         signals = walk_devices(device, match=SignalRW)
         # Every Device in the tree by its path, with "" for the root
-        tree = {"": device, **walk_devices(device)}
+        tree = walk_devices(device, include_root=True)
         problems = []
         unknown_names = set(settings) - set(signals)
         if unknown_names:

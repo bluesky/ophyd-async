@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import re
 from unittest.mock import Mock, patch
 
 import pytest
@@ -207,6 +208,7 @@ async def test_set_with_zero_velocity(motor: Motor) -> None:
         await motor.set(3.14)
 
 
+@pytest.mark.parametrize("units", ["mm", None])
 @pytest.mark.parametrize(
     "position, upper_limit, lower_limit",
     [
@@ -219,13 +221,21 @@ async def test_move_outside_motor_limits_causes_error(
     position,
     upper_limit,
     lower_limit,
+    units,
 ):
     set_mock_value(motor.velocity, 10)
     set_mock_value(motor.dial_low_limit_travel, lower_limit)
     set_mock_value(motor.dial_high_limit_travel, upper_limit)
     set_mock_value(motor.low_limit_travel, lower_limit)
     set_mock_value(motor.high_limit_travel, upper_limit)
-    with pytest.raises(MotorLimitsError):
+    set_mock_units(motor.user_readback, units)
+    u = units or ""
+    limits = f"{lower_limit}{u} <= x <= {upper_limit}{u}"
+    message = (
+        f"from 0.0{u} to {position}{u} but motor limits are {limits} "
+        f"dial limits are {limits}."
+    )
+    with pytest.raises(MotorLimitsError, match=re.escape(message)):
         await motor.set(position)
 
 
@@ -640,25 +650,36 @@ async def test_instant_motor_mock_preserves_parent_mock_tracking():
 async def test_velo_and_accl_respecting_motor_mock_behavior(
     velo_and_accl_respecting_motor: Motor,
 ):
-    """Test that move time matches distance / velocity + acceleration_time."""
-    await velo_and_accl_respecting_motor.velocity.set(50.0)
-    await velo_and_accl_respecting_motor.acceleration_time.set(0.05)
+    """Test the move follows a trapezoidal profile at velocity, taking at least
+    distance / velocity + acceleration_time.
 
-    # Expected: abs(10 - 0) / 50 + 0.05 = 0.25s
-    start = asyncio.get_event_loop().time()
-    status = velo_and_accl_respecting_motor.set(10.0)
-    await status
-    assert status.success
-    assert await velo_and_accl_respecting_motor.user_readback.get_value() == 10.0
-    assert asyncio.get_event_loop().time() - start == pytest.approx(0.25, abs=0.1)
+    Positions are checked rather than how long the move took, as a busy machine
+    can stall the event loop and make the move take longer than requested.
+    """
+    motor = velo_and_accl_respecting_motor
+    await motor.velocity.set(50.0)
+    await motor.acceleration_time.set(0.05)
+
+    async def move(position: float) -> tuple[list[float], float]:
+        positions: list[float] = []
+        start = asyncio.get_event_loop().time()
+        status = motor.set(position)
+        status.watch(lambda *_, **kwargs: positions.append(kwargs["current"]))
+        await status
+        assert status.success
+        return positions, asyncio.get_event_loop().time() - start
+
+    # Moves 1.25 while accelerating and decelerating, and 50 per second between
+    # Expected: abs(10 - 0) / 50 + 0.05 = 0.25s, with updates at 10Hz
+    positions, elapsed = await move(10.0)
+    assert positions == pytest.approx([0.0, 3.75, 8.75, 10.0])
+    assert elapsed >= 0.25 - 0.05
 
     # Expected: abs(-5 - 10) / 50 + 0.05 = 0.35s
-    start = asyncio.get_event_loop().time()
-    status = velo_and_accl_respecting_motor.set(-5.0)
-    await status
-    assert status.success
-    assert await velo_and_accl_respecting_motor.user_readback.get_value() == -5.0
-    assert asyncio.get_event_loop().time() - start == pytest.approx(0.35, abs=0.1)
+    positions, elapsed = await move(-5.0)
+    assert positions == pytest.approx([10.0, 6.25, 1.25, -3.75, -5.0])
+    assert elapsed >= 0.35 - 0.05
+    assert await motor.user_readback.get_value() == -5.0
 
 
 @pytest.mark.parametrize(
