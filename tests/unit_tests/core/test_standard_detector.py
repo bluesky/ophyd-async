@@ -10,18 +10,21 @@ from ophyd_async.core import (
     Array1D,
     DetectorAcquireLogic,
     DetectorDataLogic,
+    DetectorProgressLogic,
     DetectorTrigger,
     DetectorTriggerLogic,
     ReadableDataProvider,
     Settings,
     SignalDataProvider,
     SignalDict,
+    SignalProgressLogic,
     SignalR,
     StandardDetector,
     StreamableDataProvider,
     StreamResourceDataProvider,
     StreamResourceInfo,
     TriggerInfo,
+    WatcherUpdate,
     soft_signal_rw,
 )
 from ophyd_async.testing import (
@@ -852,6 +855,13 @@ async def test_cannot_add_two_arm_logics():
         det.add_detector_logics(al2)
 
 
+async def test_cannot_add_two_progress_logics():
+    det = StandardDetector()
+    det.add_detector_logics(SignalProgressLogic(soft_signal_rw(float), 1.0))
+    with pytest.raises(RuntimeError, match="Detector already has progress logic"):
+        det.add_detector_logics(SignalProgressLogic(soft_signal_rw(float), 1.0))
+
+
 async def test_add_unknown_logic_type_raises():
     """Test that adding an unknown logic type raises TypeError."""
     det = StandardDetector()
@@ -1097,3 +1107,95 @@ async def test_data_logic_not_implemented_errors():
 
     # stop() should not raise (has default implementation)
     await logic.stop()  # Should pass
+
+
+async def test_trigger_reports_progress_from_progress_logic(tmp_path):
+    # Like a detector that takes one long exposure, so the number of
+    # collections written is no use as progress
+    time_elapsed = soft_signal_rw(float)
+    count_time = soft_signal_rw(float, initial_value=10.0)
+    det = StandardDetector(name="det")
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det.add_detector_logics(
+        JustInternalTriggerLogic(),
+        dl,
+        SignalProgressLogic(time_elapsed, count_time, initial=0.0, unit="s"),
+    )
+    updates: list[dict] = []
+    status = det.trigger()
+    status.watch(lambda *_, **kwargs: updates.append(kwargs))
+    for elapsed in [2.5, 5.0]:
+        await wait_for_pending_wakeups()
+        await time_elapsed.set(elapsed)
+    await wait_for_pending_wakeups()
+    assert not status.done
+    # The file is written before progress reaches its target, so a final update
+    # at the target tells clients we have finished
+    await dl.collections_written.set(1)
+    await status
+    assert [u["current"] for u in updates] == [0.0, 2.5, 5.0, 10.0]
+    assert all(
+        u["initial"] == 0.0
+        and u["target"] == 10.0
+        and u["unit"] == "s"
+        and u["name"] == "det"
+        and u["time_elapsed"] is not None
+        for u in updates
+    )
+
+
+async def test_complete_reports_progress_from_progress_logic(tmp_path):
+    time_remaining = soft_signal_rw(float, initial_value=4.0)
+    det = StandardDetector(name="det")
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det.add_detector_logics(
+        JustInternalTriggerLogic(),
+        dl,
+        MockAcquireLogic(),
+        SignalProgressLogic(time_remaining, target=0.0),
+    )
+    await det.prepare(TriggerInfo(number_of_events=2))
+    await det.kickoff()
+    updates: list[dict] = []
+    status = det.complete()
+    status.watch(lambda *_, **kwargs: updates.append(kwargs))
+    await wait_for_pending_wakeups()
+    await time_remaining.set(1.0)
+    await wait_for_pending_wakeups()
+    await dl.collections_written.set(2)
+    await status
+    assert [(u["initial"], u["current"], u["target"]) for u in updates] == [
+        (4.0, 4.0, 0.0),
+        (4.0, 1.0, 0.0),
+        (4.0, 0.0, 0.0),
+    ]
+
+
+async def test_trigger_waits_for_collections_after_progress_updates_end(tmp_path):
+    class OneUpdateProgressLogic(DetectorProgressLogic):
+        async def observe_progress(self):
+            yield WatcherUpdate(current=1, initial=0, target=1, name="custom")
+
+    det = StandardDetector(name="det")
+    dl = StreamableOnlyDataLogic(tmp_path)
+    det.add_detector_logics(JustInternalTriggerLogic(), dl, OneUpdateProgressLogic())
+    updates: list[dict] = []
+    status = det.trigger()
+    status.watch(lambda *_, **kwargs: updates.append(kwargs))
+    await wait_for_pending_wakeups()
+    assert not status.done
+    await dl.collections_written.set(1)
+    await status
+    assert [(u["name"], u["current"]) for u in updates] == [("custom", 1)]
+
+
+async def test_trigger_with_progress_logic_times_out_on_collection_timeout(tmp_path):
+    det = StandardDetector(name="det")
+    det.add_detector_logics(
+        JustInternalTriggerLogic(),
+        StreamableOnlyDataLogic(tmp_path),
+        SignalProgressLogic(soft_signal_rw(float), 1.0),
+    )
+    await det.prepare(TriggerInfo(exposure_timeout=100, collection_timeout=0.1))
+    with pytest.raises(TimeoutError):
+        await det.trigger()
