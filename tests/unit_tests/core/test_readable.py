@@ -17,7 +17,6 @@ from ophyd_async.core import (
     StandardReadable,
     TransitionError,
     YamlSettingsProvider,
-    get_readable_contributions,
     merge_gathered_dicts,
     soft_signal_r_and_setter,
     soft_signal_rw,
@@ -1036,8 +1035,8 @@ async def test_a_readable_device_map_contributes_its_entries():
     ]
 
 
-def test_get_readable_contributions_expands_containers():
-    """Yield the entries of containers, and of a readable that is a container."""
+def test_walking_one_level_expands_containers():
+    """Walk the entries of containers, and of a readable that is a container."""
     stage = _Stage()
     stage.set_readable_format(stage.settings, Format.CONFIG_SIGNAL)
     stage.axes["x"] = x = _Axis()
@@ -1045,17 +1044,17 @@ def test_get_readable_contributions_expands_containers():
     stage.settings["gain"] = gain = soft_signal_rw(float)
     writers = WritersWithMemberFirst(num_writers=2)
 
-    assert list(get_readable_contributions(stage)) == [
-        (x, Format.CHILD),
-        (readback, Format.HINTED_SIGNAL),
-        (gain, Format.CONFIG_SIGNAL),
-    ]
-    assert list(get_readable_contributions(writers)) == [
-        (writers.chunk_size, Format.CONFIG_SIGNAL),
-        (writers[1], Format.CHILD),
-        (writers[2], Format.CHILD),
-    ]
-    assert list(get_readable_contributions(stage.settings)) == []
+    assert walk_readable_formats(stage, recurse_on_match=False) == {
+        x: Format.CHILD,
+        readback: Format.HINTED_SIGNAL,
+        gain: Format.CONFIG_SIGNAL,
+    }
+    assert walk_readable_formats(writers, recurse_on_match=False) == {
+        writers.chunk_size: Format.CONFIG_SIGNAL,
+        writers[1]: Format.CHILD,
+        writers[2]: Format.CHILD,
+    }
+    assert walk_readable_formats(stage.settings, recurse_on_match=False) == {}
 
 
 @pytest.mark.parametrize(
