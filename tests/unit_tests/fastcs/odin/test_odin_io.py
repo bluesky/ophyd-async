@@ -112,3 +112,13 @@ async def test_hinted_fields(odin_det: OdinDet):
     set_mock_value(odin_det.odin.writing, True)
     await odin_det.prepare(TriggerInfo())
     assert odin_det.hints == {"fields": ["det"]}
+
+
+async def test_odin_io_can_be_mock_connected_twice():
+    async with init_devices(mock=True):
+        odin = OdinIO(connector=fastcs_connector("PREFIX:"))
+
+    await odin.connect(mock=True)
+
+    # No stray child named after the vector itself
+    assert odin.fp.name not in dict(odin.fp.children())

@@ -411,9 +411,6 @@ class DeviceFiller(Generic[SignalBackendT, DeviceConnectorT, CommandBackendT]):
         # generic classes are not direct subclasses
         base_cls = get_origin_class(hinted_child_cls) or Device
 
-        # Fill the DeviceVector/DeviceMap itself
-        self.fill_child_device(self._device.name)
-        # Then handle children
         for i in entries:
             if issubclass(base_cls, Signal):
                 self.fill_child_signal(self._device.name, hinted_child_cls, i)
