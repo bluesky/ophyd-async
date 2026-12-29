@@ -62,9 +62,13 @@ class SimMotorHardware:
         if target is None:
             target = self.position
         self._set_done_move(0)
-        self._motion = asyncio.create_task(self._simulate(target))
-        self._motion.add_done_callback(lambda _: self._set_done_move(1))
-        await asyncio.wait([self._motion])
+        motion = asyncio.create_task(self._simulate(target))
+        self._motion = motion
+        motion.add_done_callback(lambda _: self._set_done_move(1))
+        await asyncio.wait([motion])
+        # stop() cancels the motion normally. Propagate any other failure.
+        if not motion.cancelled():
+            motion.result()
         return self.position
 
     async def _simulate(self, target: float) -> None:

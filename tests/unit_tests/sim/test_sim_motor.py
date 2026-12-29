@@ -100,6 +100,21 @@ async def test_short_move_is_exactly_move_time(m2: SimMotor):
     mock_sleep.assert_has_calls([call(pytest.approx(0.08, abs=0.02))])
 
 
+async def test_sim_motor_reports_motion_failure_and_can_move_again(m2: SimMotor):
+    # The simulator cannot generate a trajectory at this velocity.
+    await m2.velocity.set(float("nan"))
+    status = m2.set(1.0)
+    with pytest.raises(ValueError):
+        await status
+    assert not status.success
+    assert await m2.motor_done_move.get_value() == 1
+    assert await m2.user_readback.get_value() == 0.0
+
+    await m2.velocity.set(0.0)
+    await m2.set(1.0)
+    assert await m2.user_readback.get_value() == 1.0
+
+
 @pytest.mark.timeout(3)
 @pytest.mark.parametrize("moving", [False, True], ids=["before_motion", "moving"])
 @pytest.mark.parametrize("success", [False, True])
